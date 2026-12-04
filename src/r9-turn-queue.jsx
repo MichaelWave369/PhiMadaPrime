@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { readTurnResult, TURN_REPO } from "./autonomous-turn.mjs";
+import { OrderedMissionBoard } from "./ordered-mission-board.jsx";
 import { inventoryEvidence, inventoryRows, nextTurnAction,
   parseReadinessProfiles, parseTurnQueue, SNAPSHOT_LIMIT } from "./r9-turn-queue.mjs";
 
@@ -149,6 +150,7 @@ export function R9TurnQueue({ catalog = [], catalogState, coverage, signals = {}
   }
   return <section className="one-repo-lane" aria-label="Agentora development queue">
     <h3>Agentora development queue</h3>
+    <OrderedMissionBoard />
     <label>Open a local R9 queue snapshot <input type="file" accept="application/json,.json" onChange={importQueue} /></label>
     {failure && <p role="alert">{failure}</p>}
     {snapshot ? <>
