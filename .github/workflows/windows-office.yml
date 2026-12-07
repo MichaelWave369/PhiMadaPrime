@@ -27,6 +27,24 @@ jobs:
           read -r packet manifest < <(grep -E '^packet_sha256=[a-f0-9]{64} manifest_sha256=[a-f0-9]{64}$' "$scratch/native-evidence.log")
           python3 integrations/workforce/verify_handoff.py "$PHIMADA_WORKFORCE_SYNTHETIC_PACKET" --packet-sha256 "${packet#*=}" --manifest-sha256 "${manifest#*=}"
           python3 -Werror -m unittest discover -s integrations/workforce
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.16'
+      - name: Check the pinned research evidence and reproduce one bounded CPU experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd experiments/cognitive-foundry/evidence && sha256sum -c SHA256SUMS)
+          python3 experiments/cognitive-foundry/verify_rehearsal.py
+          python -m pip install --only-binary=:all: --require-hashes -r experiments/cognitive-foundry/requirements-replay.txt
+          python -B experiments/cognitive-foundry/test_math_profile.py
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          python experiments/cognitive-foundry/reproduce.py --out "$scratch/run-a"
+          OPENBLAS_CORETYPE=Nehalem NPY_DISABLE_CPU_FEATURES= python experiments/cognitive-foundry/reproduce.py --out "$scratch/run-b"
+          diff -qr "$scratch/run-a" "$scratch/run-b"
+          python experiments/cognitive-foundry/verify_rehearsal.py "$scratch/run-a"
+          python experiments/cognitive-foundry/verify_replay.py "$scratch/run-a"
   windows:
     runs-on: windows-latest
     timeout-minutes: 35
@@ -100,6 +118,10 @@ jobs:
             docs/first-office-operation-ori.md
             docs/first-office-round-table.md
             docs/first-office-workforce.md
+            docs/first-office-cognitive-foundry.md
+            experiments/cognitive-foundry/personality-genome.v1.json
+            experiments/cognitive-foundry/evidence/evaluation.json
+            experiments/cognitive-foundry/evidence/manifest.json
             integrations/workforce/verify_handoff.py
             integrations/round-table/reply.py
             integrations/monday-local/office_pair.py

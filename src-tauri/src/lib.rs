@@ -14,6 +14,7 @@ pub mod ori_memory;
 pub mod round_runtime;
 pub mod round_table;
 pub mod workforce;
+pub mod cognitive_foundry;
 use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;

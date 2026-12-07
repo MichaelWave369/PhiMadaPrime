@@ -9,6 +9,7 @@ mod monday_ipc;
 mod ori_ipc;
 mod round_ipc;
 mod workforce_ipc;
+mod cognitive_ipc;
 
 #[derive(Default)]
 struct OfficeState {
@@ -244,7 +245,8 @@ fn main() {
             round_ipc::native_round_apply,round_ipc::native_round_run,round_ipc::native_round_probe,
             round_ipc::native_round_packet,round_ipc::native_round_import,
             workforce_ipc::native_workforce_list,workforce_ipc::native_workforce_propose,
-            workforce_ipc::native_workforce_action,workforce_ipc::native_workforce_export])
+            workforce_ipc::native_workforce_action,workforce_ipc::native_workforce_export,
+            cognitive_ipc::native_cognitive_snapshot,cognitive_ipc::native_cognitive_decide])
         .setup(|app| {
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .title("PhiMadaPrime · WaveLab Office")
