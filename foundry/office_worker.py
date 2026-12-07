@@ -1,6 +1,8 @@
 """Single-request, proposal-only adapter for the bundled original Foundry."""
 import sys
 import base64
+import hashlib
+import os
 from pathlib import Path
 from foundry import canonical, parse, propose, read_bytes, SPECIALISTS
 from phidesigner.network import Designer
@@ -23,12 +25,30 @@ PINS = {
 }
 SOURCE = "cd5c5f5c406e5788b8ad9fa34ab20aeaab4353bd"
 
-def load(name):
+def native_engine():
+    # Fixed packaged path, never supplied by IPC or an environment variable.
+    bundle = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+    stem = "phidesigner-native.exe" if os.name == "nt" else "phidesigner-native"
+    path = bundle / "native-runtime" / stem
+    pin = read_bytes(bundle / "native-runtime" / "sha256.txt", 128).decode("ascii").strip()
+    with path.open("rb") as stream:
+        digest = hashlib.sha256()
+        total = 0
+        for chunk in iter(lambda: stream.read(64 * 1024), b""):
+            total += len(chunk)
+            if total > 16 * 1024 * 1024:
+                raise ValueError("Native evaluator exceeds binary size limit")
+            digest.update(chunk)
+    if len(pin) != 64 or digest.hexdigest() != pin:
+        raise ValueError("Native evaluator fingerprint mismatch")
+    return path, pin
+
+def load(name, native):
     if name not in PINS:
         raise ValueError("Unknown Foundry specialist")
     if name == "designer":
-        return Designer(ROOT / "runs/first-canvas", expected_checkpoint=PINS[name])
-    return Specialist(DOMAINS[name], ROOT / "runs/foundry-second-wave" / name, pin=PINS[name])
+        return Designer(ROOT / "runs/first-canvas", native=native, expected_checkpoint=PINS[name])
+    return Specialist(DOMAINS[name], ROOT / "runs/foundry-second-wave" / name, native=native, pin=PINS[name])
 
 def example(name):
     path = "examples/poster.json" if name == "designer" else f"examples/specialists/{name}.json"
@@ -40,10 +60,12 @@ def execute(request):
     if request["operation"] == "catalog":
         if set(request) != {"operation"}:
             raise ValueError("Unexpected catalog fields")
+        native, engine_sha = native_engine()
         suite = parse(read_bytes(ROOT / "evidence/specialists-v0.1.0.json"))
         designer = parse(read_bytes(ROOT / "evidence/evaluation.json"))
-        return {"source_sha": SOURCE, "authority": "none", "models": [
-            {"id": name, "manifest": load(name).manifest, "example": example(name),
+        return {"source_sha": SOURCE, "authority": "none", "backend": "rust-cpu",
+                "native_sha256": engine_sha, "models": [
+            {"id": name, "manifest": load(name, native).manifest, "example": example(name),
              "reference_evaluation": designer if name == "designer" else suite["suite"][name]["evaluation"]}
             for name in PINS]}
     if set(request) != {"operation", "specialist", "brief"}:
@@ -51,7 +73,8 @@ def execute(request):
     name = request["specialist"]
     if type(name) is not str:
         raise ValueError("Invalid specialist")
-    model = load(name)
+    native, engine_sha = native_engine()
+    model = load(name, native)
     intent = brief(request["brief"]) if name == "designer" else DOMAINS[name].validate(request["brief"])
     proposal = propose(model, intent).to_dict()
     if name == "designer":
@@ -67,7 +90,7 @@ def execute(request):
         encoded = svg(proposal["artifact"]).encode("utf-8") if name == "designer" else DOMAINS[name].export(proposal["artifact"], extension)
         export = {"extension": extension, "base64": base64.b64encode(encoded).decode("ascii")}
     return {"schema": "phimada.foundry.review.v1", "source_sha": SOURCE,
-            "backend": "numpy-cpu", "authority": "none", "structurally_valid": True,
+            "backend": "rust-cpu", "native_sha256": engine_sha, "authority": "none", "structurally_valid": True,
             "dispatch_authority": False, "merge_authority": False,
             "brief": intent, "proposal": proposal, "metrics": metrics, "export": export}
 

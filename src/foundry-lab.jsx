@@ -21,9 +21,9 @@ export function FoundryLab(){
   setBusy(true);setReceipt(null);setCatalog(null);
   try{
    const data=await call({operation:"catalog"});
-   if(data.authority!=="none"||data.models.length!==9||Object.keys(scopes).some(id=>!data.models.some(m=>m.id===id)))throw Error("Unexpected catalog");
+   if(data.authority!=="none"||data.backend!=="rust-cpu"||data.registry?.schema!=="phimada.foundry.registry.v1"||data.models.length!==9||Object.keys(scopes).some(id=>!data.models.some(m=>m.id===id)))throw Error("Unexpected catalog");
    setCatalog(data);choose("designer");setBrief(pretty(data.models.find(m=>m.id==="designer").example));
-   setNotice("Nine checkpoint pins checked by the local worker. Reference benchmarks are historical.");
+   setNotice("Nine checkpoint pins and the Rust runtime identity checked. Catalog load does not run inference; reference benchmarks are historical.");
   }catch(e){setNotice(String(e));}finally{setBusy(false);}
  }
  function select(id){choose(id);setBrief(pretty(catalog.models.find(m=>m.id===id).example));setReceipt(null);}
@@ -32,13 +32,13 @@ export function FoundryLab(){
   try{
    if(new TextEncoder().encode(brief).length>8192)throw Error("Brief exceeds 8 KiB.");
    const result=await call({operation:"infer",specialist:selected,brief:JSON.parse(brief)});
-   if(result.authority!=="none"||result.proposal?.specialist!==selected||result.proposal?.checkpoint_sha256!==model.manifest.checkpoint_sha256||result.dispatch_authority!==false||result.merge_authority!==false)throw Error("Unexpected proposal receipt");
-   setReceipt(result);setNotice("Local inference completed. Structural checks passed; quality and external truth remain unverified.");
+   if(result.authority!=="none"||result.backend!=="rust-cpu"||result.native_sha256!==catalog.registry.native_sha256||result.runtime_evidence?.worker_sha256!==catalog.registry.worker_sha256||result.proposal?.specialist!==selected||result.proposal?.checkpoint_sha256!==model.manifest.checkpoint_sha256||result.dispatch_authority!==false||result.merge_authority!==false)throw Error("Unexpected proposal receipt");
+   setReceipt(result);setNotice("Native Rust CPU inference completed. Structural checks passed; quality and external truth remain unverified.");
   }catch(e){setNotice(String(e));}finally{setBusy(false);}
  }
- function save(bytes,extension){
+ function save(bytes,extension,name="foundry-"+selected){
   const url=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
-  const a=document.createElement("a");a.href=url;a.download="foundry-"+selected+extension;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const a=document.createElement("a");a.href=url;a.download=name+extension;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  function download(){save(pretty(receipt),"-review.json");}
  function downloadArtifact(){
@@ -47,12 +47,13 @@ export function FoundryLab(){
   save(Uint8Array.from(atob(e.base64),c=>c.charCodeAt(0)),e.extension);
  }
  return <section className="tt-panel native-planning">
-  <header className="tt-panel-head"><small>FIRST OFFICE / ORIGINAL PHIBOT MODELS</small><h3>Model Foundry Lab</h3></header>
-  <p>Nine trained specialists, CPU inference, no Ollama or GPU required. The bundled worker reproduces the original NumPy inference and domain checks; no training or remote calls.</p>
-  <button type="button" className="tt-primary" disabled={busy} onClick={load}>Load Foundry checkpoints</button>
+  <header className="tt-panel-head"><small>FIRST OFFICE R1.3 / NATIVE MODEL REGISTRY</small><h3>Model Foundry Lab</h3></header>
+  <p>Nine original specialists. Rust computes on CPU; the bundled adapter retains the original domain validation and exports. No remote calls, training, or fallback to NumPy inference.</p>
+  <button type="button" className="tt-primary" disabled={busy} onClick={load}>Verify local model registry</button>
   <p role="status" className="tt-reality">{notice}</p>
-  {catalog&&<><div className="tt-personas">{Object.entries(scopes).map(([id,scope])=><button key={id} type="button" disabled={busy} aria-pressed={selected===id} className={"tt-persona"+(selected===id?" chosen":"")} onClick={()=>select(id)}><strong>Φ{id[0].toUpperCase()+id.slice(1)}</strong><span>{scope}</span><small>{catalog.models.find(m=>m.id===id).manifest.parameters.toLocaleString()} parameters</small></button>)}</div>
+  {catalog&&<><button type="button" disabled={busy} onClick={()=>save(pretty(catalog.registry),".json","foundry-registry")}>Download verified registry snapshot</button><div className="tt-personas">{Object.entries(scopes).map(([id,scope])=><button key={id} type="button" disabled={busy} aria-pressed={selected===id} className={"tt-persona"+(selected===id?" chosen":"")} onClick={()=>select(id)}><strong>Φ{id[0].toUpperCase()+id.slice(1)}</strong><span>{scope}</span><small>{catalog.models.find(m=>m.id===id).manifest.parameters.toLocaleString()} parameters</small></button>)}</div>
   <p className="tt-quiet">Source: {catalog.source_sha} · Checkpoint: {model.manifest.checkpoint_sha256}</p>
+  <details><summary>Model and runtime fingerprints</summary><pre className="native-planning-result">{pretty({manifest:model.manifest,worker_sha256:catalog.registry.worker_sha256,native_sha256:catalog.registry.native_sha256,reference_archive_sha256:catalog.registry.reference_archive_sha256})}</pre></details>
   <details><summary>Archived benchmark (not a new test)</summary><pre className="native-planning-result">{pretty(model.reference_evaluation)}</pre></details>
   <form className="native-planning-form" onSubmit={run}>
    <label>Structured brief JSON<textarea rows={12} maxLength={8192} value={brief} disabled={busy} onChange={e=>{setBrief(e.target.value);setReceipt(null);}}/></label>
