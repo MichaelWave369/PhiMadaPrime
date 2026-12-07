@@ -16,9 +16,11 @@
 .tt-return,.tt-root .tt-primary{border:1px solid #6beaf4;border-radius:9px;background:#093b48;color:#efffff;padding:11px 14px;font-weight:700}
 .tt-return:hover,.tt-root .tt-primary:hover{background:#16566a}
 .tt-reality{padding:10px 13px!important;border:1px solid #806c40;border-radius:9px;background:#3a301c;color:#ffe6a8;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.04em;margin:14px 0!important}
-.tt-nav{display:flex;gap:7px;overflow:auto;padding:2px 0 17px;scrollbar-color:#4c6386 transparent}
-.tt-nav button{border:1px solid #3b5674;border-radius:9px;padding:11px 13px;background:#162338;color:#cfe1ee;white-space:nowrap;font-weight:700;font-size:12px}
-.tt-nav button span{margin-right:7px;color:#80dced}.tt-nav button.active{color:white;border-color:#cb7cff;background:linear-gradient(120deg,#61378b,#28264c);box-shadow:0 0 12px #9f5dd755}
+.tt-nav{display:flex;flex-wrap:wrap;gap:8px;padding:5px 0 17px}
+.tt-root .tt-nav button{display:inline-flex;flex:0 0 auto;align-items:center;gap:7px;max-width:100%;min-height:44px;
+  border:1px solid #3b5674;border-radius:9px;padding:9px 12px;background:#162338;color:#cfe1ee;
+  white-space:normal;overflow-wrap:anywhere;text-align:left;font-weight:700;font-size:.875rem;line-height:1.3}
+.tt-nav button span[aria-hidden]{flex:none;color:#80dced}.tt-root .tt-nav button.active{color:white;border-color:#cb7cff;background:linear-gradient(120deg,#61378b,#28264c);box-shadow:0 0 12px #9f5dd755}
 .tt-panel{background:linear-gradient(145deg,#14223d,#0e182d);border:1px solid #3f6680;border-radius:13px;padding:16px;margin-bottom:14px;box-shadow:inset 0 1px #6792a51a}
 .tt-panel-head{border-bottom:1px solid #2c4f67;padding-bottom:10px;margin-bottom:13px}
 .tt-panel-head h3{font-size:19px;margin:2px 0 0;letter-spacing:.02em}
