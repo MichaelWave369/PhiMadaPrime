@@ -30,6 +30,31 @@ try{
     p.on("pageerror",e=>errors.push(String(e)));
     return [p,errors];
   }
+  async function assertRoomLabelsFit(page, widths){
+    const rooms=page.getByRole("navigation",{name:"ThinkTank rooms",exact:true});
+    for(const width of widths){
+      await page.setViewportSize({width,height:900});
+      const layout=await rooms.evaluate(nav=>{
+        const frame=nav.getBoundingClientRect();
+        const buttons=[...nav.querySelectorAll("button")];
+        const clipped=buttons.filter(button=>{
+          const box=button.getBoundingClientRect();
+          const range=document.createRange();
+          range.selectNodeContents(button);
+          const label=range.getBoundingClientRect();
+          return box.left<frame.left-1 || box.right>frame.right+1 ||
+            label.left<box.left-1 || label.right>box.right+1 ||
+            label.top<box.top-1 || label.bottom>box.bottom+1;
+        }).map(button=>button.textContent.trim());
+        return {clipped,rows:new Set(buttons.map(button=>button.offsetTop)).size,
+          overflow:nav.scrollWidth-nav.clientWidth};
+      });
+      assert.deepEqual(layout.clipped,[],`Room labels clipped at ${width}px`);
+      assert.ok(layout.overflow<=1,`Room navigation scrolls sideways at ${width}px`);
+      assert.ok(layout.rows>1,`Rooms should wrap onto more than one row at ${width}px`);
+    }
+    await page.setViewportSize({width:1440,height:900});
+  }
   const [publicPage,publicErrors]=await page();
   await publicPage.goto(url);
   await publicPage.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
@@ -38,6 +63,7 @@ try{
   assert.equal(await publicPage.getByRole("button",{name:"Model Foundry"}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Monday Local",exact:true}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Personality Lab",exact:true}).count(),0);
+  await assertRoomLabelsFit(publicPage,[900,600]);
   assert.deepEqual(publicErrors,[]);
   const [native,errors]=await page();
   await native.addInitScript(()=>{
@@ -98,7 +124,13 @@ try{
   });
   await native.goto(url);
   await native.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
-  await native.getByRole("button",{name:"Model Registry"}).click();
+  await assertRoomLabelsFit(native,[1440,1000,600]);
+  const rooms=native.getByRole("navigation",{name:"ThinkTank rooms"});
+  const registryButton=rooms.getByRole("button",{name:"Model Registry",exact:true});
+  await registryButton.focus();
+  await registryButton.press("Enter");
+  assert.equal(await registryButton.getAttribute("aria-current"),"page");
+  assert.equal(await rooms.locator('[aria-current="page"]').count(),1);
   await native.getByText("Saved evidence loaded. No provider was contacted.").waitFor();
   await native.getByRole("button",{name:"Select local GGUF"}).click();
   await native.getByText("Test weights.gguf · inventory only no verified backend").waitFor();
