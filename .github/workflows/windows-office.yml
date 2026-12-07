@@ -82,6 +82,8 @@ jobs:
             src-tauri/target/release/foundry-worker.exe
             src-tauri/target/release/bundle/nsis/*setup.exe
             foundry/LICENSE
+            integrations/continuum/LICENSE
+            docs/first-office-operation-ori.md
             integrations/monday-local/office_pair.py
             integrations/monday-local/README.md
             windows-sha256.txt

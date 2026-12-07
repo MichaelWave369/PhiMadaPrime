@@ -6,6 +6,7 @@ use std::{path::PathBuf, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}}};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 mod monday_ipc;
+mod ori_ipc;
 
 #[derive(Default)]
 struct OfficeState {
@@ -113,16 +114,22 @@ async fn native_registry(app:tauri::AppHandle, refresh:bool) -> Result<office_re
 
 #[cfg(target_os="windows")]
 fn pick_model_file(title:&str, filter:&str, ext:&str) -> Result<Option<PathBuf>,String> {
-    use std::{os::windows::fs::MetadataExt,path::{Component,Prefix}};
     let Some(file)=rfd::FileDialog::new().set_title(title).add_filter(filter,&[ext]).pick_file()
         else {return Ok(None);};
+    validate_fixed_selection(&file,Some(ext),true)?;
+    Ok(Some(file))
+}
+
+#[cfg(target_os="windows")]
+fn validate_fixed_selection(file:&std::path::Path, ext:Option<&str>, must_exist:bool) -> Result<(),String> {
+    use std::{os::windows::fs::MetadataExt,path::{Component,Prefix}};
     let Some(Component::Prefix(prefix))=file.components().next() else{return Err("Select a local fixed drive file.".into());};
     let drive=match prefix.kind() {
         Prefix::Disk(d)|Prefix::VerbatimDisk(d)=>d,
         _=>return Err("Network and device selections are not supported.".into()),
     };
     if !file.is_absolute()||file.components().any(|x|matches!(x,Component::ParentDir) || matches!(x,Component::Normal(s) if s.to_string_lossy().contains(':')))
-        || !file.extension().and_then(|s|s.to_str()).is_some_and(|s|s.eq_ignore_ascii_case(ext)) {
+        || ext.is_some_and(|ext| !file.extension().and_then(|s|s.to_str()).is_some_and(|s|s.eq_ignore_ascii_case(ext))) {
         return Err("Select one regular file with the expected extension.".into());
     }
     let local_root=[u16::from(drive),58,92,0];
@@ -131,12 +138,18 @@ fn pick_model_file(title:&str, filter:&str, ext:&str) -> Result<Option<PathBuf>,
         return Err("Select a file on a local fixed drive, not a mapped share or removable disk.".into());
     }
     for path in file.ancestors().filter(|p|!p.as_os_str().is_empty()) {
+        if path == file && !must_exist {
+            match std::fs::symlink_metadata(path) {
+                Err(e) if e.kind()==std::io::ErrorKind::NotFound => continue,
+                _ => return Err("Destination must not already exist.".into()),
+            }
+        }
         if std::fs::symlink_metadata(path).map_err(|_|"Selected file or parent unavailable.")?
             .file_attributes() & 0x400 != 0 {
             return Err("Symbolic links and redirected folders are not supported.".into());
         }
     }
-    Ok(Some(file))
+    Ok(())
 }
 
 #[tauri::command]
@@ -222,7 +235,9 @@ fn main() {
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,
             monday_ipc::native_mpfb_inventory,monday_ipc::native_mpfb_plan,monday_ipc::native_mpfb_load,
             monday_ipc::native_mpfb_trial,monday_ipc::native_mpfb_blind,monday_ipc::native_mpfb_review,
-            monday_ipc::native_mpfb_scores])
+            monday_ipc::native_mpfb_scores,
+            ori_ipc::native_ori_view,ori_ipc::native_ori_apply,ori_ipc::native_ori_experiments,
+            ori_ipc::native_ori_backup,ori_ipc::native_ori_restore,ori_ipc::native_ori_deliberate])
         .setup(|app| {
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .title("PhiMadaPrime · WaveLab Office")

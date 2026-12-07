@@ -25,7 +25,8 @@
     ],
     "resources": {
       "foundry-worker.exe": "foundry-worker.exe",
-      "../foundry/LICENSE": "foundry-LICENSE.txt"
+      "../foundry/LICENSE": "foundry-LICENSE.txt",
+      "../integrations/continuum/LICENSE": "continuum-LICENSE.txt"
     }
   }
 }
