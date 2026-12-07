@@ -493,3 +493,11 @@ not something the app can prove. All merge/deploy and execution permissions
 remain denied. The signing private key is never accepted in the browser.
 
 See [R45 signed provenance guide](docs/verified-pipeline-factory-r45-signatures.md).
+
+## Operation First Office — Windows desktop foundation
+
+The additive Tauri/Rust Windows target packages the existing office
+without replacing it. The native-only ThinkTank Dream Desk can request a
+bounded Ollama planning proposal; it does not dispatch jobs or grant
+repository write/merge authority. See [native build and field acceptance](docs/first-office-native.md).
+The public Pages build remains read-only.
