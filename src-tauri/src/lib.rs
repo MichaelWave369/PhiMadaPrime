@@ -1,6 +1,10 @@
-//! Native planning-only boundary. No repository writes, tool calls, or shell.
+//! Native planning and observation boundary. No repository writes, tool calls, or shell.
 pub mod model_registry;
 pub mod foundry;
+pub mod office_registry;
+pub mod office_admission;
+pub mod office_telemetry;
+pub mod office_providers;
 use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -21,6 +25,15 @@ struct Model {
     remote_host: Option<String>,
     #[serde(default)]
     remote_model: Option<String>,
+    #[serde(default)]
+    details: ModelDetails,
+}
+#[derive(Debug, Default, Deserialize)]
+struct ModelDetails {
+    family: Option<String>,
+    format: Option<String>,
+    parameter_size: Option<String>,
+    quantization_level: Option<String>,
 }
 #[derive(Debug, Deserialize)]
 struct Generation {
@@ -41,6 +54,8 @@ pub struct PlanningReceipt {
     pub completion: &'static str,
     pub requested_tokens: u32,
     pub generated_tokens: Option<u64>,
+    pub observed_model_digest: Option<String>,
+    pub device_placement_verified: bool,
     pub dispatch_authority: bool,
     pub merge_authority: bool,
 }
@@ -56,7 +71,7 @@ fn role_prompt(role: &str) -> Option<&'static str> {
 }
 
 fn usable(model: &Model) -> bool {
-    !model.name.is_empty() && model.name.len() <= 160 &&
+    !model.name.is_empty() && model.name.len() <= 160 && !model.name.chars().any(char::is_control) &&
     !model.name.to_ascii_lowercase().ends_with(":cloud") &&
     !model.name.to_ascii_lowercase().contains("-cloud") &&
     model.size > 0 && model.digest.len() == 64 &&
@@ -85,11 +100,26 @@ fn tags(client: &Client, base: &str) -> Result<Tags, String> {
         .map_err(|_| "Ollama model inventory unavailable. Start Ollama and retry.")?)
 }
 
+fn local_tags(base: &str) -> Result<Vec<Model>, String> {
+    let mut models: Vec<_> = tags(&client(Duration::from_secs(10))?, base)?.models
+        .into_iter().filter(usable).collect();
+    models.sort_by(|a,b| a.name.cmp(&b.name));
+    if models.windows(2).any(|pair| pair[0].name == pair[1].name) {
+        return Err("Ollama advertised duplicate model identities.".into());
+    }
+    models.truncate(100);
+    Ok(models)
+}
+
 pub fn list_models() -> Result<Vec<String>, String> {
-    let mut names: Vec<_> = tags(&client(Duration::from_secs(10))?, BASE)?.models
-        .into_iter().filter(usable).map(|m| m.name).collect();
-    names.sort(); names.dedup(); names.truncate(100);
-    Ok(names)
+    Ok(local_tags(BASE)?.into_iter().map(|m|m.name).collect())
+}
+pub fn ollama_observations() -> Result<Vec<office_registry::OllamaObservation>, String> {
+    Ok(local_tags(BASE)?.into_iter().map(|m|office_registry::OllamaObservation {
+        name:m.name, size:m.size, digest:m.digest.to_ascii_lowercase(),
+        architecture:m.details.family, parameter_size:m.details.parameter_size,
+        quantization:m.details.quantization_level, format:m.details.format,
+    }).collect())
 }
 
 fn validate(role: &str, idea: &str) -> Result<&'static str, String> {
@@ -99,7 +129,7 @@ fn validate(role: &str, idea: &str) -> Result<&'static str, String> {
 }
 
 pub fn plan(role: String, model: String, idea: String, output_tokens: u32) -> Result<PlanningReceipt, String> {
-    plan_at(BASE, role, model, idea, output_tokens)
+    plan_at(BASE, role, model, idea, output_tokens, &|| false).map_err(|e|e.message)
 }
 
 fn context_budget(output_tokens: u32) -> Result<u32, String> {
@@ -110,22 +140,54 @@ fn context_budget(output_tokens: u32) -> Result<u32, String> {
     }
 }
 
-fn plan_at(base: &str, role: String, model: String, idea: String, output_tokens: u32) -> Result<PlanningReceipt, String> {
+#[derive(Debug)]
+pub struct PlanFault {
+    pub message: String,
+    pub timed_out: bool,
+    pub provider_request_attempted: bool,
+}
+impl From<String> for PlanFault {
+    fn from(message: String) -> Self {
+        Self {message, timed_out:false, provider_request_attempted:false}
+    }
+}
+
+pub fn office_plan(role:String, model:String, idea:String, output_tokens:u32,
+                   cancel:&impl Fn()->bool) -> Result<PlanningReceipt,PlanFault> {
+    plan_at(BASE, role, model, idea, output_tokens, cancel)
+}
+
+fn plan_at(base: &str, role: String, model: String, idea: String, output_tokens: u32,
+           cancel:&impl Fn()->bool) -> Result<PlanningReceipt, PlanFault> {
     let scope = validate(&role, &idea)?;
     let context_tokens = context_budget(output_tokens)?;
-    let http = client(Duration::from_secs(300))?;
-    if !tags(&http, base)?.models.iter().any(|m| usable(m) && m.name == model) {
-        return Err("Select an installed, non-cloud-labeled model from the current inventory.".into());
+    let available = local_tags(base)?;
+    let m = available.iter().find(|m|m.name==model)
+        .ok_or_else(||String::from("Select an installed, non-cloud-labeled model from the current inventory."))?;
+    // Provider-advertised model size is only a conservative prefilter, not a RAM fit proof.
+    if m.size > 12 * 1024 * 1024 * 1024 {
+        return Err(String::from("Model exceeds the 12 GiB CPU planning inventory size limit.").into());
     }
+    if cancel() {
+        return Err(String::from("Canceled before contacting the generation endpoint.").into());
+    }
+    let digest=m.digest.to_ascii_lowercase();
+    let http = client(Duration::from_secs(300))?;
     let body = json!({
         "model":model, "stream":false, "keep_alive":0,
         "system":format!("You are a planning assistant for PhiMadaPrime's {role} role ({scope}). Produce a concise feasibility analysis, assumptions, milestones, tests, and approval boundaries. You have no tools, execution or merge authority. Do not claim any repository was inspected or modified. Your output is an unverified proposal."),
         "prompt":idea,
-        "options":{"num_predict":output_tokens,"num_ctx":context_tokens}
+        "options":{"num_predict":output_tokens,"num_ctx":context_tokens,"num_gpu":0}
     });
-    let result: Generation = bounded_json(http.post(format!("{base}/api/generate")).json(&body).send()
-        .map_err(|_| "Ollama generation unavailable or timed out.")?)?;
-    receipt_from(result, model, role, output_tokens)
+    let deadline = std::time::Instant::now();
+    let response = http.post(format!("{base}/api/generate")).json(&body).send()
+        .map_err(|e|PlanFault { message:if e.is_timeout() {"Ollama request timed out."} else {"Ollama request failed."}.into(),
+            timed_out:e.is_timeout(),provider_request_attempted:true })?;
+    let fault = |message| PlanFault {message, timed_out:deadline.elapsed()>=Duration::from_secs(300),provider_request_attempted:true};
+    let result: Generation = bounded_json(response).map_err(fault)?;
+    let mut receipt=receipt_from(result,model,role,output_tokens).map_err(fault)?;
+    receipt.observed_model_digest=Some(digest);
+    Ok(receipt)
 }
 
 fn receipt_from(result: Generation, model: String, role: String, output_tokens: u32) -> Result<PlanningReceipt, String> {
@@ -141,7 +203,8 @@ fn receipt_from(result: Generation, model: String, role: String, output_tokens: 
         return Err("Ollama reported a normal stop but returned no proposal text.".into());
     }
     Ok(PlanningReceipt { classification:"OLLAMA_RESPONSE_UNVERIFIED_PROPOSAL", model, role,
-        response:result.response, completion, requested_tokens:output_tokens, generated_tokens:result.eval_count, dispatch_authority:false, merge_authority:false })
+        response:result.response, completion, requested_tokens:output_tokens, generated_tokens:result.eval_count,
+        observed_model_digest:None, device_placement_verified:false, dispatch_authority:false, merge_authority:false })
 }
 
 #[cfg(test)]
@@ -149,7 +212,7 @@ mod tests {
     use super::*;
     use std::{io::{Read, Write}, net::TcpListener, thread};
     fn tag(name: &str, size: u64) -> Model {
-        Model { name:name.into(), size, digest:"a".repeat(64),remote_host:None,remote_model:None }
+        Model { name:name.into(), size, digest:"a".repeat(64),remote_host:None,remote_model:None,details:ModelDetails::default() }
     }
     #[test] fn local_inventory_filter() {
         assert!(usable(&tag("qwen3:4b", 1024)));
@@ -212,15 +275,17 @@ mod tests {
                 }
                 let request=String::from_utf8_lossy(&request);
                 assert!(request.starts_with(path));
-                if path.starts_with("POST") {assert!(request.contains("\"stream\":false"));assert!(!request.contains("\"tools\""));assert!(request.contains("\"num_predict\":4096"));assert!(request.contains("\"num_ctx\":8192"));}
+                if path.starts_with("POST") {assert!(request.contains("\"stream\":false"));assert!(!request.contains("\"tools\""));assert!(request.contains("\"num_predict\":4096"));assert!(request.contains("\"num_ctx\":8192"));assert!(request.contains("\"num_gpu\":0"));}
                 let body=body.to_string();
                 write!(socket,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();
             }
         });
-        let r=plan_at(&base,"brainc".into(),"qwen3:4b".into(),"First mission".into(),4096).unwrap();
+        let r=plan_at(&base,"brainc".into(),"qwen3:4b".into(),"First mission".into(),4096,&||false).unwrap();
         assert_eq!(r.response,"A plan, not a job.");
         assert_eq!(r.completion,"STOP_REPORTED");
         assert_eq!(r.generated_tokens,Some(17));
+        assert_eq!(r.observed_model_digest,Some("a".repeat(64)));
+        assert!(!r.device_placement_verified);
         assert_eq!(r.requested_tokens,4096);
         assert!(!r.dispatch_authority && !r.merge_authority);
         worker.join().unwrap();

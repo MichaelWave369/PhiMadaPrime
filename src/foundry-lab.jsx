@@ -1,5 +1,5 @@
 import React,{useState} from "react";
-import {invoke} from "@tauri-apps/api/core";
+import {useOfficeJob} from "./office-jobs.jsx";
 import {nativeOffice} from "./native-planning.jsx";
 
 const scopes={
@@ -14,9 +14,10 @@ export function FoundryLab(){
  const [catalog,setCatalog]=useState(null),[selected,choose]=useState("designer");
  const [brief,setBrief]=useState(""),[receipt,setReceipt]=useState(null);
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState("Load bundled checkpoints to begin.");
+ const job=useOfficeJob();
  if(!nativeOffice)return null;
  const model=catalog?.models.find(x=>x.id===selected);
- async function call(request){return invoke("native_foundry",{request:JSON.stringify(request)});}
+ async function call(request){return job.run("native_foundry",{request:JSON.stringify(request)});}
  async function load(){
   setBusy(true);setReceipt(null);setCatalog(null);
   try{
@@ -50,6 +51,7 @@ export function FoundryLab(){
   <header className="tt-panel-head"><small>FIRST OFFICE R1.3 / NATIVE MODEL REGISTRY</small><h3>Model Foundry Lab</h3></header>
   <p>Nine original specialists. Rust computes on CPU; the bundled adapter retains the original domain validation and exports. No remote calls, training, or fallback to NumPy inference.</p>
   <button type="button" className="tt-primary" disabled={busy} onClick={load}>Verify local model registry</button>
+  {job.id&&<button type="button" disabled={job.cancelRequested} onClick={()=>job.cancel().then(ok=>{if(ok)setNotice("Cancellation recorded. Waiting for the bounded worker to settle; its output will not be accepted.");}).catch(e=>setNotice(String(e)))}>Cancel Foundry job</button>}
   <p role="status" className="tt-reality">{notice}</p>
   {catalog&&<><button type="button" disabled={busy} onClick={()=>save(pretty(catalog.registry),".json","foundry-registry")}>Download verified registry snapshot</button><div className="tt-personas">{Object.entries(scopes).map(([id,scope])=><button key={id} type="button" disabled={busy} aria-pressed={selected===id} className={"tt-persona"+(selected===id?" chosen":"")} onClick={()=>select(id)}><strong>Φ{id[0].toUpperCase()+id.slice(1)}</strong><span>{scope}</span><small>{catalog.models.find(m=>m.id===id).manifest.parameters.toLocaleString()} parameters</small></button>)}</div>
   <p className="tt-quiet">Source: {catalog.source_sha} · Checkpoint: {model.manifest.checkpoint_sha256}</p>
