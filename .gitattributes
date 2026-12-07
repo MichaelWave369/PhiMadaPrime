@@ -1,0 +1,2 @@
+# The vendored evaluator and its locked inputs reproduce exact upstream bytes.
+foundry/native/** -text

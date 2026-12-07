@@ -1,4 +1,5 @@
 //! Fixed, bounded, local Foundry sidecar. No shell or caller-supplied paths.
+use crate::model_registry::{valid_pin, validate_response, verify_worker};
 use serde_json::Value;
 use std::{io::{Read, Write}, path::Path, process::{Command, Stdio}, thread, time::{Duration, Instant}};
 
@@ -7,7 +8,10 @@ pub fn run(worker: &Path, request: String) -> Result<Value, String> {
     let parsed: Value = serde_json::from_str(&request).map_err(|_| "Invalid request JSON.")?;
     let operation = parsed.get("operation").and_then(Value::as_str);
     if !matches!(operation, Some("catalog" | "infer")) { return Err("Unsupported Foundry operation.".into()); }
-    if !worker.is_file() { return Err("Bundled Foundry worker missing. Use the matching installer or portable folder.".into()); }
+    let worker_pin = option_env!("PHIMA_FOUNDRY_WORKER_SHA256");
+    let engine_pin = option_env!("PHIMA_FOUNDRY_NATIVE_SHA256");
+    if !engine_pin.is_some_and(valid_pin) { return Err("Missing build-pinned Foundry evaluator identity.".into()); }
+    verify_worker(worker, worker_pin)?;
     let mut command = Command::new(worker);
     command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
     #[cfg(windows)]
@@ -41,16 +45,29 @@ pub fn run(worker: &Path, request: String) -> Result<Value, String> {
         return Err("Foundry rejected the request or checkpoint. Check the structured brief.".into());
     }
     let result: Value = serde_json::from_slice(&output).map_err(|_| "Invalid Foundry response.")?;
-    if result.get("authority").and_then(Value::as_str) != Some("none")
-        || result.get("source_sha").and_then(Value::as_str) != Some("cd5c5f5c406e5788b8ad9fa34ab20aeaab4353bd") {
-        return Err("Unexpected Foundry response identity or authority.".into());
+    validate_response(&parsed, result, engine_pin, worker_pin)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    #[ignore = "requires the fingerprinted Windows packaged worker; run explicitly in Windows CI"]
+    fn packaged_registry_round_trip() {
+        let worker = Path::new(env!("CARGO_MANIFEST_DIR")).join("foundry-worker.exe");
+        let catalog = run(&worker, json!({"operation":"catalog"}).to_string()).unwrap();
+        assert_eq!(catalog["registry"]["inference_status"], "not_run_by_catalog");
+        for model in catalog["models"].as_array().unwrap() {
+            let receipt = run(&worker, json!({
+                "operation":"infer", "specialist":model["id"], "brief":model["example"]
+            }).to_string()).unwrap();
+            assert_eq!(receipt["proposal"]["checkpoint_sha256"], model["manifest"]["checkpoint_sha256"]);
+            assert_eq!(receipt["runtime_evidence"]["native_sha256"], catalog["registry"]["native_sha256"]);
+            assert_eq!(receipt["runtime_evidence"]["worker_sha256"], catalog["registry"]["worker_sha256"]);
+            assert_eq!(receipt["dispatch_authority"], false);
+        }
+        assert!(run(&worker, json!({"operation":"execute"}).to_string()).is_err());
     }
-    if operation == Some("infer") && (result.get("dispatch_authority") != Some(&Value::Bool(false))
-        || result.get("merge_authority") != Some(&Value::Bool(false))
-        || result.get("structurally_valid") != Some(&Value::Bool(true))
-        || result.pointer("/proposal/authority").and_then(Value::as_str) != Some("none")
-        || result.pointer("/proposal/specialist") != parsed.get("specialist")) {
-        return Err("Unexpected Foundry proposal.".into());
-    }
-    Ok(result)
 }

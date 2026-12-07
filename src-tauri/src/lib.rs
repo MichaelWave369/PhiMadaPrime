@@ -1,4 +1,6 @@
 //! Native planning-only boundary. No repository writes, tool calls, or shell.
+pub mod model_registry;
+pub mod foundry;
 use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;

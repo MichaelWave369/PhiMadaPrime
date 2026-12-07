@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use phimadaprime::PlanningReceipt;
-mod foundry;
+use phimadaprime::foundry;
 use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;

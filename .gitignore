@@ -17,3 +17,6 @@ fleet-plan.json
 
 /foundry/reference/
 /src-tauri/foundry-worker.exe
+/foundry/native/target/
+/foundry/native-runtime/
+__pycache__/
