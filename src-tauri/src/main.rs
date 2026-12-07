@@ -8,6 +8,7 @@ use tauri_plugin_opener::OpenerExt;
 mod monday_ipc;
 mod ori_ipc;
 mod round_ipc;
+mod workforce_ipc;
 
 #[derive(Default)]
 struct OfficeState {
@@ -241,7 +242,9 @@ fn main() {
             ori_ipc::native_ori_backup,ori_ipc::native_ori_restore,ori_ipc::native_ori_deliberate,
             round_ipc::native_round_list,round_ipc::native_round_open,round_ipc::native_round_create,
             round_ipc::native_round_apply,round_ipc::native_round_run,round_ipc::native_round_probe,
-            round_ipc::native_round_packet,round_ipc::native_round_import])
+            round_ipc::native_round_packet,round_ipc::native_round_import,
+            workforce_ipc::native_workforce_list,workforce_ipc::native_workforce_propose,
+            workforce_ipc::native_workforce_action,workforce_ipc::native_workforce_export])
         .setup(|app| {
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .title("PhiMadaPrime · WaveLab Office")
