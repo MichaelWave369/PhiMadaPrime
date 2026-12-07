@@ -16,14 +16,14 @@ async fn native_models() -> Result<Vec<String>, String> {
 }
 
 #[tauri::command]
-async fn native_plan(state: tauri::State<'_, Busy>, role: String, model: String, idea: String) -> Result<PlanningReceipt, String> {
+async fn native_plan(state: tauri::State<'_, Busy>, role: String, model: String, idea: String, output_tokens: u32) -> Result<PlanningReceipt, String> {
     if state.inner().0.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
         return Err("A local planning request is already running.".into());
     }
     let reset=Reset(state.inner().0.clone());
     tauri::async_runtime::spawn_blocking(move || {
         let _reset=reset;
-        phimadaprime::plan(role,model,idea)
+        phimadaprime::plan(role,model,idea,output_tokens)
     }).await.map_err(|_| "Planning task failed.".to_string())?
 }
 

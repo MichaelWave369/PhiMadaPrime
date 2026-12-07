@@ -21,13 +21,24 @@ struct Model {
     remote_model: Option<String>,
 }
 #[derive(Debug, Deserialize)]
-struct Generation { model: String, response: String, done: bool }
+struct Generation {
+    model: String,
+    response: String,
+    done: bool,
+    #[serde(default)]
+    done_reason: Option<String>,
+    #[serde(default)]
+    eval_count: Option<u64>,
+}
 #[derive(Debug, Serialize)]
 pub struct PlanningReceipt {
     pub classification: &'static str,
     pub model: String,
     pub role: String,
     pub response: String,
+    pub completion: &'static str,
+    pub requested_tokens: u32,
+    pub generated_tokens: Option<u64>,
     pub dispatch_authority: bool,
     pub merge_authority: bool,
 }
@@ -85,13 +96,22 @@ fn validate(role: &str, idea: &str) -> Result<&'static str, String> {
     Ok(scope)
 }
 
-pub fn plan(role: String, model: String, idea: String) -> Result<PlanningReceipt, String> {
-    plan_at(BASE, role, model, idea)
+pub fn plan(role: String, model: String, idea: String, output_tokens: u32) -> Result<PlanningReceipt, String> {
+    plan_at(BASE, role, model, idea, output_tokens)
 }
 
-fn plan_at(base: &str, role: String, model: String, idea: String) -> Result<PlanningReceipt, String> {
+fn context_budget(output_tokens: u32) -> Result<u32, String> {
+    match output_tokens {
+        2048 | 4096 => Ok(8192),
+        8192 => Ok(16384),
+        _ => Err("Choose an output budget of 2048, 4096 or 8192 tokens.".into()),
+    }
+}
+
+fn plan_at(base: &str, role: String, model: String, idea: String, output_tokens: u32) -> Result<PlanningReceipt, String> {
     let scope = validate(&role, &idea)?;
-    let http = client(Duration::from_secs(180))?;
+    let context_tokens = context_budget(output_tokens)?;
+    let http = client(Duration::from_secs(300))?;
     if !tags(&http, base)?.models.iter().any(|m| usable(m) && m.name == model) {
         return Err("Select an installed, non-cloud-labeled model from the current inventory.".into());
     }
@@ -99,15 +119,27 @@ fn plan_at(base: &str, role: String, model: String, idea: String) -> Result<Plan
         "model":model, "stream":false, "keep_alive":0,
         "system":format!("You are a planning assistant for PhiMadaPrime's {role} role ({scope}). Produce a concise feasibility analysis, assumptions, milestones, tests, and approval boundaries. You have no tools, execution or merge authority. Do not claim any repository was inspected or modified. Your output is an unverified proposal."),
         "prompt":idea,
-        "options":{"num_predict":1024,"num_ctx":4096}
+        "options":{"num_predict":output_tokens,"num_ctx":context_tokens}
     });
     let result: Generation = bounded_json(http.post(format!("{base}/api/generate")).json(&body).send()
         .map_err(|_| "Ollama generation unavailable or timed out.")?)?;
-    if !result.done || result.model != model || result.response.trim().is_empty() {
+    receipt_from(result, model, role, output_tokens)
+}
+
+fn receipt_from(result: Generation, model: String, role: String, output_tokens: u32) -> Result<PlanningReceipt, String> {
+    if !result.done || result.model != model {
         return Err("Incomplete or mismatched model response.".into());
     }
+    let completion = match result.done_reason.as_deref() {
+        Some("stop") => "STOP_REPORTED",
+        Some("length") => "TOKEN_LIMIT_REACHED",
+        _ => "COMPLETION_UNCONFIRMED",
+    };
+    if result.response.trim().is_empty() && completion == "STOP_REPORTED" {
+        return Err("Ollama reported a normal stop but returned no proposal text.".into());
+    }
     Ok(PlanningReceipt { classification:"OLLAMA_RESPONSE_UNVERIFIED_PROPOSAL", model, role,
-        response:result.response, dispatch_authority:false, merge_authority:false })
+        response:result.response, completion, requested_tokens:output_tokens, generated_tokens:result.eval_count, dispatch_authority:false, merge_authority:false })
 }
 
 #[cfg(test)]
@@ -130,13 +162,40 @@ mod tests {
         assert!(validate("brainc",&"x".repeat(MAX_IDEA+1)).is_err());
         assert!(validate("brainc","design a component").is_ok());
     }
+    #[test] fn budgets_are_bounded() {
+        assert_eq!(context_budget(2048).unwrap(),8192);
+        assert_eq!(context_budget(4096).unwrap(),8192);
+        assert_eq!(context_budget(8192).unwrap(),16384);
+        for n in [0,1024,8193,u32::MAX] { assert!(context_budget(n).is_err()); }
+    }
+    #[test] fn completion_is_not_semantic_verification() {
+        for (reason,status,response) in [
+            (Some("stop"),"STOP_REPORTED","A proposal."),
+            (Some("length"),"TOKEN_LIMIT_REACHED","An unfinished"),
+            (Some("length"),"TOKEN_LIMIT_REACHED",""),
+            (None,"COMPLETION_UNCONFIRMED","Unknown ending"),
+            (Some("other"),"COMPLETION_UNCONFIRMED","Unknown ending"),
+        ] {
+            let g=Generation {model:"qwen3:4b".into(),response:response.into(),done:true,
+                done_reason:reason.map(str::to_string),eval_count:None};
+            let r=receipt_from(g,"qwen3:4b".into(),"brainc".into(),8192).unwrap();
+            assert_eq!(r.completion,status);
+            assert_eq!(r.response,response);
+            assert!(!r.dispatch_authority && !r.merge_authority);
+            assert_eq!(r.classification,"OLLAMA_RESPONSE_UNVERIFIED_PROPOSAL");
+        }
+        for (model,done,response) in [("other",true,"text"),("qwen3:4b",false,"text"),("qwen3:4b",true,"")] {
+            let g=Generation {model:model.into(),response:response.into(),done,done_reason:Some("stop".into()),eval_count:None};
+            assert!(receipt_from(g,"qwen3:4b".into(),"brainc".into(),4096).is_err());
+        }
+    }
     #[test] fn actual_http_exchange_with_mock_server() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let base=format!("http://{}", listener.local_addr().unwrap());
         let worker=thread::spawn(move || {
             for (path, body) in [
                 ("GET /api/tags", json!({"models":[{"name":"qwen3:4b","size":42,"digest":"a".repeat(64)}]})),
-                ("POST /api/generate", json!({"model":"qwen3:4b","response":"A plan, not a job.","done":true}))
+                ("POST /api/generate", json!({"model":"qwen3:4b","response":"A plan, not a job.","done":true,"done_reason":"stop","eval_count":17}))
             ] {
                 let (mut socket,_) = listener.accept().unwrap();
                 socket.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
@@ -151,13 +210,16 @@ mod tests {
                 }
                 let request=String::from_utf8_lossy(&request);
                 assert!(request.starts_with(path));
-                if path.starts_with("POST") {assert!(request.contains("\"stream\":false"));assert!(!request.contains("\"tools\""));}
+                if path.starts_with("POST") {assert!(request.contains("\"stream\":false"));assert!(!request.contains("\"tools\""));assert!(request.contains("\"num_predict\":4096"));assert!(request.contains("\"num_ctx\":8192"));}
                 let body=body.to_string();
                 write!(socket,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();
             }
         });
-        let r=plan_at(&base,"brainc".into(),"qwen3:4b".into(),"First mission".into()).unwrap();
+        let r=plan_at(&base,"brainc".into(),"qwen3:4b".into(),"First mission".into(),4096).unwrap();
         assert_eq!(r.response,"A plan, not a job.");
+        assert_eq!(r.completion,"STOP_REPORTED");
+        assert_eq!(r.generated_tokens,Some(17));
+        assert_eq!(r.requested_tokens,4096);
         assert!(!r.dispatch_authority && !r.merge_authority);
         worker.join().unwrap();
     }
