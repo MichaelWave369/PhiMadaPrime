@@ -84,6 +84,9 @@ class FoundryTest(unittest.TestCase):
             with weights.open("ab") as f:
                 f.write(b" ")
             self.assertNotEqual(invoke().returncode, 0)
+            # A different genuine Foundry checkpoint must not substitute under this identity.
+            shutil.copy2(root / "reference/runs/foundry-second-wave/architect/weights.json", weights)
+            self.assertNotEqual(invoke().returncode, 0)
             shutil.copy2(HERE / "reference/runs/first-canvas/weights.json", weights)
             self.assertEqual(invoke().returncode, 0)
 

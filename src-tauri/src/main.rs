@@ -1,14 +1,24 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-use phimadaprime::PlanningReceipt;
-use phimadaprime::foundry;
-use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
+use phimadaprime::{foundry, office_admission::{AdmissionStatus, Lane, OfficeAdmission, Outcome},
+    office_providers, office_registry, office_telemetry};
+use serde_json::{json, Value};
+use std::{path::PathBuf, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}}};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
 #[derive(Default)]
-struct Busy(Arc<AtomicBool>);
+struct OfficeState {
+    admission: OfficeAdmission,
+    picker: Arc<AtomicBool>,
+}
 struct Reset(Arc<AtomicBool>);
 impl Drop for Reset { fn drop(&mut self) { self.0.store(false,Ordering::Release); } }
+
+fn data_root(app:&tauri::AppHandle) -> Result<PathBuf,String> {
+    let path = app.path().app_local_data_dir().map_err(|_|"Native Office data location unavailable.")?;
+    std::fs::create_dir_all(&path).map_err(|_|"Native Office data directory could not be opened.")?;
+    Ok(path)
+}
 
 #[tauri::command]
 async fn native_models() -> Result<Vec<String>, String> {
@@ -17,31 +27,176 @@ async fn native_models() -> Result<Vec<String>, String> {
 }
 
 #[tauri::command]
-async fn native_plan(state: tauri::State<'_, Busy>, role: String, model: String, idea: String, output_tokens: u32) -> Result<PlanningReceipt, String> {
-    if state.inner().0.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
-        return Err("A local planning request is already running.".into());
-    }
-    let reset=Reset(state.inner().0.clone());
+async fn native_plan(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String,
+                     role:String, model:String, idea:String, output_tokens:u32) -> Result<Value,String> {
+    let admission=state.admission.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let _reset=reset;
-        phimadaprime::plan(role,model,idea,output_tokens)
-    }).await.map_err(|_| "Planning task failed.".to_string())?
+        let root=data_root(&app)?;
+        let job=admission.begin(&root,Lane::Ollama,&job_id)?;
+        let result=phimadaprime::office_plan(role,model,idea,output_tokens,&||job.cancel_requested());
+        let proposed_outcome=match &result {
+            Ok(_) if job.cancel_requested()=>Outcome::CanceledProviderUnconfirmed,
+            Err(e) if job.cancel_requested() && e.provider_request_attempted=>Outcome::CanceledProviderUnconfirmed,
+            Err(_) if job.cancel_requested()=>Outcome::CanceledBeforeStart,
+            Ok(_)=>Outcome::Succeeded,
+            Err(e) if e.timed_out=>Outcome::TimedOut,
+            Err(_)=>Outcome::Failed,
+        };
+        let error=result.as_ref().err().map(|e|e.message.clone());
+        let receipt=job.finish(proposed_outcome)?;
+        let output=if receipt.outcome==Outcome::Succeeded {result.ok()} else {None};
+        Ok(json!({"result":output,"job_receipt":receipt,"error":error}))
+    }).await.map_err(|_|"Planning task interrupted.".to_string())?
 }
 
 #[derive(Default)]
-struct FoundryBusy(Arc<AtomicBool>);
+struct FoundryObservation(Mutex<Option<Value>>);
 
 #[tauri::command]
-async fn native_foundry(app: tauri::AppHandle, state: tauri::State<'_, FoundryBusy>, request: String) -> Result<serde_json::Value, String> {
-    if state.inner().0.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
-        return Err("A Foundry request is already running.".into());
-    }
-    let reset=Reset(state.inner().0.clone());
-    let worker=app.path().resource_dir().map_err(|_| "Foundry resource directory unavailable.")?.join("foundry-worker.exe");
+async fn native_foundry(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>,
+                        job_id:String, request:String) -> Result<Value,String> {
+    let admission=state.admission.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let _reset=reset;
-        foundry::run(&worker,request)
-    }).await.map_err(|_| "Foundry task failed.".to_string())?
+        let root=data_root(&app)?;
+        let job=admission.begin(&root,Lane::Foundry,&job_id)?;
+        let worker=app.path().resource_dir().map_err(|_|"Foundry resource directory unavailable.")?.join("foundry-worker.exe");
+        let result=foundry::run_control(&worker,request,&||job.cancel_requested());
+        use foundry::FoundryFault::*;
+        let proposed_outcome=match &result {
+            Err(CanceledBeforeStart)=>Outcome::CanceledBeforeStart,
+            Err(Refused(_)) if job.cancel_requested()=>Outcome::CanceledBeforeStart,
+            Err(Timeout|WorkerUnknown) if job.cancel_requested()=>Outcome::CanceledWorkerUnconfirmed,
+            Ok(_) | Err(WorkerExited(_)) if job.cancel_requested()=>Outcome::CanceledWorkerDrained,
+            Err(Timeout)=>Outcome::TimedOut,
+            Err(_)=>Outcome::Failed,
+            Ok(_)=>Outcome::Succeeded,
+        };
+        let error=result.as_ref().err().map(|e|e.message());
+        let foundry=app.state::<FoundryObservation>();
+        let mut observed=foundry.0.lock().map_err(|_| "Foundry observation state failed.")?;
+        // Publish in slot order, so a slower callback cannot resurrect an older attestation.
+        let receipt=job.finish(proposed_outcome).inspect_err(|_| *observed=None)?;
+        let output=if receipt.outcome==Outcome::Succeeded {result.ok()} else {None};
+        if let Some(registry)=output.as_ref().and_then(|r|r.get("registry")) {
+            *observed=Some(registry.clone());
+        } else if output.is_none() {
+            *observed=None;
+        }
+        Ok(json!({"result":output,"job_receipt":receipt,"error":error}))
+    }).await.map_err(|_|"Foundry task interrupted.".to_string())?
+}
+
+#[tauri::command]
+async fn native_job_status(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>) -> Result<AdmissionStatus,String> {
+    let admission=state.admission.clone();
+    tauri::async_runtime::spawn_blocking(move||admission.status(&data_root(&app)?)).await
+        .map_err(|_|"Native jobs could not be observed.".to_string())?
+}
+
+#[tauri::command]
+async fn native_job_cancel(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String) -> Result<AdmissionStatus,String> {
+    let admission=state.admission.clone();
+    tauri::async_runtime::spawn_blocking(move||admission.cancel(&data_root(&app)?,&job_id)).await
+        .map_err(|_|"Native cancellation request interrupted.".to_string())?
+}
+
+#[tauri::command]
+async fn native_registry(app:tauri::AppHandle, refresh:bool) -> Result<office_registry::RegistrySnapshot,String> {
+    tauri::async_runtime::spawn_blocking(move||{
+        let observed=app.state::<FoundryObservation>().0.lock().map_err(|_|"Foundry observation state failed.")?.clone();
+        let root=data_root(&app)?;
+        if refresh {office_registry::snapshot(&root,phimadaprime::ollama_observations(),observed.as_ref())}
+        else {office_registry::stored_snapshot(&root,observed.as_ref())}
+    }).await.map_err(|_|"Registry snapshot interrupted.".to_string())?
+}
+
+#[cfg(target_os="windows")]
+fn pick_model_file(title:&str, filter:&str, ext:&str) -> Result<Option<PathBuf>,String> {
+    use std::{os::windows::fs::MetadataExt,path::{Component,Prefix}};
+    let Some(file)=rfd::FileDialog::new().set_title(title).add_filter(filter,&[ext]).pick_file()
+        else {return Ok(None);};
+    let Some(Component::Prefix(prefix))=file.components().next() else{return Err("Select a local fixed drive file.".into());};
+    let drive=match prefix.kind() {
+        Prefix::Disk(d)|Prefix::VerbatimDisk(d)=>d,
+        _=>return Err("Network and device selections are not supported.".into()),
+    };
+    if !file.is_absolute()||file.components().any(|x|matches!(x,Component::ParentDir) || matches!(x,Component::Normal(s) if s.to_string_lossy().contains(':')))
+        || !file.extension().and_then(|s|s.to_str()).is_some_and(|s|s.eq_ignore_ascii_case(ext)) {
+        return Err("Select one regular file with the expected extension.".into());
+    }
+    let local_root=[u16::from(drive),58,92,0];
+    // DRIVE_FIXED == 3. The NUL-terminated buffer stays live across the Win32 call.
+    if unsafe {windows_sys::Win32::Storage::FileSystem::GetDriveTypeW(local_root.as_ptr())} != 3 {
+        return Err("Select a file on a local fixed drive, not a mapped share or removable disk.".into());
+    }
+    for path in file.ancestors().filter(|p|!p.as_os_str().is_empty()) {
+        if std::fs::symlink_metadata(path).map_err(|_|"Selected file or parent unavailable.")?
+            .file_attributes() & 0x400 != 0 {
+            return Err("Symbolic links and redirected folders are not supported.".into());
+        }
+    }
+    Ok(Some(file))
+}
+
+#[tauri::command]
+async fn native_pick_gguf(app:tauri::AppHandle,state:tauri::State<'_,OfficeState>)
+    -> Result<Option<office_registry::RegistrySnapshot>,String> {
+    if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
+        return Err("Another file selection is already open.".into());
+    }
+    let guard=Reset(state.picker.clone());
+    #[cfg(target_os="windows")]
+    {
+        tauri::async_runtime::spawn_blocking(move|| {
+            let _guard=guard;
+            let Some(file)=pick_model_file("Select one local GGUF to fingerprint","GGUF model","gguf")?
+                else {return Ok(None);};
+            office_registry::inspect_gguf(&data_root(&app)?,&file).map(Some)
+        }).await.map_err(|_|"GGUF inspection interrupted.".to_string())?
+    }
+    #[cfg(not(target_os="windows"))]
+    {
+        let _=(app,guard);
+        Err("The native GGUF picker is available in the Windows Office build.".into())
+    }
+}
+
+#[tauri::command]
+async fn native_pick_phistream(state:tauri::State<'_,OfficeState>)
+    -> Result<Option<office_providers::PhiStreamEvidence>,String> {
+    if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
+        return Err("Another file selection is already open.".into());
+    }
+    let guard=Reset(state.picker.clone());
+    #[cfg(target_os="windows")]
+    {
+        tauri::async_runtime::spawn_blocking(move||{
+            let _guard=guard;
+            let Some(file)=pick_model_file("Select a saved PhiStream hardware snapshot","JSON","json")?
+                else {return Ok(None);};
+            office_providers::inspect_phistream(&file).map(Some)
+        }).await.map_err(|_|"PhiStream import interrupted.".to_string())?
+    }
+    #[cfg(not(target_os="windows"))]
+    {
+        let _=guard;
+        Err("The native evidence picker is available in the Windows Office build.".into())
+    }
+}
+
+#[tauri::command]
+async fn native_phiserve_status() -> Result<office_providers::PhiServeObservation,String> {
+    tauri::async_runtime::spawn_blocking(office_providers::observe_phiserve).await
+        .map_err(|_|"PhiServe observation interrupted.".to_string())?
+}
+
+#[tauri::command]
+async fn native_telemetry() -> Result<Value,String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let observed=office_telemetry::observe();
+        let gpu=office_telemetry::admit_gpu("unbound-provider",None,&observed);
+        json!({"telemetry":observed,"gpu_admission":gpu})
+    }).await.map_err(|_|"Native telemetry observation interrupted.".to_string())
 }
 
 #[tauri::command]
@@ -56,9 +211,10 @@ fn open_external(app: tauri::AppHandle, url: String) -> Result<(), String> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
-        .manage(Busy::default())
-        .manage(FoundryBusy::default())
-        .invoke_handler(tauri::generate_handler![native_models,native_plan,native_foundry,open_external])
+        .manage(OfficeState::default())
+        .manage(FoundryObservation::default())
+        .invoke_handler(tauri::generate_handler![native_models,native_plan,native_foundry,native_job_status,
+            native_job_cancel,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external])
         .setup(|app| {
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .title("PhiMadaPrime · WaveLab Office")

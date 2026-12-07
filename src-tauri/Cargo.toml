@@ -5,7 +5,7 @@ edition = "2021"
 
 [features]
 default = ["desktop"]
-desktop = ["dep:tauri", "dep:tauri-build", "dep:tauri-plugin-opener"]
+desktop = ["dep:tauri", "dep:tauri-build", "dep:tauri-plugin-opener", "dep:rfd", "dep:windows-sys"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -22,3 +22,7 @@ tauri-build = { version = "2", optional = true }
 name = "PhiMadaPrime"
 path = "src/main.rs"
 required-features = ["desktop"]
+
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "=0.15.4", optional = true, default-features = false }
+windows-sys = { version = "0.59", optional = true, features = ["Win32_Storage_FileSystem"] }
