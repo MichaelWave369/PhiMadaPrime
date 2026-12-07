@@ -1,0 +1,61 @@
+{
+  "candidateSha256": "6136e4d92adea7403f4418bda1e42f3709a6be2b75d31909778d4768f1133790",
+  "datasetSha256": "16435968c5570df981077f7257c7f6c96a7966f87cf11391c47018c1113227c7",
+  "datasets": [
+    {
+      "holdoutCount": 144,
+      "holdoutProvenance": "Separate RNG stream, original domain validation, and labels produced after checkpoint selection. No known exact brief or encoded-feature overlap; no semantic contamination claim.",
+      "holdoutSha256": "5eb59f51d4c75e4b25586c983adfba610606384d89fcf6643222327461abdf09",
+      "id": "phiscientist-procedural-cpu-001",
+      "label": "PhiScientist seeded damped-signal briefs",
+      "overlap": 0,
+      "rights": "original-procedural-mit-no-private-input",
+      "trainCount": 1152,
+      "trainSha256": "0a3bf23268c409179cbcc8c5efe596cfdf2edd7c175cb31ce70ac552937b70bd",
+      "trainingProvenance": "Pinned procedural sampler and teacher; original compatible Adam; only train and validation used in selection."
+    }
+  ],
+  "experiment": {
+    "architecture": {
+      "checkpoint_format": "phibot.foundry.mlp.f32.v1",
+      "id": "phibot.scientist.mlp.v1",
+      "parameters": 2787,
+      "widths": [
+        5,
+        48,
+        48,
+        3
+      ]
+    },
+    "authority": "none",
+    "checkpoint_sha256": "6136e4d92adea7403f4418bda1e42f3709a6be2b75d31909778d4768f1133790",
+    "dataset_sha256": "16435968c5570df981077f7257c7f6c96a7966f87cf11391c47018c1113227c7",
+    "hardware_limits": {
+      "address_space_bytes": 805306368,
+      "cpu_seconds": 20,
+      "cpu_threads": 1,
+      "gpu": false,
+      "max_file_bytes": 131072,
+      "wall_seconds": 25
+    },
+    "id": "phiscientist-cpu-001",
+    "inherited_checkpoint_sha256": "d865aef59a2c25ccf47a4349e98d5694e9c3664b722aeedaef9c2d2e96ca7d24",
+    "promotion_policy": "all candidates valid; candidate sampling_policy_mae no worse than inherited AND ridge",
+    "reproduce_script_sha256": "65e58f9a4342b97c6aee1c0575accf0336d51d1ef4216b8c99cef1d8576a3a33",
+    "schema": "phimada.cognitive-foundry.experiment.v1",
+    "seed": 4201265,
+    "source_archive_sha256": "1cd1084941b8d01743b0f3e592ba634e0e6cd1110bbba8f8b958af17f65a1cf9",
+    "source_commit": "cd5c5f5c406e5788b8ad9fa34ab20aeaab4353bd",
+    "specialist": "scientist",
+    "training_sha256": "4da24d1a7497768bfc94dc705bd3c1594e9764ff8672e63048df9bed36e53b0a"
+  },
+  "holdoutResultsSha256": "030030eafca4d04af8b6f614235c37dc850bafa03a2276bc3e85a81b26ff2a3f",
+  "inheritedSha256": "d865aef59a2c25ccf47a4349e98d5694e9c3664b722aeedaef9c2d2e96ca7d24",
+  "manifestSha256": "04419730e7a7a8e3a62abb5c1e4a6fe5fce1780698727f9a45664d45a32e28af",
+  "outcome": "PASS",
+  "promotable": true,
+  "reportSha256": "65ff242c094ccd25974fe54443b16bbe4819ff1ae1114ff823a6ddb3a38b5f0d",
+  "schema": "phimada.cognitive-foundry.catalog.v1",
+  "sourceRevision": "cd5c5f5c406e5788b8ad9fa34ab20aeaab4353bd",
+  "trainingSha256": "4da24d1a7497768bfc94dc705bd3c1594e9764ff8672e63048df9bed36e53b0a"
+}
