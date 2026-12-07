@@ -501,3 +501,13 @@ without replacing it. The native-only ThinkTank Dream Desk can request a
 bounded Ollama planning proposal; it does not dispatch jobs or grant
 repository write/merge authority. See [native build and field acceptance](docs/first-office-native.md).
 The public Pages build remains read-only.
+
+## First Office R1.2 — Model Foundry Lab
+
+The native-only ThinkTank Model Foundry room adds the nine original PhiBot
+0.1.0 checkpoints, their structured examples, archived benchmarks, and
+a bundled offline CPU worker with domain validation and export. No Ollama
+or GPU is needed for these specialists. Review packets can be downloaded or
+manually handed to Monday Local / ORI; no automatic integration or authority
+transfer is claimed. The Windows installer includes the worker; portable
+users must keep both EXEs together. See [Foundry Lab](docs/first-office-foundry.md).
