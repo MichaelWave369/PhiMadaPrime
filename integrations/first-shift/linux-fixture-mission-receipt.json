@@ -1,0 +1,12 @@
+{
+  "authority": "none",
+  "cold_interruption_recovered": true,
+  "dream_and_critique": "synthetic fixture, no model call",
+  "duplicate_request_refused": true,
+  "final_round_head": "5f402e60fa6a9705037aea641987edb6c321f11d8c318d4048cce6f0f9237c56",
+  "fixture_plan": "Proposed plan, not authorized\nObjective: Propose one bounded design for a fictional low-voltage RC classroom diagram.\n\nDream Desk receipt SHA-256: 62e72ffd1507d18f1bd18b1bf8a5e4e824a1928d04debc27b176088f9950c16c. Reference only; no execution authority.\n\n#4 Inspect the specialist artifact and original validator result; do not deploy from this plan.\n  Advisory excerpt (max 240 characters): PhiBot engineer produced a bounded, domain-checked proposal for human review.\n\nOpen disagreements at assembly: []. A human must review the plan; no external effects.",
+  "review_packet_sha256": "e6e2c5a9b66de3d2dfa34698b77462dc900595c8951cd2768ed393d52bc49e63",
+  "schema": "phimada.first-shift.mission-fixture.v1",
+  "specialist_artifact_sha256": "c1eca5c2c9c32d0a75f076bcfa20894c0b05f0f88aca3c8e7d6e65876e27e643",
+  "specialist_origin": "pinned_foundry_worker"
+}

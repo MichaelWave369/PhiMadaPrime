@@ -486,7 +486,7 @@ mod tests {
                 requested_tokens: 600,
                 generated_tokens: Some(600),
                 observed_model_digest: Some("a".repeat(64)),
-                device_placement_verified: false,
+                runtime:None, device_placement_verified: false,
                 dispatch_authority: false,
                 merge_authority: false,
             })
@@ -531,6 +531,94 @@ mod tests {
             "Round Table: verified actual PhiEngineer proposal {}; no authority",
             contribution.fingerprint.unwrap()
         );
+    }
+
+    #[test]
+    #[ignore = "requires the build-pinned Foundry worker; never uses production state"]
+    fn first_shift_dream_to_review_fixture() {
+        use crate::{dream_history as dream, office_admission::OfficeAdmission,
+            round_table::{self as bus, Action, Event}, DeviceMode};
+        use std::{fs, time::{SystemTime,UNIX_EPOCH}};
+        let worker=std::env::var_os("PHIMA_ROUND_TEST_WORKER")
+            .map(std::path::PathBuf::from).expect("Select the exact fixture worker");
+        let root=std::env::temp_dir().join(format!("first-shift-{}-{}",std::process::id(),
+            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+        fs::create_dir(&root).unwrap();
+        let id="00000000-0000-4000-8000-000000000040";
+        let a=OfficeAdmission::default();
+        let initial=a.begin(&root,Lane::Ollama,id).unwrap();
+        dream::reserve(&root,id,dream::Request {
+            session_id:id.into(), role:"brainc".into(), model:"synthetic:local".into(),
+            idea:"Compare safe low-voltage RC classroom diagrams; no physical execution.".into(),
+            output_tokens:2048, mode:DeviceMode::Cpu,
+        }).unwrap();
+        // Only this response is synthetic. The packaged specialist below actually runs.
+        let synthetic=json!({"role":"brainc","model":"synthetic:local","requested_tokens":2048,
+            "classification":"OLLAMA_RESPONSE_UNVERIFIED_PROPOSAL","runtime":{"mode":"cpu"},
+            "response":"Fixture only: ask a reviewer and request one bounded RC design artifact.",
+            "completion":"STOP_REPORTED","dispatch_authority":false,"merge_authority":false});
+        dream::finish(&root,id,initial.finish(Outcome::Succeeded).unwrap(),Some(synthetic),None).unwrap();
+        let objective="Propose one bounded design for a fictional low-voltage RC classroom diagram.";
+        let mut view=dream::stage_review(&root,id,objective).unwrap();
+        assert_eq!(dream::stage_review(&root,id,objective).unwrap().head,view.head);
+        view=bus::apply(&root,id,&view.head,Action::Note{
+            text:"Synthetic collaborator review: keep it low voltage and compare the cutoff, not just the component values.".into(),
+            refs:vec![1],
+        }).unwrap();
+        let specialist_job="00000000-0000-4000-8000-000000000041";
+        let reserved=bus::reserve(&root,id,&view.head,specialist_job.into(),"foundry:engineer".into(),
+            "".into(),ENGINEER.into(),vec![2]).unwrap();
+        let guard=a.begin(&root,Lane::Foundry,specialist_job).unwrap();
+        let output=run("foundry:engineer","",&reserved.packet,ENGINEER,Some(&worker),&||guard.cancel_requested()).unwrap();
+        assert_eq!(output.origin,FOUNDRY);
+        let fingerprint=output.fingerprint.clone().unwrap();
+        assert_eq!(output.artifact.as_ref().unwrap()["dispatch_authority"],false);
+        view=bus::finish(&root,id,reserved.turn,guard.finish(Outcome::Succeeded).unwrap(),Some(output)).unwrap();
+        let evidence=view.rows.last().unwrap().seq;
+        view=bus::apply(&root,id,&view.head,Action::Review{
+            text:"Fixture review: record the design evidence; no implementation authorized.".into(),
+            refs:vec![evidence],decision:"accept".into(),
+        }).unwrap();
+        view=bus::apply(&root,id,&view.head,Action::Plan{refs:vec![evidence]}).unwrap();
+        assert!(matches!(view.rows.last().map(|x|&x.event),Some(Event::Plan{..})));
+        let deliverable=root.join("first-shift-review.round");
+        let export=bus::export(&root,id,&view.head,vec![2,evidence],&deliverable).unwrap();
+        assert!(deliverable.is_file());
+        view=bus::open(&root,id).unwrap();
+        let child=std::process::Command::new(std::env::current_exe().unwrap()).args([
+            "--ignored","--exact","round_runtime::tests::round_fixture_interruption_child",
+        ]).env("PHIMA_ROUND_FIXTURE_ROOT",&root).env("PHIMA_ROUND_CHILD_SESSION",id)
+        .env("PHIMA_ROUND_CHILD_HEAD",&view.head).output().unwrap();
+        assert!(child.status.success(),"cold fixture failed: {:?}",child);
+        let reopened=bus::open(&root,id).unwrap();
+        let pending=reopened.pending.expect("interrupted reservation persisted");
+        assert_eq!(reopened.rows.len(),view.rows.len()+1);
+        let stopped=bus::interrupt(&root,id,&reopened.head,pending).unwrap();
+        assert!(bus::reserve(&root,id,&stopped.head,"10000000-0000-4000-8000-000000000099".into(),
+            "ori:skeptic".into(),"demo:local".into(),"Do not replay the interrupted turn.".into(),vec![]).is_err());
+        assert_eq!(stopped.head,bus::open(&root,id).unwrap().head);
+        assert_eq!(stopped.rows.iter().filter(|x|matches!(x.event,Event::Finished{..})).count(),1);
+        let packet=fs::read(&deliverable).unwrap();
+        assert_eq!(crate::ori_continuum::hex(&crate::ori_continuum::sha256(&packet)),export.sha256);
+        let packet_contents:Value=serde_json::from_slice(&packet).unwrap();
+        assert_eq!(packet_contents["authority"],"NONE");
+        let receipt=json!({"schema":"phimada.first-shift.mission-fixture.v1",
+            "dream_and_critique":"synthetic fixture, no model call",
+            "specialist_origin":FOUNDRY,"specialist_artifact_sha256":fingerprint,
+            "review_packet_sha256":export.sha256,"final_round_head":stopped.head,
+            "cold_interruption_recovered":true,"duplicate_request_refused":true,
+            "fixture_plan":view.rows.iter().find_map(|r|match &r.event {
+               Event::Plan{text,..}=>Some(text),_=>None
+            }).unwrap(),"authority":"none"});
+        if let Some(path)=std::env::var_os("PHIMA_FIRST_SHIFT_FIXTURE_OUTPUT") {
+            let path=std::path::PathBuf::from(path);
+            assert!(path.is_dir() && fs::read_dir(&path).unwrap().next().is_none());
+            crate::ori_memory::publish_new(&path.join("review-packet.json"),&packet).unwrap();
+            crate::ori_memory::publish_new(&path.join("mission-receipt.json"),
+                &serde_json::to_vec_pretty(&receipt).unwrap()).unwrap();
+        }
+        println!("First Shift fixture {}",serde_json::to_string(&receipt).unwrap());
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
