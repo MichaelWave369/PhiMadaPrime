@@ -285,7 +285,19 @@ fn path(root: &Path, id: &str) -> Res<PathBuf> {
     }
     Ok(p)
 }
-fn guard(root: &Path) -> Res<File> {
+struct SlotGuard(File);
+
+impl Drop for SlotGuard {
+    fn drop(&mut self) {
+        // On Unix, another thread can fork while this action holds the file.
+        // Its pre-exec copy shares the original open-file description. Closing
+        // this handle alone can then leave the completed action's lock held.
+        // Release explicitly before close; the critical section has ended.
+        let _ = self.0.unlock();
+    }
+}
+
+fn guard(root: &Path) -> Res<SlotGuard> {
     let p = root.join("workforce.lock");
     match safe_meta(&p) {
         Ok(m) if m.is_file() => {}
@@ -301,7 +313,7 @@ fn guard(root: &Path) -> Res<File> {
         .map_err(err)?;
     file.try_lock()
         .map_err(|_| "Another workforce action holds the one local slot.")?;
-    Ok(file)
+    Ok(SlotGuard(file))
 }
 fn verify_readback(m: &Manifest, raw: &[u8]) -> Res<ReviewReceipt> {
     let text = std::str::from_utf8(raw).map_err(|_| "Worker output was not UTF-8.")?;
@@ -1053,6 +1065,20 @@ mod tests {
         row.actor = "invented authority".into();
         fs::write(&p, encoded(&row).unwrap()).unwrap();
         assert!(load(&t.0, &v.id).is_err());
+    }
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn workforce_releases_slot_with_an_inherited_file_description() {
+        let t = Temp::make();
+        let owner = guard(&t.0).unwrap();
+        let inherited = owner.0.try_clone().unwrap();
+        assert!(guard(&t.0).is_err(), "a live owner must exclude other requests");
+        drop(owner);
+        // Like the descriptor copied by a parallel process launch before exec,
+        // the duplicate still exists, but the original action has finished.
+        let next = guard(&t.0).expect("a finished action must release the slot");
+        drop(inherited);
+        drop(next);
     }
     #[test]
     fn pilot_exclusive_queue_and_route_revocation() {
