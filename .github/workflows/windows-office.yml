@@ -1,0 +1,51 @@
+name: First Office Windows native build
+on:
+  pull_request:
+  push:
+    branches: ["first-office/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Preserve exact source line endings on ephemeral Windows runner
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: npm test
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib
+      - run: npm run desktop:build -- --ci --no-sign -- --locked
+      - name: Confirm actual Windows executables
+        shell: pwsh
+        run: |
+          $exe = Get-Item src-tauri/target/release/PhiMadaPrime.exe
+          $installers = @(Get-ChildItem src-tauri/target/release/bundle/nsis -Filter '*setup.exe')
+          if ($installers.Count -ne 1 -or $exe.Length -eq 0 -or $installers[0].Length -eq 0) { throw "Missing Windows executable or installer" }
+          Get-FileHash -Algorithm SHA256 $exe.FullName, $installers[0].FullName | Format-List | Out-File windows-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhiMadaPrime-Windows-x64-unsigned
+          path: |
+            src-tauri/target/release/PhiMadaPrime.exe
+            src-tauri/target/release/bundle/nsis/*setup.exe
+            windows-sha256.txt
+          if-no-files-found: error
+          retention-days: 14

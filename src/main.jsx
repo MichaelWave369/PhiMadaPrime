@@ -9,6 +9,8 @@ import { ChiefOfStaff, SignalInspector, WingRibbon } from "./office-parts.jsx";
 import { MissionBoard } from "./mission-board.jsx";
 import { RepoNervePanel } from "./reponerve.jsx";
 import { ThinkTank } from "./thinktank.jsx";
+import { installNativeLinks } from "./native-planning.jsx";
+installNativeLinks();
 import { TrustWorldLab } from "./trust-world.jsx";
 import { dialogFocusableElements, wrappedTabTarget, restoreFocusToOpener } from "./dialog-focus.mjs";
 import { fetchPublicSnapshot } from "./public-feed.mjs";

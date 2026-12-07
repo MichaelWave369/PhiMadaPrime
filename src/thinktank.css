@@ -109,3 +109,7 @@
 .tt-device-grid{grid-template-columns:1fr}.tt-device.watch{grid-column:auto}}
 @media(max-width:410px){.tt-personas,.tt-personas:has(.tt-persona:nth-child(5)),.tt-workstreams{grid-template-columns:1fr}.tt-inline-metrics{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.tt-root *, .tt-root *:before,.tt-root *:after{animation:none!important;transition:none!important}}
+.native-planning-form{display:grid;gap:12px;margin-top:16px}
+.native-planning-form label{display:grid;gap:6px;color:var(--tt-text)}
+.native-planning-form select,.native-planning-form textarea{background:#0c1729;color:#eff7ff;border:1px solid #547994;border-radius:7px;padding:10px;font:inherit;width:100%}
+.native-planning-result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c1729;border:1px solid #547994;border-radius:8px;padding:14px;line-height:1.5}
