@@ -34,7 +34,7 @@ pub fn run_control(worker:&Path, request:String, cancel:&impl Fn()->bool) -> Res
     verify_worker(worker, worker_pin).map_err(Refused)?;
     if cancel() { return Err(CanceledBeforeStart); }
     let mut command = Command::new(worker);
-    command.env_remove("PHIMADA_PHIVITAL_TOKEN");
+    command.env_remove("PHIMADA_PHIVITAL_TOKEN").env_remove("PHIMADA_MONDAY_PAIR_TOKEN");
     command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
     #[cfg(windows)]
     {
