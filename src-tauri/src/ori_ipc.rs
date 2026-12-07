@@ -6,7 +6,7 @@ use phimadaprime::{
 use serde_json::{json, Value};
 use std::{path::PathBuf, sync::atomic::Ordering};
 
-fn root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     #[cfg(windows)]
     {
         use tauri::Manager;
