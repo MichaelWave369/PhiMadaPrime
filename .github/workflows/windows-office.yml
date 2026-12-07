@@ -20,6 +20,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
+      - name: Preserve exact source line endings on ephemeral Windows runner
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
