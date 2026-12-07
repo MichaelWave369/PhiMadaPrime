@@ -24,6 +24,7 @@ const MAX_RECORD: u64 = 16 * 1024;
 pub enum Lane {
     Foundry,
     Ollama,
+    Monday,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -63,7 +64,7 @@ impl Outcome {
             CanceledWorkerUnconfirmed => WorkerEffect::WorkerUnconfirmed,
             Interrupted => WorkerEffect::UnknownAfterInterruption,
             CanceledProviderUnconfirmed => WorkerEffect::ProviderUnconfirmed,
-            TimedOut | Failed if lane == Lane::Ollama => WorkerEffect::ProviderUnconfirmed,
+            TimedOut | Failed if matches!(lane,Lane::Ollama|Lane::Monday) => WorkerEffect::ProviderUnconfirmed,
             TimedOut => WorkerEffect::WorkerUnconfirmed,
             Succeeded | Failed => WorkerEffect::NoStopClaim,
         }
@@ -73,7 +74,7 @@ impl Outcome {
         match self {
             Self::CanceledChildStopped | Self::TimedOutChildStopped | Self::CanceledWorkerDrained
             | Self::CanceledWorkerUnconfirmed => lane == Lane::Foundry,
-            Self::CanceledProviderUnconfirmed => lane == Lane::Ollama,
+            Self::CanceledProviderUnconfirmed => matches!(lane,Lane::Ollama|Lane::Monday),
             _ => true,
         }
     }
@@ -220,7 +221,7 @@ impl OfficeAdmission {
         // If the cancel request won, a later response cannot be accepted.
         let outcome = match (outcome, running.status.cancel_requested, running.status.lane) {
             (Outcome::Succeeded, true, Lane::Foundry) => Outcome::CanceledWorkerDrained,
-            (Outcome::Succeeded, true, Lane::Ollama) => Outcome::CanceledProviderUnconfirmed,
+            (Outcome::Succeeded, true, Lane::Ollama|Lane::Monday) => Outcome::CanceledProviderUnconfirmed,
             (outcome, _, _) => outcome,
         };
         if !outcome.matches_lane(running.status.lane)

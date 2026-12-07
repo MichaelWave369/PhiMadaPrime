@@ -57,6 +57,10 @@ jobs:
           $env:PHIMA_FOUNDRY_NATIVE_SHA256 = (Get-Content foundry/native-runtime/sha256.txt -Raw).Trim()
           cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib packaged_registry_round_trip -- --ignored
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib packaged_specialist_requires_review_and_returns_no_authority -- --ignored
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s integrations/monday-local -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run desktop:build -- --ci --no-sign -- --locked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "worker $env:PHIMA_FOUNDRY_WORKER_SHA256" | Out-File foundry-runtime-sha256.txt
@@ -78,6 +82,8 @@ jobs:
             src-tauri/target/release/foundry-worker.exe
             src-tauri/target/release/bundle/nsis/*setup.exe
             foundry/LICENSE
+            integrations/monday-local/office_pair.py
+            integrations/monday-local/README.md
             windows-sha256.txt
             foundry-runtime-sha256.txt
           if-no-files-found: error

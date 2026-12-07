@@ -35,6 +35,8 @@ try{
   await publicPage.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
   assert.equal(await publicPage.getByRole("button",{name:"Model Registry"}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Model Foundry"}).count(),0);
+  assert.equal(await publicPage.getByRole("button",{name:"Monday Local",exact:true}).count(),0);
+  assert.equal(await publicPage.getByRole("button",{name:"Personality Lab",exact:true}).count(),0);
   assert.deepEqual(publicErrors,[]);
   const [native,errors]=await page();
   await native.addInitScript(()=>{
@@ -52,6 +54,16 @@ try{
         case "native_job_status":return Promise.resolve({active:null,last_receipt:null});
         case "native_pick_gguf":return Promise.resolve(registry([row]));
         case "native_models":return Promise.resolve(["synthetic:1"]);
+        case "native_monday_status":return Promise.resolve({schema:"phimada.monday.status.v1",models:["synthetic:1"],ready:true});
+        case "native_monday_specialists":return Promise.resolve([{specialist:"scientist",intent_schema:"phiscientist.question.v1",brief_fields:["schema"]}]);
+        case "native_monday_clear_candidate":return Promise.resolve();
+        case "native_monday_chat":return Promise.resolve({
+          result:{answer:args.input.text.startsWith("Review the following")?"Mock review: inert proposal read.":'{"specialist":"scientist","brief":{"schema":"phiscientist.question.v1"}}',notes:[]},
+          job_receipt:{schema:"phimada.admission.receipt.v1",job_id:args.jobId,outcome:"succeeded"}});
+        case "native_monday_stage":return Promise.resolve({id:"a".repeat(64),specialist:"scientist",authority:"none"});
+        case "native_monday_approve":return Promise.resolve({result:{specialist:"scientist",authority:"none",proposal:{synthetic:true}},
+          job_receipt:{schema:"phimada.admission.receipt.v1",job_id:args.jobId,outcome:"succeeded"}});
+        case "native_mpfb_blind":return Promise.resolve({cards:[],next_after:null});
         case "native_plan":return new Promise(ok=>{pending={ok,id:args.jobId};});
         case "native_job_cancel":{
           if(!pending||pending.id!==args.jobId)return Promise.reject("Invalid cancel ID");
@@ -78,11 +90,28 @@ try{
   await native.getByRole("button",{name:"Cancel planning job"}).click();
   await native.getByText(/canceled provider unconfirmed/).waitFor();
   assert.equal(await native.getByRole("heading",{name:/Unverified proposal/}).count(),0);
+  await native.getByRole("button",{name:"Monday Local",exact:true}).click();
+  await native.getByRole("button",{name:"Connect to paired Monday"}).click();
+  await native.getByLabel("Message Monday").fill("Propose a test");
+  await native.getByRole("button",{name:"Send to Monday"}).click();
+  await native.getByRole("button",{name:"Validate last reply as a specialist proposal"}).click();
+  assert.equal(await native.evaluate(()=>officeCalls.filter(x=>x.cmd==="native_monday_approve").length),0);
+  await native.getByRole("button",{name:"Approve and run once"}).click();
+  await native.getByRole("button",{name:"Send this evidence to Monday for review"}).click();
+  await native.getByText("Mock review: inert proposal read.").waitFor();
+  await native.getByRole("button",{name:"Personality Lab",exact:true}).click();
+  await native.getByLabel("Benchmark plan fingerprint").fill("e".repeat(64));
+  await native.getByRole("button",{name:"Open blind review"}).click();
+  await native.getByText("No sealed responses available on this page.").waitFor();
   const calls=await native.evaluate(()=>officeCalls);
+  assert.equal(calls.filter(c=>c.cmd==="native_monday_approve").length,1);
+  assert.equal(calls.find(c=>c.cmd==="native_monday_approve").args.candidateId,"a".repeat(64));
+  assert.equal(calls.filter(c=>c.cmd==="native_monday_chat").every(c=>c.args.input.memory===false),true);
+  assert.equal(calls.filter(c=>c.cmd==="native_mpfb_trial").length,0);
   assert.deepEqual(calls.find(c=>c.cmd==="native_pick_gguf").args,{});
   assert.equal(calls.find(c=>c.cmd==="native_plan").args.jobId,calls.find(c=>c.cmd==="native_job_cancel").args.jobId);
   assert.deepEqual(errors,[]);
-  console.log("PASS: public isolation, native registry and pathless picker, exact-job cancel and discarded proposal (mocked IPC).");
+  console.log("PASS: public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
 }finally{
   await browser?.close();
   await new Promise(ok=>server.close(ok));

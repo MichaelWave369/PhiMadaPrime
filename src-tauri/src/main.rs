@@ -5,6 +5,7 @@ use serde_json::{json, Value};
 use std::{path::PathBuf, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}}};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
+mod monday_ipc;
 
 #[derive(Default)]
 struct OfficeState {
@@ -209,12 +210,19 @@ fn open_external(app: tauri::AppHandle, url: String) -> Result<(), String> {
 }
 
 fn main() {
+    phimadaprime::office_monday::initialize_process_pair();
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
         .manage(OfficeState::default())
         .manage(FoundryObservation::default())
+        .manage(monday_ipc::MondayState::default())
         .invoke_handler(tauri::generate_handler![native_models,native_plan,native_foundry,native_job_status,
-            native_job_cancel,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external])
+            native_job_cancel,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
+            monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
+            monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,
+            monday_ipc::native_mpfb_inventory,monday_ipc::native_mpfb_plan,monday_ipc::native_mpfb_load,
+            monday_ipc::native_mpfb_trial,monday_ipc::native_mpfb_blind,monday_ipc::native_mpfb_review,
+            monday_ipc::native_mpfb_scores])
         .setup(|app| {
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .title("PhiMadaPrime · WaveLab Office")
