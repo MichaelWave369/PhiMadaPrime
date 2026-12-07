@@ -596,7 +596,7 @@ impl Memory {
     }
 }
 
-fn safe_meta(path: &Path) -> std::io::Result<fs::Metadata> {
+pub(crate) fn safe_meta(path: &Path) -> std::io::Result<fs::Metadata> {
     let meta = fs::symlink_metadata(path)?;
     #[cfg(windows)]
     {
@@ -619,7 +619,7 @@ fn safe_meta(path: &Path) -> std::io::Result<fs::Metadata> {
 fn io_error(_: std::io::Error) -> String {
     "ORI local storage refused or incomplete; no paths or private content reported.".into()
 }
-fn read_bounded(path: &Path, max: usize) -> Res<Vec<u8>> {
+pub(crate) fn read_bounded(path: &Path, max: usize) -> Res<Vec<u8>> {
     let meta = safe_meta(path).map_err(io_error)?;
     if !meta.is_file() || meta.len() > max as u64 {
         return Err("ORI storage file type or size refused.".into());
@@ -699,7 +699,7 @@ fn load(root: &Path) -> Res<Memory> {
     Ok(m)
 }
 static TEMP: AtomicU64 = AtomicU64::new(0);
-fn publish_new(dst: &Path, bytes: &[u8]) -> Res<()> {
+pub(crate) fn publish_new(dst: &Path, bytes: &[u8]) -> Res<()> {
     let dir = dst.parent().ok_or("ORI target parent unavailable.")?;
     if !safe_meta(dir).map_err(io_error)?.is_dir() {
         return Err("ORI target parent is not a local directory.".into());

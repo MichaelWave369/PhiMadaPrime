@@ -10,6 +10,7 @@ import {VerifiedPipelineFactory} from "./verified-pipeline.jsx";
 import "./thinktank.css";
 import {MondayDesk} from "./monday-desk.jsx";
 import {OriDesk} from "./ori-desk.jsx";
+import {RoundTable} from "./round-table.jsx";
 import {PersonalityLab} from "./mpfb369-lab.jsx";
 import {OfficeRegistry} from "./office-registry.jsx";
 import {FoundryLab} from "./foundry-lab.jsx";
@@ -22,7 +23,7 @@ const PAGES=[
   ["trust","Evidence & Trust","⬡"],["provenance","Council Provenance","◎"],["tribrain","Three-Brain Ledger","◈"],
   ["inference","Inference Observatory","▦"]
 ];
-if(nativeOffice) PAGES.push(["native","Dream Desk","✦"],["foundry","Model Foundry","Φ"],["registry","Model Registry","▥"],["monday","Monday Local","◐"],["mpfb","Personality Lab","⌁"],["ori-memory","ORI Memory","✺"]);
+if(nativeOffice) PAGES.push(["native","Dream Desk","✦"],["foundry","Model Foundry","Φ"],["registry","Model Registry","▥"],["monday","Monday Local","◐"],["mpfb","Personality Lab","⌁"],["ori-memory","ORI Memory","✺"],["round-table","Round Table","◎"]);
 const summaryText="DESIGN / REVIEW ONLY · No runtime, grants, or automatic dispatch connected";
 function Panel({title,eyebrow,children,className=""}){
   return <section className={"tt-panel "+className}><header className="tt-panel-head">
@@ -129,6 +130,7 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
       <PersonalityLab/>
     </>}
     {page==="ori-memory"&&nativeOffice&&<OriDesk focusExperiments={oriFocus} onOpenPersonality={()=>open("mpfb")}/>}
+    {page==="round-table"&&nativeOffice&&<RoundTable/>}
     {page==="trust"&&<VesselEvidence onReportChange={setR36Report} initialReport={r36Report}/>}
     {page==="provenance"&&<CouncilProvenance r36Report={r36Report}
       onOpenR36={()=>open("trust")}/> }
