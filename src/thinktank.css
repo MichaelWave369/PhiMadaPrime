@@ -113,3 +113,8 @@
 .native-planning-form label{display:grid;gap:6px;color:var(--tt-text)}
 .native-planning-form select,.native-planning-form textarea{background:#0c1729;color:#eff7ff;border:1px solid #547994;border-radius:7px;padding:10px;font:inherit;width:100%}
 .native-planning-result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c1729;border:1px solid #547994;border-radius:8px;padding:14px;line-height:1.5}
+
+.dream-table { overflow-x: auto; max-width: 100%; margin-block: .65rem; }
+.dream-table table { width: 100%; border-collapse: collapse; }
+.dream-table th, .dream-table td { text-align: left; padding: .5rem .65rem; border: 1px solid #3a4d64; overflow-wrap: anywhere; }
+.dream-markdown p, .dream-markdown li { overflow-wrap: anywhere; }

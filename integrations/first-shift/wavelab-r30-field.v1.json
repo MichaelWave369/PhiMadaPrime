@@ -1,0 +1,255 @@
+{
+  "schema": "phimada.first-shift.field.v1",
+  "operatorWitness": {
+    "room": "Dream Desk",
+    "role": "brainc",
+    "reportedModel": "qwen3:4b",
+    "outputBudget": 4096,
+    "reportedGenerated": 1021,
+    "reportedCompletion": "stop",
+    "independentCapture": false
+  },
+  "installed": {
+    "version": "0.1.0",
+    "merge": "6d881b7c97c777fee6e75d35013c7737545e62fa",
+    "workflowRun": 47864506624,
+    "artifact": 16081581168,
+    "bundleSha256": "af85367284dd009028ef8e64d6e388a43f81ab858f49f745b0fcfa38495f9e97",
+    "nsisSha256": "0b5a1ca1b1e416f22c663c15f66d5ca2625242b4c0f4f2d0bc1a67b0aaf174e3",
+    "nsisPayloadMatch": true,
+    "exeSha256": "7823a2951abf80f27f288344c2b12555c020f3b4924f6e084a5d49909eec20c9",
+    "exeSize": 17683456,
+    "standaloneExeSha256": "3c4ec6da7213c2c7894f3c2a6352e114de90d35d7415fed7f5081e51d1f749bf",
+    "installedWorkerSha256": "c4f5d0120380dea5f0321c66cbaadf77293db8472c621e58144b7157ea2e53ff",
+    "pullRequestHead": "330f95430f46d01eafbe0e52c508bed3bdc0ef25",
+    "actualCheckout": "70ffd7906fa15f285b08fc5b25eeb625c78a067e",
+    "actualTree": "e1137c1def03dc8017b91bc5a67f386f0fb598fc",
+    "checkoutTreeMatchesPullRequestHead": true
+  },
+  "environment": {
+    "windows": {
+      "EditionID": "Core",
+      "DisplayVersion": "25H2",
+      "CurrentBuild": "26200",
+      "UBR": 9974
+    },
+    "cpu": "Intel(R) Core(TM) Ultra 9 285K",
+    "gpu": "NVIDIA GeForce RTX 5070",
+    "gpuDriver": "610.88",
+    "gpuTotalMiB": 12227,
+    "hostVisibleRamKiB": 32984876,
+    "ollama": "0.40.21"
+  },
+  "benchmark": {
+    "origin": "direct local API, not Tauri IPC",
+    "trials": [
+      {
+        "utc": "2026-12-07T17:14:58.9602652Z",
+        "mode": "cpu",
+        "model": "qwen3:4b",
+        "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "options": {
+          "num_gpu": 0,
+          "num_predict": 64,
+          "temperature": 0,
+          "num_ctx": 2048,
+          "seed": 369
+        },
+        "stop": "length",
+        "done": true,
+        "loadMs": 1548.85,
+        "totalMs": 4305.28,
+        "generationMs": 2548.75,
+        "networkAndRequestWallMs": 4604.17,
+        "promptTokens": 40,
+        "tokens": 64,
+        "tokensPerSecond": 25.11,
+        "ollamaPlacement": [
+          {
+            "size": 2882021620,
+            "size_vram": 0,
+            "context_length": 2048
+          }
+        ],
+        "before": {
+          "vramMiB": 1351,
+          "gpuPercent": 0,
+          "hostUsedMiB": 12647.46
+        },
+        "peakGpuMiB": 1351,
+        "peakGpuUtil": 0,
+        "peakSystemUsedMiB": 15435.07,
+        "sampleCount": 14,
+        "noPrivateData": true
+      },
+      {
+        "utc": "2026-12-07T17:15:20.4292972Z",
+        "mode": "automatic",
+        "model": "qwen3:4b",
+        "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "options": {
+          "num_predict": 64,
+          "temperature": 0,
+          "num_ctx": 2048,
+          "seed": 369
+        },
+        "stop": "length",
+        "done": true,
+        "loadMs": 2543.58,
+        "totalMs": 3062.18,
+        "generationMs": 373.63,
+        "networkAndRequestWallMs": 3273.04,
+        "promptTokens": 40,
+        "tokens": 64,
+        "tokensPerSecond": 171.29,
+        "ollamaPlacement": [
+          {
+            "size": 2876160081,
+            "size_vram": 2876160081,
+            "context_length": 2048
+          }
+        ],
+        "before": {
+          "vramMiB": 1421,
+          "gpuPercent": 0,
+          "hostUsedMiB": 12629.96
+        },
+        "peakGpuMiB": 4330,
+        "peakGpuUtil": 94,
+        "peakSystemUsedMiB": 13457.6,
+        "sampleCount": 11,
+        "noPrivateData": true
+      },
+      {
+        "utc": "2026-12-07T17:15:41.2341975Z",
+        "mode": "gpu-preferred",
+        "model": "qwen3:4b",
+        "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+        "options": {
+          "num_gpu": 99,
+          "num_predict": 64,
+          "temperature": 0,
+          "num_ctx": 2048,
+          "seed": 369
+        },
+        "stop": "length",
+        "done": true,
+        "loadMs": 1880.47,
+        "totalMs": 2341.22,
+        "generationMs": 359.58,
+        "networkAndRequestWallMs": 2613.14,
+        "promptTokens": 40,
+        "tokens": 64,
+        "tokensPerSecond": 177.99,
+        "ollamaPlacement": [
+          {
+            "size": 2876160081,
+            "size_vram": 2876160081,
+            "context_length": 2048
+          }
+        ],
+        "before": {
+          "vramMiB": 1421,
+          "gpuPercent": 0,
+          "hostUsedMiB": 12492.95
+        },
+        "peakGpuMiB": 4330,
+        "peakGpuUtil": 22,
+        "peakSystemUsedMiB": 13377.72,
+        "sampleCount": 9,
+        "noPrivateData": true
+      }
+    ],
+    "timerUnit": "provider nanoseconds normalized to ms; tok/sec uses eval_duration",
+    "memoryScope": "sampled Windows system and NVIDIA device totals, plus model residency reported by Ollama; not process-private RAM or VRAM",
+    "weights": "manifest digest advertised by Ollama; full weights not hashed",
+    "request": {
+      "transport": "loopback without proxy or redirects",
+      "think": false,
+      "stream": false,
+      "keep_alive": "15s",
+      "baseline": "refused whenever any model was already resident",
+      "cap": 64
+    }
+  },
+  "installedWorkerTests": [
+    {
+      "passed": true,
+      "backend": "rust-cpu",
+      "returnCode": 0,
+      "checkpoint": "6643e4ab1f1f4a66b31e9d99fe1123ad1ecfe0c8874475bbf751eac0f1ef91b6",
+      "model": "designer",
+      "artifact": "e8321ba3bf43e7c72573aa01b54c59199feadacb9bd446cb235ec6e838df25d8"
+    },
+    {
+      "passed": true,
+      "backend": "rust-cpu",
+      "returnCode": 0,
+      "checkpoint": "a244281a2d7c4763ee0b27d801b8098c8f76ae30cca4b7f3bf5dcd6d54b385d3",
+      "model": "animator",
+      "artifact": "210189a549d424ac620bf11e53d93da0b6521e48694caffe099de40134c04ce5"
+    },
+    {
+      "passed": true,
+      "backend": "rust-cpu",
+      "returnCode": 0,
+      "checkpoint": "2ae6919b37157f5faade355fc97923fafd615c44dca430ed8e70c94b2dc8765f",
+      "model": "architect",
+      "artifact": "14fbd3b40d1acad5d05e5c3e1e5e816d6d717795cc5465a16479a02dda02ded1"
+    },
+    {
+      "passed": true,
+      "backend": "rust-cpu",
+      "returnCode": 0,
+      "checkpoint": "fcd0abce446ec4c3d7dfbda4d060d8d5c8d52cf2e8494262c8c6732ec4e921df",
+      "model": "composer",
+      "artifact": "ffb1c6316bf9204eb1be9af4a53c21857bcc964abd69dbabffec39120fabb3ad"
+    },
+    {
+      "passed": true,
+      "backend": "rust-cpu",
+      "returnCode": 0,
+      "checkpoint": "03284add4766163b1ceb3c813a03fef9a0990f1b7d15a987ce0fe61b5b15001e",
+      "model": "developer",
+      "artifact": "6ca5681f1282a528c9f90c0d9530a99d654c479ef32cdbb789fbf58e5ff46fad"
+    },
+    {
+      "passed": true,
+      "backend": "rust-cpu",
+      "returnCode": 0,
+      "checkpoint": "d4c044152092cd89f84e0e4106260c29451b816262835eac83bd8621d36a41e3",
+      "model": "engineer",
+      "artifact": "c1eca5c2c9c32d0a75f076bcfa20894c0b05f0f88aca3c8e7d6e65876e27e643"
+    },
+    {
+      "passed": true,
+      "backend": "rust-cpu",
+      "returnCode": 0,
+      "checkpoint": "ee0ce5597ac05e43b29ccfb1a4e641352a5f6fe226d38caeda003a0907b0831b",
+      "model": "orchestrator",
+      "artifact": "ad5f01a2120548c73c4a4075af96c9d256e78e97f1293f9ba66238ea17179145"
+    },
+    {
+      "passed": true,
+      "backend": "rust-cpu",
+      "returnCode": 0,
+      "checkpoint": "d865aef59a2c25ccf47a4349e98d5694e9c3664b722aeedaef9c2d2e96ca7d24",
+      "model": "scientist",
+      "artifact": "1be27b82b693c78897f20b19e7992436088f54de85a880d853f05edd597af5d2"
+    },
+    {
+      "passed": true,
+      "backend": "rust-cpu",
+      "returnCode": 0,
+      "checkpoint": "50222aca3847ad077ca0bc8706fd2d487641f4a225d8092ead4caf5c99e0a6ad",
+      "model": "sculptor",
+      "artifact": "e06aaab2141b389c4bdf00363c664adadbaae1a2f9da001762d26af87012656c"
+    },
+    {
+      "test": "unauthorized operation refused",
+      "nativeSha": "3888a7bed7bfa20ba3f538e7c61af540b1b5a4fd491c9d8b4f46a07f7a792174",
+      "passed": true
+    }
+  ],
+  "authority": "none"
+}

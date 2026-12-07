@@ -33,12 +33,20 @@ async fn native_models() -> Result<Vec<String>, String> {
 
 #[tauri::command]
 async fn native_plan(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String,
-                     role:String, model:String, idea:String, output_tokens:u32) -> Result<Value,String> {
+                     role:String, model:String, idea:String, output_tokens:u32, session_id:String,
+                     mode:phimadaprime::DeviceMode) -> Result<Value,String> {
     let admission=state.admission.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let root=data_root(&app)?;
         let job=admission.begin(&root,Lane::Ollama,&job_id)?;
-        let result=phimadaprime::office_plan(role,model,idea,output_tokens,&||job.cancel_requested());
+        use phimadaprime::dream_history;
+        if let Err(e)=dream_history::reserve(&root,&job_id,dream_history::Request{
+            session_id, role:role.clone(), model:model.clone(), idea:idea.clone(), output_tokens, mode,
+        }) {
+            let receipt=job.finish(Outcome::Failed)?;
+            return Ok(json!({"result":null,"job_receipt":receipt,"error":e}));
+        }
+        let result=phimadaprime::dream_plan(role,model,idea,output_tokens,mode,&||job.cancel_requested());
         let proposed_outcome=match &result {
             Ok(_) if job.cancel_requested()=>Outcome::CanceledProviderUnconfirmed,
             Err(e) if job.cancel_requested() && e.provider_request_attempted=>Outcome::CanceledProviderUnconfirmed,
@@ -50,8 +58,63 @@ async fn native_plan(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, j
         let error=result.as_ref().err().map(|e|e.message.clone());
         let receipt=job.finish(proposed_outcome)?;
         let output=if receipt.outcome==Outcome::Succeeded {result.ok()} else {None};
+        let output=output.map(serde_json::to_value).transpose()
+            .map_err(|_|"Could not encode Dream Desk proposal.")?;
+        dream_history::finish(&root,&job_id,receipt.clone(),output.clone(),error.clone())?;
         Ok(json!({"result":output,"job_receipt":receipt,"error":error}))
     }).await.map_err(|_|"Planning task interrupted.".to_string())?
+}
+
+#[tauri::command]
+async fn dream_sessions(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>)
+    -> Result<Vec<phimadaprime::dream_history::Summary>,String> {
+    let admission=state.admission.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let root=data_root(&app)?;
+        let active=admission.status(&root)?.active;
+        phimadaprime::dream_history::list(&root,active.as_ref().map(|a|a.job_id.as_str()))
+    }).await.map_err(|_|"Dream Desk history read interrupted.")?
+}
+#[tauri::command]
+async fn dream_recover(app:tauri::AppHandle, job_id:String) -> Result<Value,String> {
+    tauri::async_runtime::spawn_blocking(move ||
+        phimadaprime::dream_history::recover(&data_root(&app)?,&job_id))
+        .await.map_err(|_|"Dream Desk recovery interrupted.")?
+}
+#[tauri::command]
+async fn dream_stage_review(app:tauri::AppHandle, job_id:String, objective:String)
+    -> Result<phimadaprime::round_table::View,String> {
+    tauri::async_runtime::spawn_blocking(move ||
+        phimadaprime::dream_history::stage_review(&data_root(&app)?,&job_id,&objective))
+        .await.map_err(|_|"Dream Desk handoff interrupted; open the Round Table to check for a saved draft.")?
+}
+#[tauri::command]
+async fn dream_export(app:tauri::AppHandle,state:tauri::State<'_,OfficeState>,
+                      job_id:String) -> Result<Option<String>,String> {
+    if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
+        return Err("Another file selection is already open.".into());
+    }
+    let guard=Reset(state.picker.clone());
+    #[cfg(target_os="windows")]
+    {
+        tauri::async_runtime::spawn_blocking(move || {
+            let _guard=guard;
+            let root=data_root(&app)?;
+            let Some(dst)=rfd::FileDialog::new().set_title("Export private Dream Desk receipt")
+                .add_filter("Dream Desk JSON",&["json"]).set_file_name("dream-proposal.json").save_file()
+                else {return Ok(None);};
+            validate_fixed_selection(&dst,Some("json"),false)?;
+            if dst.parent().is_none_or(|p|p.starts_with(&root)) {
+                return Err("Export to a folder outside the Office application data.".into());
+            }
+            phimadaprime::dream_history::export(&root,&job_id,&dst).map(Some)
+        }).await.map_err(|_|"Dream Desk export interrupted.")?
+    }
+    #[cfg(not(target_os="windows"))]
+    {
+        let _=(app,job_id,guard);
+        Err("The Dream Desk export picker is available on Windows.".into())
+    }
 }
 
 #[derive(Default)]
@@ -232,7 +295,7 @@ fn main() {
         .manage(OfficeState::default())
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
-        .invoke_handler(tauri::generate_handler![native_models,native_plan,native_foundry,native_job_status,
+        .invoke_handler(tauri::generate_handler![native_models,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
             native_job_cancel,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,

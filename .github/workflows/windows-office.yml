@@ -91,6 +91,11 @@ jobs:
           $env:PHIMA_ROUND_TEST_WORKER = (Resolve-Path src-tauri/foundry-worker.exe).Path
           cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib round_actual_pinned_foundry_handoff -- --ignored
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $fixtureOutput = Join-Path $env:GITHUB_WORKSPACE 'first-shift-synthetic-fixture'
+          New-Item -ItemType Directory -Path $fixtureOutput | Out-Null
+          $env:PHIMA_FIRST_SHIFT_FIXTURE_OUTPUT = $fixtureOutput
+          cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib first_shift_dream_to_review_fixture -- --ignored --nocapture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s integrations/monday-local -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run desktop:build -- --ci --no-sign -- --locked
@@ -106,6 +111,7 @@ jobs:
           $installers = @(Get-ChildItem src-tauri/target/release/bundle/nsis -Filter '*setup.exe')
           if ($installers.Count -ne 1 -or $exe.Length -eq 0 -or $installers[0].Length -eq 0) { throw "Missing Windows executable or installer" }
           Get-FileHash -Algorithm SHA256 $exe.FullName, $worker.FullName, $installers[0].FullName | Format-List | Out-File windows-sha256.txt
+          ./integrations/first-shift/Write-InstallerWitness.ps1 -Installer $installers[0].FullName -Standalone $exe.FullName -ExpectedWorker $worker.FullName -Destination windows-installer-witness.json
       - uses: actions/upload-artifact@v4
         with:
           name: PhiMadaPrime-Windows-x64-unsigned
@@ -115,6 +121,8 @@ jobs:
             src-tauri/target/release/bundle/nsis/*setup.exe
             foundry/LICENSE
             integrations/continuum/LICENSE
+            docs/first-office-first-shift.md
+            integrations/first-shift/wavelab-r30-field.v1.json
             docs/first-office-operation-ori.md
             docs/first-office-round-table.md
             docs/first-office-workforce.md
@@ -127,6 +135,9 @@ jobs:
             integrations/monday-local/office_pair.py
             integrations/monday-local/README.md
             windows-sha256.txt
+            windows-installer-witness.json
+            first-shift-synthetic-fixture/mission-receipt.json
+            first-shift-synthetic-fixture/review-packet.json
             foundry-runtime-sha256.txt
           if-no-files-found: error
           retention-days: 14

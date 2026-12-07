@@ -33,6 +33,7 @@ try{
   const [publicPage,publicErrors]=await page();
   await publicPage.goto(url);
   await publicPage.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
+  assert.equal(await publicPage.getByRole("button",{name:"Dream Desk"}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Model Registry"}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Model Foundry"}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Monday Local",exact:true}).count(),0);
@@ -43,6 +44,11 @@ try{
     globalThis.isTauri=true;
     globalThis.officeCalls=[];
     let pending=null;
+    const raw="## Synthetic plan\n\n|Task|Evidence|\n|---|---|\n|A|B|\n\n" + String.fromCharCode(96).repeat(3) +
+      "\nexample()\n" + String.fromCharCode(96).repeat(3) + "\n<img src='https://bad.invalid/' alt='unsafe preview'>";
+    const saved={role:"brainc",model:"synthetic:1",response:raw,completion:"STOP_REPORTED",
+      runtime:{mode:"gpu_preferred",requested_context_tokens:8192,request_wall_ms:120,provider_timing_ns:{load_duration:1200},
+      generation_tokens_per_second:15,provider_reported_residency:{size_vram:0}}};
     const row={id:"gguf:test",name:"Test weights.gguf",sha256:"42".repeat(32),capabilities:[],
       backend:"none",format:"GGUF v3",availability:"inventory_only_no_verified_backend"};
     const registry=rows=>({generation:Number(rows.length!==0),storage_status:"ok",
@@ -64,7 +70,20 @@ try{
         case "native_monday_approve":return Promise.resolve({result:{specialist:"scientist",authority:"none",proposal:{synthetic:true}},
           job_receipt:{schema:"phimada.admission.receipt.v1",job_id:args.jobId,outcome:"succeeded"}});
         case "native_mpfb_blind":return Promise.resolve({cards:[],next_after:null});
-        case "native_plan":return new Promise(ok=>{pending={ok,id:args.jobId};});
+        case "dream_sessions":return Promise.resolve(JSON.parse(sessionStorage.getItem("dream-fixture")||"[]"));
+        case "dream_recover":return Promise.resolve({
+          start:{data:{request:{role:"brainc",model:"synthetic:1",output_tokens:4096,idea:"Fixture completed",mode:"gpu_preferred",session_id:"abcdef00-0000-4000-8000-000000000007"}}},
+          finish:{data:{proposal:saved,admission:{schema:"phimada.admission.receipt.v1",job_id:args.jobId,outcome:"succeeded"}}}});
+        case "dream_export":return Promise.resolve("a".repeat(64));
+        case "dream_stage_review":return Promise.resolve({id:args.jobId});
+        case "native_plan":{
+          if(args.idea==="Fixture completed"){
+            sessionStorage.setItem("dream-fixture",JSON.stringify([{job_id:args.jobId,role:"brainc",model:"synthetic:1",
+               session_id:args.sessionId,requested_unix_ms:1710000000000,outcome:"succeeded"}]));
+            return Promise.resolve({result:saved,job_receipt:{schema:"phimada.admission.receipt.v1",job_id:args.jobId,outcome:"succeeded"}});
+          }
+          return new Promise(ok=>{pending={ok,id:args.jobId};});
+        }
         case "native_job_cancel":{
           if(!pending||pending.id!==args.jobId)return Promise.reject("Invalid cancel ID");
           const job_id=pending.id,ok=pending.ok;
@@ -110,6 +129,27 @@ try{
   assert.equal(calls.filter(c=>c.cmd==="native_mpfb_trial").length,0);
   assert.deepEqual(calls.find(c=>c.cmd==="native_pick_gguf").args,{});
   assert.equal(calls.find(c=>c.cmd==="native_plan").args.jobId,calls.find(c=>c.cmd==="native_job_cancel").args.jobId);
+  await native.getByRole("button",{name:"Dream Desk"}).click();
+  await native.getByRole("button",{name:"Refresh installed models"}).click();
+  await native.getByLabel("Device mode").selectOption("gpu_preferred");
+  await native.getByLabel("Idea or objective").fill("Fixture completed");
+  await native.getByRole("button",{name:"Generate planning proposal"}).click();
+  await native.getByRole("table",{name:"Proposal table"}).waitFor();
+  assert.equal(await native.locator(".dream-markdown img, .dream-markdown a, .dream-markdown iframe").count(),0);
+  assert.match(await native.locator(".dream-markdown pre").innerText(),/example/);
+  await native.getByText("Raw generated text",{exact:true}).click();
+  assert.match(await native.locator("details pre").innerText(),/<img src=/);
+  await native.getByLabel("Round Table review objective").fill("Only stage a local review.");
+  await native.getByRole("button",{name:"Stage review draft only"}).click();
+  await native.getByText(/No participant was called/).waitFor();
+  await native.getByRole("button",{name:"Export private JSON"}).click();
+  await native.getByText(/Private JSON export saved/).waitFor();
+  await native.reload();
+  await native.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
+  await native.getByRole("button",{name:"Dream Desk"}).click();
+  await native.getByRole("button",{name:/brainc \/ synthetic:1.*succeeded/}).click();
+  await native.getByText(/Nothing was sent to Ollama/).waitFor();
+  assert.equal(await native.evaluate(()=>officeCalls.filter(x=>x.cmd==="native_plan").length),0);
   assert.deepEqual(errors,[]);
   console.log("PASS: public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
 }finally{
