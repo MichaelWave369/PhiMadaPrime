@@ -9,6 +9,7 @@ import {MissionRouter} from "./thinktank-router.jsx";
 import {VerifiedPipelineFactory} from "./verified-pipeline.jsx";
 import "./thinktank.css";
 import {MondayDesk} from "./monday-desk.jsx";
+import {OriDesk} from "./ori-desk.jsx";
 import {PersonalityLab} from "./mpfb369-lab.jsx";
 import {OfficeRegistry} from "./office-registry.jsx";
 import {FoundryLab} from "./foundry-lab.jsx";
@@ -21,7 +22,7 @@ const PAGES=[
   ["trust","Evidence & Trust","⬡"],["provenance","Council Provenance","◎"],["tribrain","Three-Brain Ledger","◈"],
   ["inference","Inference Observatory","▦"]
 ];
-if(nativeOffice) PAGES.push(["native","Dream Desk","✦"],["foundry","Model Foundry","Φ"],["registry","Model Registry","▥"],["monday","Monday Local","◐"],["mpfb","Personality Lab","⌁"]);
+if(nativeOffice) PAGES.push(["native","Dream Desk","✦"],["foundry","Model Foundry","Φ"],["registry","Model Registry","▥"],["monday","Monday Local","◐"],["mpfb","Personality Lab","⌁"],["ori-memory","ORI Memory","✺"]);
 const summaryText="DESIGN / REVIEW ONLY · No runtime, grants, or automatic dispatch connected";
 function Panel({title,eyebrow,children,className=""}){
   return <section className={"tt-panel "+className}><header className="tt-panel-head">
@@ -80,6 +81,7 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
   missions=[],reviewedJobs={},pinnedJobs={},plan=null,onInspectRepo=()=>{},
   onVisit=()=>{},onReview=()=>{},onPin=()=>{},onClose=()=>{},onOpenMissionBoard=()=>{}}){
   const [page,setPage]=useState("overview");
+  const [oriFocus,setOriFocus]=useState(false);
   const [r36Report,setR36Report]=useState(null);
   const [selectedOperator,setSelectedOperator]=useState("brainc");
   const [selectedOri,setSelectedOri]=useState("ori-prime");
@@ -103,7 +105,7 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
       setNotice("Review-only proposal copied. No task dispatched or approved.");
     }catch{setNotice("Clipboard unavailable; no proposal sent or executed.");}
   }
-  function open(pageName){setPage(pageName);setNotice("");}
+  function open(pageName){setOriFocus(false);setPage(pageName);setNotice("");}
   return <div className="tt-root">
     <header className="tt-heading">
       <div><small>ΦMADA PRIME / OPERATORS ROOM / R35</small>
@@ -121,7 +123,12 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
     {page==="foundry"&&nativeOffice&&<FoundryLab/>}
     {page==="registry"&&nativeOffice&&<OfficeRegistry/>}
     {page==="monday"&&nativeOffice&&<MondayDesk/>}
-    {page==="mpfb"&&nativeOffice&&<PersonalityLab/>}
+    {page==="mpfb"&&nativeOffice&&<>
+      <p>Memory integrity is tested separately from personality quality. <button type="button"
+        onClick={()=>{open("ori-memory");setOriFocus(true);}}>Open ORI synthetic experiments</button></p>
+      <PersonalityLab/>
+    </>}
+    {page==="ori-memory"&&nativeOffice&&<OriDesk focusExperiments={oriFocus} onOpenPersonality={()=>open("mpfb")}/>}
     {page==="trust"&&<VesselEvidence onReportChange={setR36Report} initialReport={r36Report}/>}
     {page==="provenance"&&<CouncilProvenance r36Report={r36Report}
       onOpenR36={()=>open("trust")}/> }
