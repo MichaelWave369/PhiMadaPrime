@@ -25,6 +25,18 @@ Open ThinkTank → Dream Desk. Start your existing Ollama service on
 127.0.0.1:11434; refresh models and choose an installed model (prefer a small
 local model such as qwen3:4b on WaveLab). Select one of the four existing
 ThinkTank roles, write a sample idea and click Generate planning proposal.
+Choose an output budget: Quick (2,048), Standard (4,096; default), or
+Extended (8,192, with a 16,384-token context rather than 8,192). Thinking
+models may consume generation tokens before returning visible text.
+The app reports Ollama's stop reason as normal stop, token-limit/partial, or
+completion unconfirmed, plus its reported evaluation count when available.
+A normal stop is not proof of completeness or accuracy. A token-limit result,
+including an empty visible response, remains an unverified partial proposal.
+Select a larger budget or narrow the prompt and regenerate explicitly;
+regeneration starts a new proposal, not a continuation. Larger budgets may
+require more RAM/VRAM and time. Each generation request is bounded to 300
+seconds.
+
 The Rust core uses a fixed loopback endpoint without proxy or redirects,
 rechecks installed model metadata, rejects known cloud model markers, bounds
 input/output, sets a context/output token cap, permits one planning request at
@@ -41,6 +53,8 @@ tool execution or repository writes are added.
 - Existing Node tests and Vite build.
 - Rust transport unit tests with a simulated loopback HTTP server; not real
   model inference. Windows build workflow validates actual EXE and installer.
+- Check the budget selector and normal-stop, partial and unknown completion
+  states; no result grants dispatch or merge authority.
 - On WaveLab: launch the downloaded candidate, navigate multiple floors,
   inspect a real desk, exercise existing browser-only observations and
   external links, stop Ollama and confirm unavailable state, start Ollama,
