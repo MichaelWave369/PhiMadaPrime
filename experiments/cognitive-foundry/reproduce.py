@@ -16,6 +16,16 @@ INHERITED_SHA = "d865aef59a2c25ccf47a4349e98d5694e9c3664b722aeedaef9c2d2e96ca7d2
 UPSTREAM = "cd5c5f5c406e5788b8ad9fa34ab20aeaab4353bd"
 PYTHON = "3.12"
 NUMPY = "2.3.5"
+CPU_DISPATCH = ("SSSE3 SSE41 POPCNT SSE42 AVX F16C FMA3 AVX2 AVX512F AVX512CD "
+                "AVX512_KNL AVX512_KNM AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR").split()
+MATH_PROFILE = {
+    "id": "numpy235-openblas-katmai-baseline-v1",
+    "kernel": "Katmai",
+    "openblas_config_prefix": "OpenBLAS 0.3.30 ",
+    "openblas_sha256": "ee2039cf13a45e1e89f04d0cea9585657d93ffaa425594e1935161013fdf4e12",
+    "numpy_dispatch": "baseline-only",
+    "threads": 1,
+}
 ROOT = Path(__file__).resolve().parents[2]
 ARCHIVE = ROOT / "foundry" / "reference.zip"
 MAX_MEM = 768 * 1024 * 1024
@@ -48,6 +58,35 @@ def put(out, name, value):
     return sha(data)
 
 
+def observed_math_profile(np):
+    """Refuse the run if NumPy did not load the specified numerical profile."""
+    import ctypes
+    from numpy._core import _multiarray_umath as cpu
+
+    if list(cpu.__cpu_baseline__) != ["SSE", "SSE2", "SSE3"] or (
+        set(cpu.__cpu_dispatch__) != set(CPU_DISPATCH)
+        or not all(cpu.__cpu_features__.get(key) is False for key in CPU_DISPATCH)
+    ):
+        raise RuntimeError("NumPy CPU dispatch does not match the baseline profile")
+    libdir = Path(np.__file__).resolve().parent.parent / "numpy.libs"
+    libs = list(libdir.glob("libscipy_openblas64_*.so"))
+    if len(libs) != 1 or libs[0].stat().st_size > 64 * 1024 * 1024:
+        raise RuntimeError("missing, ambiguous, or oversized OpenBLAS wheel library")
+    with libs[0].open("rb") as source:
+        if hashlib.file_digest(source, "sha256").hexdigest() != MATH_PROFILE["openblas_sha256"]:
+            raise RuntimeError("unexpected OpenBLAS wheel library fingerprint")
+    blas = ctypes.CDLL(str(libs[0]))
+    get_core = blas.scipy_openblas_get_corename64_
+    get_core.restype = ctypes.c_char_p
+    get_config = blas.scipy_openblas_get_config64_
+    get_config.restype = ctypes.c_char_p
+    if (get_core() != MATH_PROFILE["kernel"].encode("ascii")
+        or not get_config().startswith(MATH_PROFILE["openblas_config_prefix"].encode("ascii"))
+        or blas.scipy_openblas_get_num_threads64_() != MATH_PROFILE["threads"]):
+        raise RuntimeError("unexpected effective OpenBLAS kernel, version, or thread count")
+    return MATH_PROFILE.copy()
+
+
 def run_worker(out):
     import resource
     if len(os.sched_getaffinity(0)) != 1 or any(
@@ -74,6 +113,7 @@ def run_worker(out):
     from specialists.train import partitions, tensors
     if np.__version__ != NUMPY:
         raise RuntimeError(f"reference runner requires NumPy {NUMPY}")
+    profile = observed_math_profile(np)
     with zipfile.ZipFile(io.BytesIO(archive)) as z:
         legacy_root = "runs/foundry-second-wave/scientist/"
         inherited = z.read(legacy_root + "weights.json")
@@ -150,7 +190,7 @@ def run_worker(out):
         "schema": "phimada.cognitive-foundry.specialist-fit.v1",
         "device": "cpu", "candidate_sha256": candidate_sha, "dataset_sha256": dataset_sha,
         "python": platform.python_version(), "numpy": np.__version__,
-        "platform": platform.system(), "machine": platform.machine(),
+        "platform": platform.system(), "machine": platform.machine(), "math_profile": profile,
         "fit_settings": SETTINGS, "fit_sets": ["train", "validation"],
         "holdout_labels_created_after_checkpoint": True, **result})
     manifest_sha = put(out, "manifest.json", {
@@ -159,7 +199,7 @@ def run_worker(out):
         "source_commit": UPSTREAM, "source_archive_sha256": ARCHIVE_SHA,
         "architecture": {"id": "phibot.scientist.mlp.v1", "widths": [5,48,48,3],
                          "parameters": total, "checkpoint_format": CHECKPOINT},
-        "hardware_limits": ENVELOPE, "dataset_sha256": dataset_sha,
+        "hardware_limits": ENVELOPE, "math_profile": profile, "dataset_sha256": dataset_sha,
         "checkpoint_sha256": candidate_sha, "inherited_checkpoint_sha256": INHERITED_SHA,
         "training_sha256": training_sha, "authority": "none",
         "promotion_policy": "all candidates valid; candidate sampling_policy_mae no worse than inherited AND ridge",
@@ -230,8 +270,8 @@ def main():
     parser.add_argument("--out", required=True, type=Path, help="new directory; existing outputs never replaced")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if sys.platform != "linux":
-        raise SystemExit("Training execution unsupported: Linux CPU/RLIMIT/affinity controls required.")
+    if sys.platform != "linux" or platform.machine() != "x86_64":
+        raise SystemExit("Training execution unsupported: Linux x86-64 CPU/RLIMIT/affinity controls required.")
     if args.worker:
         run_worker(args.out)
         return
@@ -239,7 +279,10 @@ def main():
     out = args.out.resolve()
     # Outputs cannot implicate the reference archive or overwrite an earlier run.
     out.mkdir(exist_ok=False)
-    env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1",
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("OPENBLAS_", "NPY_"))}
+    env.update(OPENBLAS_CORETYPE=MATH_PROFILE["kernel"],
+               NPY_DISABLE_CPU_FEATURES=",".join(CPU_DISPATCH),
+               OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1",
                MKL_NUM_THREADS="1", BLIS_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1",
                PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0", CUDA_VISIBLE_DEVICES="")
     env.pop("PYTHONPATH", None)

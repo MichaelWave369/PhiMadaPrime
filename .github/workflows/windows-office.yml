@@ -29,19 +29,21 @@ jobs:
           python3 -Werror -m unittest discover -s integrations/workforce
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
       - name: Check the pinned research evidence and reproduce one bounded CPU experiment
         shell: bash
         run: |
           set -euo pipefail
           (cd experiments/cognitive-foundry/evidence && sha256sum -c SHA256SUMS)
           python3 experiments/cognitive-foundry/verify_rehearsal.py
-          python -m pip install --only-binary=:all: numpy==2.3.5
+          python -m pip install --only-binary=:all: --require-hashes -r experiments/cognitive-foundry/requirements-replay.txt
+          python -B experiments/cognitive-foundry/test_math_profile.py
           scratch="$(mktemp -d)"
           trap 'rm -rf "$scratch"' EXIT
           python experiments/cognitive-foundry/reproduce.py --out "$scratch/run-a"
-          python experiments/cognitive-foundry/reproduce.py --out "$scratch/run-b"
+          OPENBLAS_CORETYPE=Nehalem NPY_DISABLE_CPU_FEATURES= python experiments/cognitive-foundry/reproduce.py --out "$scratch/run-b"
           diff -qr "$scratch/run-a" "$scratch/run-b"
+          python experiments/cognitive-foundry/verify_rehearsal.py "$scratch/run-a"
           python experiments/cognitive-foundry/verify_replay.py "$scratch/run-a"
   windows:
     runs-on: windows-latest

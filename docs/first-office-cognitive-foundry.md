@@ -34,17 +34,20 @@ Portable [personality genome](../experiments/cognitive-foundry/personality-genom
 
 The native desk verifies pinned dataset, training, candidate bytes, manifest, holdout and report fingerprints. It recomputes eligibility from the typed primary metric, the two baselines and domain validity. Inherited and candidate versions are separately named and fingerprinted. A failed evaluation cannot be selected. Only a human-confirmed decision with a checkpoint-specific review reason changes the **research pointer**; inference routing and checkpoint files never change. Rollback returns to the immediately preceding accepted checkpoint. Durable write-once events replay through existing Continuum custody, refuse stale heads, and include the bundle fingerprint. Tests demonstrated selection/rollback against a disposable profile, not an actual promotion. Hash-chaining is not tamper-proof against the same OS user replacing the entire journal. Retain last trusted heads separately. This rung has one pinned research catalog; an arbitrary or future bundle cannot reinterpret prior decisions without an explicit migration.
 
-Training admission is the pinned Linux CPU-only CLI. The explicit command does not accept arbitrary data or commands. Hardware controls: one CPU by affinity and one numerical thread, no GPU, 20 seconds CPU, 25 seconds elapsed, 768 MiB address space, 128 KiB per file, no overwrite. Non-Linux, missing controls or mismatched original files are refused. These are resource limits, not a general-purpose sandbox. On other numerical kernels, fresh evidence should keep identical split/recipe/gates and be within the predeclared 1e-5 replay tolerance; exact bytes are expected for repeat runs on one identical environment. Windows package is a review interface, not a trainer.
+Training admission is the pinned Linux CPU-only CLI. The explicit command does not accept arbitrary data or commands. Hardware controls: one CPU by affinity and one numerical thread, no GPU, 20 seconds CPU, 25 seconds elapsed, 768 MiB address space, 128 KiB per file, no overwrite. Non-Linux, missing controls or mismatched original files are refused. These are resource limits, not a general-purpose sandbox. The replay uses a fingerprinted NumPy wheel and checks the actual OpenBLAS kernel and disabled optional SIMD paths in the training process. The unchanged 1e-5 holdout replay tolerance is checked against the historical run; repeated runs under the pinned profile are compared byte for byte. See the [numerical replay investigation](../experiments/cognitive-foundry/numeric-replay.md). Windows package is a review interface, not a trainer.
 
 ## Reproduce
 
-Use an isolated Linux CPU host. Install Python 3.12 and NumPy 2.3.5 in a separate environment if necessary; do not install on WaveLab just to open the desk.
+Use an isolated Linux CPU host. Install CPython 3.12.16 and the pinned wheel in a separate environment if necessary; do not install on WaveLab just to open the desk.
 
 ```sh
+python -m pip install --only-binary=:all: --require-hashes -r experiments/cognitive-foundry/requirements-replay.txt
+python -B experiments/cognitive-foundry/test_math_profile.py
 python experiments/cognitive-foundry/verify_rehearsal.py
 python experiments/cognitive-foundry/reproduce.py --out /tmp/phiscientist-a
 python experiments/cognitive-foundry/reproduce.py --out /tmp/phiscientist-b
 diff -qr /tmp/phiscientist-a /tmp/phiscientist-b
+python experiments/cognitive-foundry/verify_rehearsal.py /tmp/phiscientist-a
 python experiments/cognitive-foundry/verify_replay.py /tmp/phiscientist-a
 cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib
 npm test && npm run build
