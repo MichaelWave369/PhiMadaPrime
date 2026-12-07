@@ -8,6 +8,7 @@ import {InferenceObservatory} from "./inference-observatory.jsx";
 import {MissionRouter} from "./thinktank-router.jsx";
 import {VerifiedPipelineFactory} from "./verified-pipeline.jsx";
 import "./thinktank.css";
+import {FoundryLab} from "./foundry-lab.jsx";
 import {nativeOffice,NativePlanning} from "./native-planning.jsx";
 
 const PAGES=[
@@ -17,7 +18,7 @@ const PAGES=[
   ["trust","Evidence & Trust","⬡"],["provenance","Council Provenance","◎"],["tribrain","Three-Brain Ledger","◈"],
   ["inference","Inference Observatory","▦"]
 ];
-if(nativeOffice) PAGES.push(["native","Dream Desk","✦"]);
+if(nativeOffice) PAGES.push(["native","Dream Desk","✦"],["foundry","Model Foundry","Φ"]);
 const summaryText="DESIGN / REVIEW ONLY · No runtime, grants, or automatic dispatch connected";
 function Panel({title,eyebrow,children,className=""}){
   return <section className={"tt-panel "+className}><header className="tt-panel-head">
@@ -108,12 +109,13 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
       </div>
       <button type="button" className="tt-return" onClick={onClose}>← Return to fleet office</button>
     </header>
-    <p className="tt-reality" role="status">{nativeOffice?"NATIVE OFFICE · Dream Desk offers planning only; other rooms retain their existing review-only boundaries":summaryText}</p>
+    <p className="tt-reality" role="status">{nativeOffice?"NATIVE OFFICE · Dream Desk planning and Foundry bounded inference; no dispatch or merge authority":summaryText}</p>
     <nav className="tt-nav" aria-label="ThinkTank rooms">{PAGES.map(([id,label,glyph])=>
       <button type="button" key={id} className={page===id?"active":""}
         aria-current={page===id?"page":undefined} onClick={()=>open(id)}>
         <span aria-hidden="true">{glyph}</span>{label}</button>)}</nav>
     {page==="native"&&nativeOffice&&<NativePlanning/>}
+    {page==="foundry"&&nativeOffice&&<FoundryLab/>}
     {page==="trust"&&<VesselEvidence onReportChange={setR36Report} initialReport={r36Report}/>}
     {page==="provenance"&&<CouncilProvenance r36Report={r36Report}
       onOpenR36={()=>open("trust")}/> }

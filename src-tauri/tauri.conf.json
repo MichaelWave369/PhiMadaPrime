@@ -16,7 +16,16 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "icon": ["icons/icon.ico", "icons/icon.png"]
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "resources": {
+      "foundry-worker.exe": "foundry-worker.exe",
+      "../foundry/LICENSE": "foundry-LICENSE.txt"
+    }
   }
 }

@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use phimadaprime::PlanningReceipt;
+mod foundry;
 use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
@@ -27,6 +28,22 @@ async fn native_plan(state: tauri::State<'_, Busy>, role: String, model: String,
     }).await.map_err(|_| "Planning task failed.".to_string())?
 }
 
+#[derive(Default)]
+struct FoundryBusy(Arc<AtomicBool>);
+
+#[tauri::command]
+async fn native_foundry(app: tauri::AppHandle, state: tauri::State<'_, FoundryBusy>, request: String) -> Result<serde_json::Value, String> {
+    if state.inner().0.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
+        return Err("A Foundry request is already running.".into());
+    }
+    let reset=Reset(state.inner().0.clone());
+    let worker=app.path().resource_dir().map_err(|_| "Foundry resource directory unavailable.")?.join("foundry-worker.exe");
+    tauri::async_runtime::spawn_blocking(move || {
+        let _reset=reset;
+        foundry::run(&worker,request)
+    }).await.map_err(|_| "Foundry task failed.".to_string())?
+}
+
 #[tauri::command]
 fn open_external(app: tauri::AppHandle, url: String) -> Result<(), String> {
     let parsed=tauri::Url::parse(&url).map_err(|_| "Invalid link.")?;
@@ -40,7 +57,8 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())
         .manage(Busy::default())
-        .invoke_handler(tauri::generate_handler![native_models,native_plan,open_external])
+        .manage(FoundryBusy::default())
+        .invoke_handler(tauri::generate_handler![native_models,native_plan,native_foundry,open_external])
         .setup(|app| {
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .title("PhiMadaPrime · WaveLab Office")
