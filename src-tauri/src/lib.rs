@@ -13,6 +13,7 @@ mod ori_continuum;
 pub mod ori_memory;
 pub mod round_runtime;
 pub mod round_table;
+pub mod workforce;
 use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;

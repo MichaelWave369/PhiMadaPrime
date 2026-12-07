@@ -16,6 +16,17 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib
+      - name: Verify a native synthetic handoff with the independent Python reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          export PHIMADA_WORKFORCE_SYNTHETIC_PACKET="$scratch/synthetic.workreview"
+          cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib pilot_exact_scope_single_gate_to_review_with_verifier_and_real_handoff -- --nocapture | tee "$scratch/native-evidence.log"
+          read -r packet manifest < <(grep -E '^packet_sha256=[a-f0-9]{64} manifest_sha256=[a-f0-9]{64}$' "$scratch/native-evidence.log")
+          python3 integrations/workforce/verify_handoff.py "$PHIMADA_WORKFORCE_SYNTHETIC_PACKET" --packet-sha256 "${packet#*=}" --manifest-sha256 "${manifest#*=}"
+          python3 -Werror -m unittest discover -s integrations/workforce
   windows:
     runs-on: windows-latest
     timeout-minutes: 35
@@ -88,6 +99,8 @@ jobs:
             integrations/continuum/LICENSE
             docs/first-office-operation-ori.md
             docs/first-office-round-table.md
+            docs/first-office-workforce.md
+            integrations/workforce/verify_handoff.py
             integrations/round-table/reply.py
             integrations/monday-local/office_pair.py
             integrations/monday-local/README.md

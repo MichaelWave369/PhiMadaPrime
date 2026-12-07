@@ -9,6 +9,7 @@ on:
       - 'scripts/office-native-ui-smoke.mjs'
       - 'scripts/ori-desk-smoke.mjs'
       - 'scripts/round-table-smoke.mjs'
+      - 'scripts/workforce-desk-smoke.mjs'
       - 'scripts/r23_preview_r20_import_browser.mjs'
       - 'scripts/r45_muse_preview_browser.mjs'
       - 'tests/r45-muse-preview-browser.test.mjs'
@@ -27,6 +28,7 @@ on:
       - 'scripts/office-native-ui-smoke.mjs'
       - 'scripts/ori-desk-smoke.mjs'
       - 'scripts/round-table-smoke.mjs'
+      - 'scripts/workforce-desk-smoke.mjs'
       - 'scripts/r23_preview_r20_import_browser.mjs'
       - 'scripts/r45_muse_preview_browser.mjs'
       - 'tests/r45-muse-preview-browser.test.mjs'
@@ -74,6 +76,8 @@ jobs:
         run: node scripts/ori-desk-smoke.mjs
       - name: Check Round Table scope and replay with mocked IPC
         run: node scripts/round-table-smoke.mjs
+      - name: Verify native workforce scope and replay using mock IPC
+        run: node scripts/workforce-desk-smoke.mjs
       - name: Check native Office IPC UI and public isolation using mock IPC
         run: node scripts/office-native-ui-smoke.mjs
       - name: Launch loopback-only production Vite preview

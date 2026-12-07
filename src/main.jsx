@@ -17,6 +17,7 @@ import { fetchPublicSnapshot } from "./public-feed.mjs";
 import { fetchPublicCoverage, coverageFailureReason } from "./coverage.mjs";
 import { TriageCoverage, TriageForDesk } from "./triage-parts.jsx";
 import { ContractDesk, ContractDirectory } from "./contract-parts.jsx";
+import { WorkforceDesk } from "./workforce-desk.jsx";
 import { prepareVerificationRequest, verificationHandoffMessage } from "./verification-request.mjs";
 import { newContract, updateContract, rebaseContract, observedSourceSha, serializeContracts, parseContracts, MAX_CONTRACT_FILE_BYTES } from "./contracts.mjs";
 import { CoverageStrip, CoverageSidebar, CoverageInspector } from "./coverage-parts.jsx";
@@ -167,6 +168,7 @@ function DetailPanel({ repo, evidence, plan, audit, signal, cohort,
           onCreate={onCreateContract} onToggle={onToggleContract}
           onSetNote={onNoteContract} onRebase={onRebaseContract}
           onDelete={onDeleteContract} />
+        <WorkforceDesk key={repo.full_name} repo={repo} sourceSha={sourceSha} />
         <TriageForDesk repo={repo} record={cohort} />
         {repo.exampleOnly ? (
           <p className="caution">This is a curated example while GitHub is unavailable. No live repository information has been verified.</p>
