@@ -34,6 +34,12 @@ export function XiRoomDesk() {
       <pre>powershell -NoProfile -File .\scripts\Start-XiFirstWindow.ps1 -Qualification</pre>
       <p>Run the same launcher without switches for the synthetic native window. Actual local ledger access requires separate authorization and a stopped Observer. No live polling is needed.</p>
     </details>
+    <details>
+      <summary>First Voice · synthetic response rehearsal</summary>
+      <p>Launch the separate Xi Vessel Bridge companion from its reviewed checkout. Use invented text only. JoyVein369 broker is unavailable; approval permits a local simulated receipt, never transmission.</p>
+      <pre>powershell -NoProfile -File .\scripts\Start-XiFirstVoice.ps1</pre>
+      <p>Office receives no draft content, credentials, private ledger access or posting authority.</p>
+    </details>
     <div className="xi-actions">
       <button type="button" disabled={!nativeOffice||state!=="idle"} onClick={load}>Load synthetic ledger</button>
       <button type="button" disabled={!ready} onClick={()=>{setState(transition(state,"pause"));setReceipt(null);}}>Pause preview</button>
