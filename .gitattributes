@@ -1,2 +1,5 @@
 # The vendored evaluator and its locked inputs reproduce exact upstream bytes.
 foundry/native/** -text
+
+# Xi-Room fixture is pinned byte-for-byte across platforms.
+src-tauri/src/xi-roundtable-fixture.json -text

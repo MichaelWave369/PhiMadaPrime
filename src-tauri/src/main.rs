@@ -288,6 +288,11 @@ fn open_external(app: tauri::AppHandle, url: String) -> Result<(), String> {
     app.opener().open_url(url, None::<&str>).map_err(|_| "Could not open link.".into())
 }
 
+#[tauri::command]
+fn native_xi_synthetic_snapshot() -> Result<serde_json::Value, String> {
+    phimadaprime::xi_roundtable::snapshot()
+}
+
 fn main() {
     phimadaprime::office_monday::initialize_process_pair();
     tauri::Builder::default()
@@ -295,7 +300,7 @@ fn main() {
         .manage(OfficeState::default())
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
-        .invoke_handler(tauri::generate_handler![native_models,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
+        .invoke_handler(tauri::generate_handler![native_xi_synthetic_snapshot,native_models,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
             native_job_cancel,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,

@@ -1,0 +1,55 @@
+import React, {useRef, useState} from "react";
+import {invoke} from "@tauri-apps/api/core";
+import {nativeOffice} from "./native-planning.jsx";
+import {inspectFixture, previewRoute, routes, transition} from "./xi-room.mjs";
+import "./xi-room.css";
+
+export function XiRoomDesk() {
+  const [state,setState]=useState("idle"), [ledger,setLedger]=useState(null);
+  const [selected,setSelected]=useState(1), [route,setRoute]=useState(routes[0]);
+  const [receipt,setReceipt]=useState(null), [draft,setDraft]=useState(""), [notice,setNotice]=useState("");
+  const generation=useRef(0);
+  async function load() {
+    if (!nativeOffice || state!=="idle") return;
+    const token=++generation.current;
+    try {
+      const data=inspectFixture(await invoke("native_xi_synthetic_snapshot"));
+      if(token!==generation.current)return;
+      setLedger(data);setState(transition("idle","load"));setNotice("");
+    } catch {if(token===generation.current)setNotice("Synthetic fixture unavailable or refused.");}
+  }
+  function stop(){
+    generation.current++;setState("stopped");setLedger(null);setReceipt(null);setDraft("");setNotice("Preview stopped. No live connection exists.");
+  }
+  const ready=state==="ready";
+  return <section className="xi-room" aria-label="Xi-Room Desk">
+    <h2>Φ Xi-Room Desk</h2>
+    <p><strong>Synthetic qualification only.</strong> No live ledger, credential, polling, POST, inference, memory promotion or export access.</p>
+    <p role="status">Preview: {state} · Connection: offline · JoyVein369 policy preview: deny external actions</p>
+    {!nativeOffice&&<p>Native desktop required to load the embedded fixture.</p>}
+    <div className="xi-actions">
+      <button type="button" disabled={!nativeOffice||state!=="idle"} onClick={load}>Load synthetic ledger</button>
+      <button type="button" disabled={!ready} onClick={()=>{setState(transition(state,"pause"));setReceipt(null);}}>Pause preview</button>
+      <button type="button" disabled={state!=="paused"} onClick={()=>setState(transition(state,"resume"))}>Resume preview</button>
+      <button type="button" disabled={state==="stopped"} onClick={stop}>Emergency stop preview</button>
+    </div>
+    {notice&&<p role="alert">{notice}</p>}
+    {ledger&&<>
+      <p>Fixture cursor: {ledger.cursor} · Messages: {ledger.messages.length} · Carry versions: {ledger.carry_versions.length} · Observations: {ledger.observations.length}</p>
+      <div className="xi-columns">
+        <section><h3>Conversation · untrusted fixture data</h3>
+          {ledger.messages.map(m=><article key={m.id}><h4>{m.payload.author} · #{m.id}</h4><p>{m.payload.body}</p><small>Source: {m.payload.source} · synthetic</small>
+          <button type="button" disabled={!ready} aria-pressed={selected===m.id} onClick={()=>{setSelected(m.id);setReceipt(null);setDraft("");}}>Select message {m.id}</button></article>)}
+        </section>
+        <section><h3>Carry context · separate ledger</h3>{ledger.carry_versions.map(c=><article key={c.digest}><p>{c.payload.content}</p><small>Versioned synthetic record</small></article>)}</section>
+      </div>
+      <h3>Governance and routing preview</h3>
+      <label>Proposed destination <select disabled={!ready} value={route} onChange={e=>{setRoute(e.target.value);setReceipt(null);}}>{routes.map(r=><option key={r}>{r}</option>)}</select></label>
+      <button type="button" disabled={!ready} onClick={()=>setReceipt(previewRoute(route,selected,state))}>Preview route only</button>
+      {receipt&&<p role="status">{receipt.route}: message #{receipt.messageId} · external action denied; no dispatch.</p>}
+      <h3>Private response draft · session-only</h3>
+      <label>Draft for message {selected}<textarea maxLength={4096} disabled={!ready} value={draft} onChange={e=>setDraft(e.target.value)}/></label>
+      <p>No send, copy-to-system, persistence or export action. Draft clears on stop or leaving the desk.</p>
+    </>}
+  </section>;
+}
