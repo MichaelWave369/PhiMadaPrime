@@ -1,0 +1,6 @@
+.xi-room { padding: 1.25rem; max-width: 100%; overflow-wrap: anywhere; }
+.xi-actions,.xi-columns { display:flex; flex-wrap:wrap; gap:1rem; }
+.xi-columns>section { flex:1 1 16rem; min-width:0; }
+.xi-room article { border:1px solid currentColor; border-radius:.5rem; padding:.75rem; margin:.5rem 0; }
+.xi-room textarea { display:block; width:100%; min-height:7rem; box-sizing:border-box; }
+.xi-room button,.xi-room select { margin:.3rem; }
