@@ -27,6 +27,13 @@ export function XiRoomDesk() {
     <p><strong>Synthetic qualification only.</strong> No live ledger, credential, polling, POST, inference, memory promotion or export access.</p>
     <p role="status">Preview: {state} · Connection: offline · JoyVein369 policy preview: deny external actions</p>
     {!nativeOffice&&<p>Native desktop required to load the embedded fixture.</p>}
+    <details>
+      <summary>First Window · isolated native companion</summary>
+      <p>First Window runs separately from this Office. The Office never receives private ledger rows, paths, credentials or snapshot handles. It cannot launch or control the reader.</p>
+      <p>From the reviewed Xi Vessel Bridge checkout on WaveLab, run the synthetic qualification first:</p>
+      <pre>powershell -NoProfile -File .\scripts\Start-XiFirstWindow.ps1 -Qualification</pre>
+      <p>Run the same launcher without switches for the synthetic native window. Actual local ledger access requires separate authorization and a stopped Observer. No live polling is needed.</p>
+    </details>
     <div className="xi-actions">
       <button type="button" disabled={!nativeOffice||state!=="idle"} onClick={load}>Load synthetic ledger</button>
       <button type="button" disabled={!ready} onClick={()=>{setState(transition(state,"pause"));setReceipt(null);}}>Pause preview</button>
