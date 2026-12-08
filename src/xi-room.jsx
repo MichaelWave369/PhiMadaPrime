@@ -36,7 +36,7 @@ export function XiRoomDesk() {
     </details>
     <details>
       <summary>First Voice · synthetic response rehearsal</summary>
-      <p>Launch the separate Xi Vessel Bridge companion from its reviewed checkout. Use invented text only. JoyVein369 broker is unavailable; approval permits a local simulated receipt, never transmission.</p>
+      <p>Launch the separate Xi Vessel Bridge companion from its reviewed checkout. Use invented text only. Independent synthetic governance; no production broker. Approval permits a local simulated receipt, never transmission.</p>
       <pre>powershell -NoProfile -File .\scripts\Start-XiFirstVoice.ps1</pre>
       <p>Office receives no draft content, credentials, private ledger access or posting authority.</p>
     </details>
