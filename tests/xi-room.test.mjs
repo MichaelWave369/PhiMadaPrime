@@ -60,3 +60,11 @@ test("First Handshake remains instructions only", async () => {
   assert.match(source, /xi_first_handshake\.py/);
   assert.deepEqual([...source.matchAll(/invoke\("([^"]+)"/g)].map(x=>x[1]), ["native_xi_synthetic_snapshot"]);
 });
+
+test("First Passage adds no transport or IPC", async () => {
+  const {readFile} = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/xi-room.jsx", import.meta.url), "utf8");
+  assert.match(source, /Start-XiFirstPassage\.ps1/);
+  assert.match(source, /no automatic retry/);
+  assert.deepEqual([...source.matchAll(/invoke\("([^"]+)"/g)].map(x=>x[1]), ["native_xi_synthetic_snapshot"]);
+});

@@ -50,6 +50,11 @@ export function XiRoomDesk() {
       <p>Offline fixture identity and receipt verification only. Live identity, server idempotency and posting authority remain unverified or disabled.</p>
       <pre>py -3 reference/python/xi_first_handshake.py</pre>
     </details>
+    <details>
+      <summary>First Passage · synthetic partner contract</summary>
+      <p>Separate bridge rehearsal: single-use expiring approval, optional reply advisory, no automatic retry. Observer mode and live posting authority unchanged.</p>
+      <pre>powershell -NoProfile -File .\scripts\Start-XiFirstPassage.ps1</pre>
+    </details>
     <div className="xi-actions">
       <button type="button" disabled={!nativeOffice||state!=="idle"} onClick={load}>Load synthetic ledger</button>
       <button type="button" disabled={!ready} onClick={()=>{setState(transition(state,"pause"));setReceipt(null);}}>Pause preview</button>
