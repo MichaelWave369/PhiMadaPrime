@@ -60,6 +60,12 @@ export function XiRoomDesk() {
       <p>Loopback-only synthetic HTTPS tests run in CI. Optional WaveLab check: double-click the reviewed bridge script below. No manual approval sequence, private ledger access, credentials, live endpoint, or posting authority. Office cannot dispatch.</p>
       <pre>scripts\Qualify-XiFirstCrossing.cmd</pre>
     </details>
+    <details open>
+      <summary>First Arrival · prepare one exact candidate</summary>
+      <p>Native offline companion: seal message, reply ID and request ID, review the exact candidate, or stop permanently. The safe report contains no message or credential. Review does not grant live authority. CI handles qualification; no manual PowerShell sequence.</p>
+      <pre>scripts\Start-XiFirstArrival.cmd</pre>
+      <p>Open by double-clicking the script in the reviewed bridge checkout. Office cannot dispatch or read the candidate ledger. Live activation requires separate authorization and partner coordination.</p>
+    </details>
     <div className="xi-actions">
       <button type="button" disabled={!nativeOffice||state!=="idle"} onClick={load}>Load synthetic ledger</button>
       <button type="button" disabled={!ready} onClick={()=>{setState(transition(state,"pause"));setReceipt(null);}}>Pause preview</button>
