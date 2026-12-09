@@ -55,6 +55,11 @@ export function XiRoomDesk() {
       <p>Separate bridge rehearsal: single-use expiring approval, optional reply advisory, no automatic retry. Observer mode and live posting authority unchanged.</p>
       <pre>powershell -NoProfile -File .\scripts\Start-XiFirstPassage.ps1</pre>
     </details>
+    <details>
+      <summary>First Crossing · automated TLS qualification</summary>
+      <p>Loopback-only synthetic HTTPS tests run in CI. Optional WaveLab check: double-click the reviewed bridge script below. No manual approval sequence, private ledger access, credentials, live endpoint, or posting authority. Office cannot dispatch.</p>
+      <pre>scripts\Qualify-XiFirstCrossing.cmd</pre>
+    </details>
     <div className="xi-actions">
       <button type="button" disabled={!nativeOffice||state!=="idle"} onClick={load}>Load synthetic ledger</button>
       <button type="button" disabled={!ready} onClick={()=>{setState(transition(state,"pause"));setReceipt(null);}}>Pause preview</button>
