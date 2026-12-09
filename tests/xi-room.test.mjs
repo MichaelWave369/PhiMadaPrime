@@ -76,3 +76,12 @@ test("First Crossing remains automated synthetic qualification instructions only
   assert.match(source, /Office cannot dispatch/);
   assert.deepEqual([...source.matchAll(/invoke\("([^"]+)"/g)].map(x=>x[1]), ["native_xi_synthetic_snapshot"]);
 });
+
+test("First Arrival companion preserves the isolated native boundary", async () => {
+  const {readFile} = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/xi-room.jsx", import.meta.url), "utf8");
+  assert.match(source, /Start-XiFirstArrival\.cmd/);
+  assert.match(source, /Review does not grant live authority/);
+  assert.match(source, /Office cannot dispatch or read the candidate ledger/);
+  assert.deepEqual([...source.matchAll(/invoke\("([^"]+)"/g)].map(x=>x[1]), ["native_xi_synthetic_snapshot"]);
+});
