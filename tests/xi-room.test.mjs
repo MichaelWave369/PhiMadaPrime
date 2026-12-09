@@ -44,3 +44,11 @@ test("First Voice companion adds instructions only, no new IPC", async () => {
   assert.match(source, /Independent synthetic governance; no production broker/);
   assert.deepEqual([...source.matchAll(/invoke\("([^"]+)"/g)].map(x=>x[1]), ["native_xi_synthetic_snapshot"]);
 });
+
+test("First Transmission adds no transport or IPC", async () => {
+  const {readFile} = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/xi-room.jsx", import.meta.url), "utf8");
+  assert.match(source, /Start-XiFirstTransmission\.ps1/);
+  assert.match(source, /uncertain attempts cannot be retried/);
+  assert.deepEqual([...source.matchAll(/invoke\("([^"]+)"/g)].map(x=>x[1]), ["native_xi_synthetic_snapshot"]);
+});

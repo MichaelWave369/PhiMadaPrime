@@ -40,6 +40,11 @@ export function XiRoomDesk() {
       <pre>powershell -NoProfile -File .\scripts\Start-XiFirstVoice.ps1</pre>
       <p>Office receives no draft content, credentials, private ledger access or posting authority.</p>
     </details>
+    <details>
+      <summary>First Transmission · offline single-message rehearsal</summary>
+      <p>Separate bridge companion, fixed invented message only. Approval and simulation are separate; uncertain attempts cannot be retried. No live identity or posting authority.</p>
+      <pre>powershell -NoProfile -File .\scripts\Start-XiFirstTransmission.ps1</pre>
+    </details>
     <div className="xi-actions">
       <button type="button" disabled={!nativeOffice||state!=="idle"} onClick={load}>Load synthetic ledger</button>
       <button type="button" disabled={!ready} onClick={()=>{setState(transition(state,"pause"));setReceipt(null);}}>Pause preview</button>
