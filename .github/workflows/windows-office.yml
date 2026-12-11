@@ -16,6 +16,14 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib
+      - name: Check the fixed ΦEpisteme FT-0 receipt with the independent oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/episteme"
+          cargo run --locked --quiet --manifest-path src-tauri/Cargo.toml --no-default-features --example episteme_ft0 > "$RUNNER_TEMP/episteme/receipt.json"
+          python3 integrations/episteme/verify_ft0.py "$RUNNER_TEMP/episteme/receipt.json"
+          python3 -m unittest discover -s integrations/episteme
       - name: Verify a native synthetic handoff with the independent Python reader
         shell: bash
         run: |

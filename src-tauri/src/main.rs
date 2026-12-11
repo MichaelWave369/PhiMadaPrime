@@ -11,6 +11,11 @@ mod round_ipc;
 mod workforce_ipc;
 mod cognitive_ipc;
 
+#[tauri::command]
+async fn episteme_ft0() -> Result<phimadaprime::episteme::Receipt, String> {
+    phimadaprime::episteme::first_theorem()
+}
+
 #[derive(Default)]
 struct OfficeState {
     admission: OfficeAdmission,
@@ -300,7 +305,7 @@ fn main() {
         .manage(OfficeState::default())
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
-        .invoke_handler(tauri::generate_handler![native_xi_synthetic_snapshot,native_models,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
+        .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
             native_job_cancel,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,

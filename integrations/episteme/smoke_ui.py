@@ -1,0 +1,66 @@
+"""Optional browser test of built assets with mocked IPC; not a Tauri host test."""
+import json
+import mimetypes
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import expect, sync_playwright
+
+root = Path(__file__).resolve().parents[2]
+dist = root / "dist"
+golden = json.loads((Path(__file__).with_name("ft0-golden.json")).read_text())
+
+def static_fixture(route):
+    u = urlsplit(route.request.url)
+    if (u.scheme, u.netloc) != ("http", "episteme.test"):
+        return route.abort()
+    path = (dist / (u.path.lstrip("/") or "index.html")).resolve()
+    if not path.is_relative_to(dist) or not path.is_file():
+        return route.fulfill(status=404, body="")
+    return route.fulfill(status=200, content_type=mimetypes.guess_type(path)[0] or "application/octet-stream",
+                         body=path.read_bytes())
+
+def enter_thinktank(page):
+    page.route("**/*", static_fixture)
+    page.goto("http://episteme.test/")
+    page.get_by_role("navigation", name="Side panel").get_by_role("button", name="ThinkTank", exact=True).click()
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=os.environ["CHROMIUM"], args=["--no-sandbox"])
+    public = browser.new_page()
+    enter_thinktank(public)
+    expect(public.get_by_role("button", name="ΦEpisteme")).to_have_count(0)
+    public.close()
+
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page.add_init_script("""
+      window.isTauri=true;
+      window.__epiCalls=0;
+      window.__epiMode="ok";
+      window.__TAURI_INTERNALS__={
+        invoke: async (name) => {
+          if(name!=="episteme_ft0")return null;
+          window.__epiCalls++;
+          if(window.__epiMode==="fail")throw new Error("mock refusal");
+          const receipt=%s;
+          if(window.__epiMode==="invalid")receipt.formal_proof="PROVEN";
+          return receipt;
+        }
+      };
+    """ % json.dumps(golden))
+    enter_thinktank(page)
+    page.get_by_role("button",name="ΦEpisteme").click()
+    desk = page.get_by_role("region",name="ΦEpisteme")
+    expect(desk.get_by_role("status")).to_have_text("Not run in this session.")
+    assert page.evaluate("window.__epiCalls") == 0
+    desk.get_by_role("button",name="Run FT-0 finite check").click()
+    expect(desk.get_by_role("status")).to_have_text("Finite check passed. Formal proof not run.")
+    expect(desk.get_by_text("20,736 labels",exact=True)).to_be_visible()
+    for mode in ("invalid","fail"):
+        page.evaluate("(m) => {window.__epiMode = m}", mode)
+        desk.get_by_role("button",name="Run FT-0 finite check").click()
+        expect(desk.get_by_role("status")).to_contain_text("No verified result")
+        expect(desk.get_by_text("Raw finite evidence (JSON)")).to_have_count(0)
+    assert page.evaluate("window.__epiCalls") == 3
+    browser.close()
+print("PASS public tab absent; mocked desktop idle, success, invalid receipt, and IPC failure")
