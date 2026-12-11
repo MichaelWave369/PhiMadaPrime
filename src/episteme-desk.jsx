@@ -1,6 +1,7 @@
 import React,{useRef,useState} from "react";
 import {invoke,isTauri} from "@tauri-apps/api/core";
 import {isFt0Receipt} from "./episteme-receipt.mjs";
+import {EpistemeDiscoveryPanel} from "./episteme-discovery-panel.jsx";
 import "./episteme.css";
 
 export function EpistemeDesk(){
@@ -40,6 +41,7 @@ export function EpistemeDesk(){
       <p>Statement: {r.statement}</p>
       <dl className="epi-pins"><dt>Statement SHA-256</dt><dd><code>{r.statement_sha256}</code></dd>
         <dt>Mapping SHA-256</dt><dd><code>{r.mapping_sha256}</code></dd></dl>
+      <EpistemeDiscoveryPanel receipt={r}/>
       <details><summary>Raw finite evidence (JSON)</summary>
         <pre tabIndex={0}>{JSON.stringify(r,null,2)}</pre></details>
     </>}

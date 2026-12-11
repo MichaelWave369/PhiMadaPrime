@@ -45,3 +45,19 @@ npm run build
 The existing Windows Office pipeline builds the desktop application. Field acceptance still requires a separately isolated Windows run of the exact binary; do not infer WebView execution from a successful bundle. Next: versioned evidence intake and a bounded PhiDiscovery adapter before admitting any external verifier or canonical record.
 
 Local qualification: the 635-test frontend suite and the production frontend bundle passed. A Chromium test loaded the built UI with all external requests blocked, checked public-tab absence, then exercised ready/success/invalid/failure with a mocked desktop bridge. This does not certify native IPC at runtime. The first native compile rejected direct LowerHex formatting of the sha2 0.11 digest array (E0277); the implementation now encodes bytes explicitly without changing the hash contract.
+
+## R0.2: Offline PhiDiscovery question plan
+
+After **Run FT-0 finite check**, open **PhiDiscovery offline review**. Copy the read-only packet to a UTF-8 file such as `ft0-packet.json`. From the checkout, run:
+
+```sh
+python3 -B integrations/episteme/review_ft0.py ft0-packet.json
+```
+
+Paste the exact stdout into the desk and choose **Compare review output**. This compares against a pinned deterministic result; it does not attest who ran the reviewer. The app never runs the Python command, opens files, copies data automatically, contacts PhiDiscovery or a model, or grants a capability. It has no new native IPC. The CLI only handles the exact built-in FT-0 finite receipt and produces JSON on stdout; it accepts no paths, sources or tools from that packet.
+
+PhiDiscovery Assumption Challenger is pinned to [bb51df2](https://github.com/MichaelWave369/PhiDiscovery/tree/bb51df2fa556e9df1dba5bf14528ae725fc0fbc1). Its unchanged engine, challenge module and package metadata are copied under their included MIT license. The local adapter supplies a finite-math-only domain registry with no special rule and rejects other domains. The runner pins the actual executed source bytes and does not load installed PhiDiscovery packages, network/model modules or unrelated domain plugins. This is a trusted offline checkout, not a sandbox for arbitrary third-party code.
+
+The actual challenge report says **insufficient evidence** at the *empirical-review* gate, with zero eligible supporting records. That does not negate FT-0's separate exact finite check. The plan records assumptions, two competing error hypotheses, a boundary test and three review questions. It is neither a proof nor an independent human reviewer. The receipt, packet and input bundle are hashed separately; canonical hashing here is sorted-key compact UTF-8 JSON, restricted to this fixed ASCII-keyed envelope. Hashes are not signatures.
+
+CI now reproduces the packet from the actual native example output and compares the replay to the committed report. The retained R0.2 packet was also built from the previously passed native FT-0 receipt (raw SHA-256 `1835b55f6b484de5c2029521324636222d52008d046e35a7ab37c7dd69f7167f`); two fresh offline runs emitted identical review bytes (`f09df19d9f8ff482915f08cef46ed24d669f056a6fba5220a0037c3b329d28b9`).

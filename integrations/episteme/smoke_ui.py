@@ -56,6 +56,17 @@ with sync_playwright() as playwright:
     desk.get_by_role("button",name="Run FT-0 finite check").click()
     expect(desk.get_by_role("status")).to_have_text("Finite check passed. Formal proof not run.")
     expect(desk.get_by_text("20,736 labels",exact=True)).to_be_visible()
+    desk.get_by_text("PhiDiscovery offline review",exact=True).click()
+    packet = json.loads(desk.get_by_label("FT-0 review packet (read only)").input_value())
+    assert packet["authority"] == "none" and packet["receipt"] == golden
+    review = (Path(__file__).with_name("ft0-discovery-review.json")).read_text()
+    desk.get_by_label("PhiDiscovery output (JSON)").fill(review)
+    desk.get_by_role("button",name="Compare review output").click()
+    expect(desk.get_by_text("insufficient evidence",exact=True)).to_be_visible()
+    desk.get_by_label("PhiDiscovery output (JSON)").fill(review.replace('"authority":"none"','"authority":"dispatch"'))
+    desk.get_by_role("button",name="Compare review output").click()
+    expect(desk.get_by_text("Review not accepted.",exact=False)).to_be_visible()
+    assert page.evaluate("window.__epiCalls") == 1
     for mode in ("invalid","fail"):
         page.evaluate("(m) => {window.__epiMode = m}", mode)
         desk.get_by_role("button",name="Run FT-0 finite check").click()
@@ -63,4 +74,4 @@ with sync_playwright() as playwright:
         expect(desk.get_by_text("Raw finite evidence (JSON)")).to_have_count(0)
     assert page.evaluate("window.__epiCalls") == 3
     browser.close()
-print("PASS public tab absent; mocked desktop idle, success, invalid receipt, and IPC failure")
+print("PASS public tab absent; mocked desktop finite check, real retained review matching, modified review refused, and IPC failure")

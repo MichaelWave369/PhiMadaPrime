@@ -23,6 +23,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/episteme"
           cargo run --locked --quiet --manifest-path src-tauri/Cargo.toml --no-default-features --example episteme_ft0 > "$RUNNER_TEMP/episteme/receipt.json"
           python3 integrations/episteme/verify_ft0.py "$RUNNER_TEMP/episteme/receipt.json"
+          python3 -B integrations/episteme/review_ft0.py --pack "$RUNNER_TEMP/episteme/receipt.json" > "$RUNNER_TEMP/episteme/review-packet.json"
+          cmp "$RUNNER_TEMP/episteme/review-packet.json" integrations/episteme/ft0-discovery-packet.json
+          python3 -B integrations/episteme/review_ft0.py "$RUNNER_TEMP/episteme/review-packet.json" > "$RUNNER_TEMP/episteme/discovery-review.json"
+          cmp "$RUNNER_TEMP/episteme/discovery-review.json" integrations/episteme/ft0-discovery-review.json
           python3 -m unittest discover -s integrations/episteme
       - name: Verify a native synthetic handoff with the independent Python reader
         shell: bash
