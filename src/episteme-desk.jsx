@@ -47,6 +47,12 @@ export function EpistemeDesk(){
       <details><summary>Raw finite evidence (JSON)</summary>
         <pre tabIndex={0}>{JSON.stringify(r,null,2)}</pre></details>
     </>}
+    <details>
+      <summary>FT-1 · Atlas fidelity audit (offline)</summary>
+      <p>Read a checksum-pinned Atlas as data without opening it as a page. The offline tool checks core labels and reports recorded decisions separately from recomputed ones.</p>
+      <p><strong>Source alone is not a fidelity result.</strong> Recomputing scores requires a separately pinned rule with exact coefficients, thresholds and rounding. No original Atlas is bundled.</p>
+      <code>python -B integrations/episteme/audit_ft1.py ATLAS.html --source-sha256 SOURCE_SHA256</code>
+    </details>
     <p>The labels are mathematical coordinates, not evidence of physical dimensions or atlas fidelity. Results stay in this room; the read-only receipt does not grant authority.</p>
   </section>;
 }

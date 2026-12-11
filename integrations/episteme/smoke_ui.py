@@ -52,6 +52,8 @@ with sync_playwright() as playwright:
     page.get_by_role("button",name="ΦEpisteme").click()
     desk = page.get_by_role("region",name="ΦEpisteme")
     expect(desk.get_by_role("status")).to_have_text("Not run in this session.")
+    desk.get_by_text("FT-1 · Atlas fidelity audit (offline)", exact=True).click()
+    expect(desk.get_by_text("Source alone is not a fidelity result.", exact=True)).to_be_visible()
     assert page.evaluate("window.__epiCalls") == 0
     desk.get_by_role("button",name="Run FT-0 finite check").click()
     expect(desk.get_by_role("status")).to_have_text("Finite check passed. Lean was not run by this app.")
