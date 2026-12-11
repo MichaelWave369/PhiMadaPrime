@@ -1,0 +1,8 @@
+.epi-desk{max-width:66rem}.epi-desk p{color:var(--tt-muted)}
+.epi-scope{border-left:3px solid var(--tt-gold);padding-left:.75rem}
+.epi-actions{margin-block:1rem}.epi-domains{padding-left:1.3rem}
+.epi-pins{display:grid;grid-template-columns:minmax(8rem,max-content) minmax(0,1fr);gap:.5rem 1rem}
+.epi-pins dd{margin:0;overflow-wrap:anywhere}.epi-desk details{margin-bottom:1rem}
+.epi-desk pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--tt-line);padding:.75rem}
+@media(max-width:650px){.epi-pins{grid-template-columns:1fr;gap:.25rem}.epi-pins dd{margin-bottom:.5rem}}
+

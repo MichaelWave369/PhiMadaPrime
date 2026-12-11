@@ -11,6 +11,7 @@ import "./thinktank.css";
 import {MondayDesk} from "./monday-desk.jsx";
 import {OriDesk} from "./ori-desk.jsx";
 import {RoundTable} from "./round-table.jsx";
+import {EpistemeDesk} from "./episteme-desk.jsx";
 import {CognitiveFoundry} from "./cognitive-foundry.jsx";
 import {PersonalityLab} from "./mpfb369-lab.jsx";
 import {OfficeRegistry} from "./office-registry.jsx";
@@ -24,7 +25,7 @@ const PAGES=[
   ["trust","Evidence & Trust","⬡"],["provenance","Council Provenance","◎"],["tribrain","Three-Brain Ledger","◈"],
   ["inference","Inference Observatory","▦"]
 ];
-if(nativeOffice) PAGES.push(["native","Dream Desk","✦"],["foundry","Model Foundry","Φ"],["registry","Model Registry","▥"],["monday","Monday Local","◐"],["mpfb","Personality Lab","⌁"],["ori-memory","ORI Memory","✺"],["round-table","Round Table","◎"],["cognitive-foundry","Cognitive Foundry","✶"]);
+if(nativeOffice) PAGES.push(["native","Dream Desk","✦"],["foundry","Model Foundry","Φ"],["registry","Model Registry","▥"],["monday","Monday Local","◐"],["mpfb","Personality Lab","⌁"],["ori-memory","ORI Memory","✺"],["round-table","Round Table","◎"],["cognitive-foundry","Cognitive Foundry","✶"],["episteme","ΦEpisteme","∑"]);
 const summaryText="DESIGN / REVIEW ONLY · No runtime, grants, or automatic dispatch connected";
 function Panel({title,eyebrow,children,className=""}){
   return <section className={"tt-panel "+className}><header className="tt-panel-head">
@@ -132,6 +133,7 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
     </>}
     {page==="ori-memory"&&nativeOffice&&<OriDesk focusExperiments={oriFocus} onOpenPersonality={()=>open("mpfb")}/>}
     {page==="round-table"&&nativeOffice&&<RoundTable/>}
+    {page==="episteme"&&nativeOffice&&<EpistemeDesk/>}
     {page==="cognitive-foundry"&&nativeOffice&&<CognitiveFoundry onOpenPersonality={()=>open("mpfb")}
       onOpenIntegrity={()=>{open("ori-memory");setOriFocus(true);}}/>}
     {page==="trust"&&<VesselEvidence onReportChange={setR36Report} initialReport={r36Report}/>}

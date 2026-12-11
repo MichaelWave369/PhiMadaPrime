@@ -1,0 +1,25 @@
+{
+  "schema": "phimadaprime.episteme.finite-receipt.v1",
+  "mission_id": "first-theorem-ft0",
+  "status": "FINITE_CHECKED",
+  "statement": "FT0.v1: radix 12; core e(d,p,r)=144*d+12*p+r in [0,1728); layered e(l,d,p,r)=1728*l+144*d+12*p+r in [0,20736); each digit in [0,12); encode and decode are mutual inverses in both domains.",
+  "statement_sha256": "d69165ab3a51b4e83871272a28216fc15a459d6fe5c96ccc4552b432b7ac8c2e",
+  "mapping_sha256": "3985bd7a1d2da2d3de0cbf031e661327a799d2d7798b56dc5f9575dec998fc25",
+  "cases": [
+    {
+      "width": 3,
+      "states": 1728,
+      "encode_decode_checks": 1728,
+      "decode_encode_checks": 1728
+    },
+    {
+      "width": 4,
+      "states": 20736,
+      "encode_decode_checks": 20736,
+      "decode_encode_checks": 20736
+    }
+  ],
+  "authority": "none",
+  "formal_proof": "NOT_RUN",
+  "dependencies": "builtin integer arithmetic; no external sources"
+}

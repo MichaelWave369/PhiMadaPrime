@@ -17,6 +17,7 @@ pub mod round_table;
 pub mod workforce;
 pub mod cognitive_foundry;
 pub mod dream_history;
+pub mod episteme;
 use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
