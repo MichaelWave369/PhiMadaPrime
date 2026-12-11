@@ -1,0 +1,22 @@
+{
+  "schema": "episteme.candidate-rule.v1",
+  "id": "PHIEPI-DECISION-0.1",
+  "authority": "none",
+  "input_range": [
+    "0",
+    "1"
+  ],
+  "coefficient": {
+    "alpha": "0.50",
+    "beta": "0.50",
+    "gamma": "0.25",
+    "delta": "0.50"
+  },
+  "threshold": {
+    "turn_at": "0.10",
+    "stay_at": "0.40"
+  },
+  "threshold_convention": "INCLUSIVE_LOWER_BOUNDS",
+  "decision_basis": "EXACT_UNROUNDED_SCORE",
+  "historical_equivalence": "NOT_CLAIMED"
+}

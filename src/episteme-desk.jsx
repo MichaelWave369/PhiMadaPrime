@@ -53,6 +53,12 @@ export function EpistemeDesk(){
       <p><strong>Source alone is not a fidelity result.</strong> Recomputing scores requires a separately pinned rule with exact coefficients, thresholds and rounding. No original Atlas is bundled.</p>
       <code>python -B integrations/episteme/audit_ft1.py ATLAS.html --source-sha256 SOURCE_SHA256</code>
     </details>
+    <details>
+      <summary>Decision Rule v0.1 · new candidate</summary>
+      <p>A separate research rule, not the historical Atlas policy. It assigns symbolic labels at exact cutoffs of 0.10 and 0.40 before rounding.</p>
+      <p>Run the offline synthetic replay; it does not need an Atlas or grant authority.</p>
+      <code>python -B integrations/episteme/candidate_rule.py</code>
+    </details>
     <p>The labels are mathematical coordinates, not evidence of physical dimensions or atlas fidelity. Results stay in this room; the read-only receipt does not grant authority.</p>
   </section>;
 }

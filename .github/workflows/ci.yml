@@ -33,7 +33,9 @@ jobs:
       - name: Test R24 existing-artifact downloader, safe redirect and real reviewer handoff with mocks
         run: python3 -m unittest discover -s tests -p 'test_r24_handoff.py' -v
       - name: Test FT-1 Atlas audit with synthetic data only
-        run: python3 -B -m unittest discover -s integrations/episteme -p 'test_audit_ft1.py' -v
+        run: |
+          python3 -B -m unittest discover -s integrations/episteme -p 'test_audit_ft1.py' -v
+          python3 -B -m unittest discover -s integrations/episteme -p 'test_candidate_rule.py' -v
       - name: Build GitHub Pages site
         run: npm run build
       - name: Checkout immutable public Agentora Fleet source (read only)
