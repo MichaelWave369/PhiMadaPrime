@@ -54,8 +54,10 @@ with sync_playwright() as playwright:
     expect(desk.get_by_role("status")).to_have_text("Not run in this session.")
     assert page.evaluate("window.__epiCalls") == 0
     desk.get_by_role("button",name="Run FT-0 finite check").click()
-    expect(desk.get_by_role("status")).to_have_text("Finite check passed. Formal proof not run.")
+    expect(desk.get_by_role("status")).to_have_text("Finite check passed. Lean was not run by this app.")
     expect(desk.get_by_text("20,736 labels",exact=True)).to_be_visible()
+    desk.get_by_text("Retained Lean proof replay (FT-0)",exact=True).click()
+    expect(desk.get_by_text("independent con-leche kernel",exact=False)).to_be_visible()
     desk.get_by_text("PhiDiscovery offline review",exact=True).click()
     packet = json.loads(desk.get_by_label("FT-0 review packet (read only)").input_value())
     assert packet["authority"] == "none" and packet["receipt"] == golden

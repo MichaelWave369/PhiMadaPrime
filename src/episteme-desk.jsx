@@ -2,6 +2,7 @@ import React,{useRef,useState} from "react";
 import {invoke,isTauri} from "@tauri-apps/api/core";
 import {isFt0Receipt} from "./episteme-receipt.mjs";
 import {EpistemeDiscoveryPanel} from "./episteme-discovery-panel.jsx";
+import {Ft0FormalEvidence} from "./episteme-formal.jsx";
 import "./episteme.css";
 
 export function EpistemeDesk(){
@@ -25,13 +26,13 @@ export function EpistemeDesk(){
     <header className="tt-panel-head"><small>NATIVE RESEARCH · FIRST THEOREM FT-0</small>
       <h3 id="epi-title">ΦEpisteme</h3></header>
     <p>Check that base-12 labels and coordinates convert both ways without collisions. The two fixed domains have 1,728 and 20,736 labels.</p>
-    <p className="epi-scope"><strong>Finite evidence only.</strong> No Lean proof, claim promotion, model calls, process execution, or repository actions.</p>
+    <p className="epi-scope"><strong>This button runs only the finite check.</strong> No Lean process, claim promotion, model calls, process execution, or repository actions.</p>
     <div className="epi-actions"><button type="button" className="tt-primary" onClick={check}
       disabled={run.phase==="running"}>{run.phase==="running"?"Checking…":"Run FT-0 finite check"}</button></div>
     <p role="status">{{
       idle:"Not run in this session.",
       running:"Checking both fixed domains in native Rust.",
-      done:"Finite check passed. Formal proof not run.",
+      done:"Finite check passed. Lean was not run by this app.",
       failed:"No verified result was produced. The native check failed or returned an unexpected receipt.",
     }[run.phase]}</p>
     {r&&<>
@@ -41,6 +42,7 @@ export function EpistemeDesk(){
       <p>Statement: {r.statement}</p>
       <dl className="epi-pins"><dt>Statement SHA-256</dt><dd><code>{r.statement_sha256}</code></dd>
         <dt>Mapping SHA-256</dt><dd><code>{r.mapping_sha256}</code></dd></dl>
+      <Ft0FormalEvidence finite={r}/>
       <EpistemeDiscoveryPanel receipt={r}/>
       <details><summary>Raw finite evidence (JSON)</summary>
         <pre tabIndex={0}>{JSON.stringify(r,null,2)}</pre></details>

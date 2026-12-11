@@ -61,3 +61,19 @@ PhiDiscovery Assumption Challenger is pinned to [bb51df2](https://github.com/Mic
 The actual challenge report says **insufficient evidence** at the *empirical-review* gate, with zero eligible supporting records. That does not negate FT-0's separate exact finite check. The plan records assumptions, two competing error hypotheses, a boundary test and three review questions. It is neither a proof nor an independent human reviewer. The receipt, packet and input bundle are hashed separately; canonical hashing here is sorted-key compact UTF-8 JSON, restricted to this fixed ASCII-keyed envelope. Hashes are not signatures.
 
 CI now reproduces the packet from the actual native example output and compares the replay to the committed report. The retained R0.2 packet was also built from the previously passed native FT-0 receipt (raw SHA-256 `1835b55f6b484de5c2029521324636222d52008d046e35a7ab37c7dd69f7167f`); two fresh offline runs emitted identical review bytes (`f09df19d9f8ff482915f08cef46ed24d669f056a6fba5220a0037c3b329d28b9`).
+
+## R0.3: FT-0 formal replay
+
+Four theorems now formalize the two inverse directions on `Fin 12 × Fin 12 × Fin 12 ↔ Fin 1728` and `Fin 12 × Fin 12 × Fin 12 × Fin 12 ↔ Fin 20736`. The proof uses core Lean only. The separately compiled `Contract.lean` asserts the exact encoder and decoder definitions and the four theorem types. The unchanged FT-0 finite receipt is still scoped to its native run; ThinkTank now shows the external formal replay in a separate read-only section only for the matching statement digest.
+
+Linux x86_64 replay uses the [official Lean 4.36.0 release](https://github.com/leanprover/lean4/releases/tag/v4.36.0), archive SHA-256 `2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb`. No Mathlib or other package is installed. Extract that verified archive into a private scratch directory and run:
+
+```sh
+python3 -B integrations/episteme/lean/replay.py /path/to/lean-4.36.0-linux /path/to/lean.tar.zst
+```
+
+The runner checks exact proof-source and binary hashes, uses a fresh work directory, compiles the proof and contract, and exports exactly the four requested theorem roots with their dependency closure. It checks the export digest and theorem declarations before replaying it through both the official Lean kernel and the separately implemented [con-leche kernel](https://lean-lang.org/doc/reference/latest/External-Kernels/) in verified mode. Con-leche accepted 1,417 declarations in the export closure; that is not 1,417 new FT-0 theorems. The two kernel implementations share the pinned release and the same exported input; toolchain and export provenance still matter.
+
+All four theorems transitively depend on **propext** and **Quot.sound**; no `sorryAx`, custom axiom, or computational trust axiom was reported. Controls: a false equality refused, an admitted theorem refused with warnings treated as errors, a changed coefficient refused by the definition contract, and an otherwise compiling custom axiom refused by the policy. Two fresh replay receipts matched byte for byte. The exporter emits 5,020,278 bytes for this closure; its SHA-256 is `58688bdb9dc26171405298a50362b8eec02c91aaa827b77badcd1b88bd9084f3`.
+
+Scope: mathematical mixed-radix arithmetic only. No proof of the Rust implementation itself, physical dimensions, Atlas data fidelity, or empirical evidence. The native finite check is still useful as a cross-language implementation comparison; PhiDiscovery remains a separate question ledger. No new IPC, external candidate compilation, desktop Lean installation, repository action, or canon promotion. The proof runner is **not** a sandbox for user-supplied Lean code.

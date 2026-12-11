@@ -7,3 +7,6 @@ src-tauri/src/xi-roundtable-fixture.json -text
 # PhiDiscovery subset and its replay fixtures are byte-pinned.
 integrations/episteme/vendor/** -text
 integrations/episteme/ft0-discovery-*.json text eol=lf
+
+# Lean source and replay receipts are bound by exact bytes.
+integrations/episteme/lean/** text eol=lf
