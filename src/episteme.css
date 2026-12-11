@@ -6,3 +6,9 @@
 .epi-desk pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--tt-line);padding:.75rem}
 @media(max-width:650px){.epi-pins{grid-template-columns:1fr;gap:.25rem}.epi-pins dd{margin-bottom:.5rem}}
 
+.epi-discovery{margin-block:1.1rem}.epi-discovery label{display:block;margin:.6rem 0 .25rem}
+.epi-discovery textarea{display:block;box-sizing:border-box;width:100%;margin:0 0 .8rem;
+  padding:.55rem;background:#071223;color:var(--tt-text);border:1px solid var(--tt-line);
+  border-radius:6px;font:13px/1.45 ui-monospace,monospace;resize:vertical}
+.epi-discovery textarea:focus-visible{outline:3px solid #fff2a7;outline-offset:2px}
+.epi-discovery code{overflow-wrap:anywhere}.epi-discovery ul{padding-left:1.25rem}
