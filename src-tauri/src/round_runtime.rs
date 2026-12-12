@@ -550,7 +550,7 @@ mod tests {
         dream::reserve(&root,id,dream::Request {
             session_id:id.into(), role:"brainc".into(), model:"synthetic:local".into(),
             idea:"Compare safe low-voltage RC classroom diagrams; no physical execution.".into(),
-            output_tokens:2048, mode:DeviceMode::Cpu,
+            output_tokens:2048, mode:DeviceMode::Cpu, settings:None,
         }).unwrap();
         // Only this response is synthetic. The packaged specialist below actually runs.
         let synthetic=json!({"role":"brainc","model":"synthetic:local","requested_tokens":2048,

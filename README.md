@@ -1,5 +1,9 @@
 # ΦMada Prime
 
+[Windows 0.2.0 candidate and local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
+
+The native desktop opens Dream Desk locally. The public catalog remains read-only. The unsigned candidate requires independent field testing.
+
 **An armada of Φ software. One living virtual office.**
 
 ΦMada Prime is a playful, **read-only React command tower** for the public `MichaelWave369` GitHub repository fleet. It does not execute agents, change code, merge pull requests or call private GitHub APIs.

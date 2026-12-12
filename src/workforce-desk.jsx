@@ -32,15 +32,15 @@ function verifyView(value,repo) {
   return value;
 }
 
-export function WorkforceDesk({repo,sourceSha}) {
+export function WorkforceDesk({repo,sourceSha,localSnapshot=false}) {
   const full=getRepo(repo);
   const [view,setView]=useState(null),[missions,setMissions]=useState(null),[opened,setOpened]=useState(false);
-  const [draft,setDraft]=useState(INITIAL),[notice,setNotice]=useState(""),[armed,setArmed]=useState("");
+  const [draft,setDraft]=useState(()=>localSnapshot?{...INITIAL,sourceSha}:INITIAL),[notice,setNotice]=useState(""),[armed,setArmed]=useState("");
   const [busy,setBusy]=useState(false),[digest,setDigest]=useState("");
   const lock=useRef(false);
   if(!nativeOffice||!full)return null;
 
-  const fieldsValid=SHA.test(draft.sourceSha)&&draft.sourceSha!==ZERO&&PATH.test(draft.path)&&
+  const fieldsValid=(!localSnapshot||sourceSha===draft.sourceSha)&&SHA.test(draft.sourceSha)&&draft.sourceSha!==ZERO&&PATH.test(draft.path)&&
     plain(draft.title,100)&&plain(draft.objective,600)&&plain(draft.body,3700,true);
   async function perform(fn) {
     if(lock.current)return;
@@ -59,8 +59,9 @@ export function WorkforceDesk({repo,sourceSha}) {
     const all=await invoke("native_workforce_list",{repo:full});
     if(!Array.isArray(all)||all.length>40)throw Error("Unexpected repository-scoped mission list.");
     const checked=all.map(mission=>verifyView(mission,full));
-    setMissions(checked);setArmed("");
-    setView(old=>checked.find(item=>item.id===old?.id)??null);
+    const matching=localSnapshot?checked.filter(m=>(m.manifest.sourceSha??m.manifest.source_sha)===sourceSha):checked;
+    setMissions(matching);setArmed("");
+    setView(old=>matching.find(item=>item.id===old?.id)??null);
     setOpened(true);
   }
   function change(e) {
@@ -123,9 +124,10 @@ export function WorkforceDesk({repo,sourceSha}) {
       </label>}
       <details><summary>Propose one bounded development objective</summary>
         <p>Use an exact independently checked source revision. A locally entered pin is an integrity binding, not proof of the remote base. Re-review if the base changes.</p>
-        {SHA.test(sourceSha??"")&&<button type="button" disabled={busy} onClick={e=>trusted(e)&&setDraft(last=>({...last,sourceSha}))}>Use displayed source pin</button>}
+        {localSnapshot&&<p>Only missions for this snapshot's HEAD are shown. Reselect the checkout to change revisions.</p>}
+        {!localSnapshot&&SHA.test(sourceSha??"")&&<button type="button" disabled={busy} onClick={e=>trusted(e)&&setDraft(last=>({...last,sourceSha}))}>Use displayed source pin</button>}
         <form className="wf-fields" onSubmit={e=>e.preventDefault()}>
-          <label>Exact source SHA <input name="sourceSha" value={draft.sourceSha} onChange={change} maxLength={40} autoComplete="off" required/></label>
+          <label>Exact source SHA <input name="sourceSha" readOnly={localSnapshot} value={draft.sourceSha} onChange={change} maxLength={40} autoComplete="off" required/></label>
           <label>New documentation path <input name="path" value={draft.path} onChange={change} maxLength={72} placeholder="docs/mission-notes.md" required/></label>
           <label>Project objective <textarea name="objective" value={draft.objective} onChange={change} maxLength={600} rows={3} required/></label>
           <label>Document title <input name="title" value={draft.title} onChange={change} maxLength={100} required/></label>
@@ -158,6 +160,10 @@ export function WorkforceDesk({repo,sourceSha}) {
           <button type="button" disabled={busy} onClick={e=>act(e,"recover")}>Inspect and settle interrupted mission</button>}
         {view.state==="REVIEW_READY"&&<>
           {typeof view.artifact==="string"&&<details><summary>Inspect generated document (plain text)</summary><pre className="wf-record">{view.artifact}</pre></details>}
+          {typeof view.artifact==="string"&&PATH.test(view.manifest.path)&&<details>
+            <summary>Proposed new file diff · verify the path is unused</summary>
+            <pre className="wf-record">{newFileDiff(view.manifest.path,view.artifact)}</pre>
+          </details>}
           <p>Local machine verification recorded. Review the artifact and make a separate decision about any upload or draft PR.</p>
           <button type="button" disabled={busy||view.expired} onClick={save}>Save draft PR handoff package</button>
           {!!digest&&<p>Local package SHA-256: <code>{digest}</code></p>}
@@ -175,4 +181,9 @@ export function WorkforceDesk({repo,sourceSha}) {
       </section>}
     </>}
   </section>;
+}
+
+function newFileDiff(path,artifact){
+  const lines=artifact.replace(/\n$/,"").split("\n");
+  return ["--- /dev/null","+++ b/"+path,"@@ -0,0 +1,"+lines.length+" @@",...lines.map(line=>"+"+line)].join("\n")+"\n";
 }

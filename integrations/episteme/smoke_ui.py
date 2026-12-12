@@ -12,7 +12,7 @@ golden = json.loads((Path(__file__).with_name("ft0-golden.json")).read_text())
 
 def static_fixture(route):
     u = urlsplit(route.request.url)
-    if (u.scheme, u.netloc) != ("http", "episteme.test"):
+    if (u.scheme, u.netloc) != ("https", "episteme.test"):
         return route.abort()
     path = (dist / (u.path.lstrip("/") or "index.html")).resolve()
     if not path.is_relative_to(dist) or not path.is_file():
@@ -22,7 +22,7 @@ def static_fixture(route):
 
 def enter_thinktank(page):
     page.route("**/*", static_fixture)
-    page.goto("http://episteme.test/")
+    page.goto("https://episteme.test/")
     page.get_by_role("navigation", name="Side panel").get_by_role("button", name="ThinkTank", exact=True).click()
 
 with sync_playwright() as playwright:
@@ -39,6 +39,7 @@ with sync_playwright() as playwright:
       window.__epiMode="ok";
       window.__TAURI_INTERNALS__={
         invoke: async (name) => {
+          if(name==="native_local_models" || name==="dream_sessions")return [];
           if(name!=="episteme_ft0")return null;
           window.__epiCalls++;
           if(window.__epiMode==="fail")throw new Error("mock refusal");

@@ -37,36 +37,40 @@ async fn native_models() -> Result<Vec<String>, String> {
 }
 
 #[tauri::command]
-async fn native_plan(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String,
-                     role:String, model:String, idea:String, output_tokens:u32, session_id:String,
-                     mode:phimadaprime::DeviceMode) -> Result<Value,String> {
+async fn native_local_models() -> Result<Vec<Value>,String> {
+    tauri::async_runtime::spawn_blocking(phimadaprime::local_runtime::inventory).await
+        .map_err(|_| "Local model observation interrupted.")?
+}
+
+#[tauri::command]
+async fn native_residency(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String,
+                          model:String,digest:String,load:bool)->Result<Value,String>{
     let admission=state.admission.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let root=data_root(&app)?;
+        let root=ori_ipc::root(&app)?;
         let job=admission.begin(&root,Lane::Ollama,&job_id)?;
-        use phimadaprime::dream_history;
-        if let Err(e)=dream_history::reserve(&root,&job_id,dream_history::Request{
-            session_id, role:role.clone(), model:model.clone(), idea:idea.clone(), output_tokens, mode,
-        }) {
-            let receipt=job.finish(Outcome::Failed)?;
-            return Ok(json!({"result":null,"job_receipt":receipt,"error":e}));
-        }
-        let result=phimadaprime::dream_plan(role,model,idea,output_tokens,mode,&||job.cancel_requested());
-        let proposed_outcome=match &result {
-            Ok(_) if job.cancel_requested()=>Outcome::CanceledProviderUnconfirmed,
-            Err(e) if job.cancel_requested() && e.provider_request_attempted=>Outcome::CanceledProviderUnconfirmed,
-            Err(_) if job.cancel_requested()=>Outcome::CanceledBeforeStart,
-            Ok(_)=>Outcome::Succeeded,
-            Err(e) if e.timed_out=>Outcome::TimedOut,
-            Err(_)=>Outcome::Failed,
-        };
-        let error=result.as_ref().err().map(|e|e.message.clone());
-        let receipt=job.finish(proposed_outcome)?;
-        let output=if receipt.outcome==Outcome::Succeeded {result.ok()} else {None};
-        let output=output.map(serde_json::to_value).transpose()
-            .map_err(|_|"Could not encode Dream Desk proposal.")?;
-        dream_history::finish(&root,&job_id,receipt.clone(),output.clone(),error.clone())?;
+        let result=phimadaprime::local_runtime::residency(&model,&digest,load,&||job.cancel_requested());
+        let outcome=if job.cancel_requested(){Outcome::CanceledProviderUnconfirmed}
+            else if result.is_err(){Outcome::Failed}else{Outcome::Succeeded};
+        let receipt=job.finish(outcome)?;
+        let error=result.as_ref().err().cloned();
+        let output=if receipt.outcome==Outcome::Succeeded {result.ok()}else{None};
         Ok(json!({"result":output,"job_receipt":receipt,"error":error}))
+    }).await.map_err(|_|"Model residency task interrupted.")?
+}
+
+#[tauri::command]
+async fn native_plan(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String,
+                     role:String, model:String, idea:String, output_tokens:u32, session_id:String,
+                     mode:phimadaprime::DeviceMode, settings:phimadaprime::local_runtime::Settings,
+                     on_text:tauri::ipc::Channel<String>) -> Result<Value,String> {
+    let admission=state.admission.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let root=ori_ipc::root(&app)?;
+        let request=phimadaprime::dream_history::Request{
+            session_id,role,model,idea,output_tokens,mode,settings:Some(settings),
+        };
+        phimadaprime::local_runtime::run(&root,&admission,&job_id,request,|text|{let _=on_text.send(text);})
     }).await.map_err(|_|"Planning task interrupted.".to_string())?
 }
 
@@ -224,6 +228,26 @@ fn validate_fixed_selection(file:&std::path::Path, ext:Option<&str>, must_exist:
 }
 
 #[tauri::command]
+async fn native_project_snapshot(state:tauri::State<'_,OfficeState>)->Result<Option<Value>,String>{
+    if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err(){
+        return Err("Another file selection is already open.".into());
+    }
+    let guard=Reset(state.picker.clone());
+    #[cfg(target_os="windows")]
+    {
+        tauri::async_runtime::spawn_blocking(move||{
+            let _guard=guard;
+            let Some(dir)=rfd::FileDialog::new().set_title("Read a bounded project snapshot from this local Git folder").pick_folder()
+                else{return Ok(None)};
+            validate_fixed_selection(&dir,None,true)?;
+            phimadaprime::project_snapshot::inspect(&dir).map(Some)
+        }).await.map_err(|_|"Local project read interrupted.")?
+    }
+    #[cfg(not(target_os="windows"))]
+    {let _=guard;Err("The native project picker requires Windows.".into())}
+}
+
+#[tauri::command]
 async fn native_pick_gguf(app:tauri::AppHandle,state:tauri::State<'_,OfficeState>)
     -> Result<Option<office_registry::RegistrySnapshot>,String> {
     if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
@@ -276,6 +300,12 @@ async fn native_phiserve_status() -> Result<office_providers::PhiServeObservatio
 }
 
 #[tauri::command]
+async fn native_residents()->Result<Vec<phimadaprime::ResidentModel>,String>{
+    tauri::async_runtime::spawn_blocking(phimadaprime::local_runtime::residents).await
+        .map_err(|_|"Ollama observation interrupted.")?
+}
+
+#[tauri::command]
 async fn native_telemetry() -> Result<Value,String> {
     tauri::async_runtime::spawn_blocking(|| {
         let observed=office_telemetry::observe();
@@ -305,8 +335,8 @@ fn main() {
         .manage(OfficeState::default())
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
-        .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
-            native_job_cancel,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
+        .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_local_models,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
+            native_job_cancel,native_residents,native_project_snapshot,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,
             monday_ipc::native_mpfb_inventory,monday_ipc::native_mpfb_plan,monday_ipc::native_mpfb_load,
@@ -319,7 +349,7 @@ fn main() {
             round_ipc::native_round_packet,round_ipc::native_round_import,
             workforce_ipc::native_workforce_list,workforce_ipc::native_workforce_propose,
             workforce_ipc::native_workforce_action,workforce_ipc::native_workforce_export,
-            cognitive_ipc::native_cognitive_snapshot,cognitive_ipc::native_cognitive_decide])
+            cognitive_ipc::native_cognitive_snapshot,cognitive_ipc::native_cognitive_decide,cognitive_ipc::native_sampling_lab])
         .setup(|app| {
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .title("PhiMadaPrime · WaveLab Office")

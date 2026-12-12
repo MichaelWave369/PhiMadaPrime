@@ -17,6 +17,9 @@ pub mod round_table;
 pub mod workforce;
 pub mod cognitive_foundry;
 pub mod dream_history;
+pub mod local_runtime;
+pub mod project_snapshot;
+pub mod sampling_lab;
 pub mod episteme;
 use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
@@ -40,6 +43,7 @@ struct Model {
     remote_model: Option<String>,
     #[serde(default)]
     details: ModelDetails,
+    capabilities: Option<Vec<String>>,
 }
 #[derive(Debug, Default, Deserialize)]
 struct ModelDetails {
@@ -99,6 +103,8 @@ pub struct DreamRuntime {
     pub requested_gpu_layers: Option<u32>,
     pub requested_context_tokens: u32,
     pub request_wall_ms: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_text_ms: Option<u64>,
     pub provider_timing_ns: ProviderTiming,
     pub generation_tokens_per_second: Option<f64>,
     pub provider_reported_residency: Option<ResidentModel>,
@@ -133,7 +139,8 @@ fn role_prompt(role: &str) -> Option<&'static str> {
 
 fn usable(model: &Model) -> bool {
     !model.name.is_empty() && model.name.len() <= 160 && !model.name.chars().any(char::is_control) &&
-    !model.name.to_ascii_lowercase().ends_with(":cloud") &&
+    !model.name.to_ascii_lowercase().contains(":cloud") &&
+    !model.name.to_ascii_lowercase().contains("ollama.com/") &&
     !model.name.to_ascii_lowercase().contains("-cloud") &&
     model.size > 0 && model.digest.len() == 64 &&
     model.digest.bytes().all(|b| b.is_ascii_hexdigit()) &&
@@ -172,8 +179,11 @@ fn local_tags(base: &str) -> Result<Vec<Model>, String> {
     Ok(models)
 }
 
+fn eligible(m:&Model) -> bool {
+    m.size <= 12 * 1024 * 1024 * 1024 && m.capabilities.as_ref().is_none_or(|caps| caps.iter().any(|c|c=="completion"))
+}
 pub fn list_models() -> Result<Vec<String>, String> {
-    Ok(local_tags(BASE)?.into_iter().map(|m|m.name).collect())
+    Ok(local_tags(BASE)?.into_iter().filter(eligible).map(|m|m.name).collect())
 }
 pub fn ollama_observations() -> Result<Vec<office_registry::OllamaObservation>, String> {
     Ok(local_tags(BASE)?.into_iter().map(|m|office_registry::OllamaObservation {
@@ -257,12 +267,14 @@ fn generation_at(base:&str, role:String, model:String, idea:String, output_token
     let m = available.iter().find(|m|m.name==model)
         .ok_or_else(||String::from("Select an installed, non-cloud-labeled model from the current inventory."))?;
     // Provider-advertised model size is only a conservative prefilter, not a RAM fit proof.
-    if m.size > 12 * 1024 * 1024 * 1024 {
-        return Err(String::from("Model exceeds the 12 GiB planning inventory size limit.").into());
+    if !eligible(m) {
+        return Err(String::from("Use a completion model within the 12 GiB planning inventory limit.").into());
     }
     if cancel() {
         return Err(String::from("Canceled before contacting the generation endpoint.").into());
     }
+    local_runtime::require_completion(base, &model)?;
+    if cancel() {return Err(String::from("Canceled before generation.").into());}
     let digest=m.digest.to_ascii_lowercase();
     let timeout=Duration::from_secs(if ori { 120 } else { 300 });
     let http = client(timeout)?;
@@ -289,7 +301,7 @@ fn generation_at(base:&str, role:String, model:String, idea:String, output_token
     if !ori && !cancel() {
         receipt.runtime=Some(DreamRuntime {
             provider:"ollama_loopback", mode, requested_gpu_layers:layers,
-            requested_context_tokens:context_tokens, request_wall_ms:took_ms, provider_timing_ns:timing,
+            requested_context_tokens:context_tokens, request_wall_ms:took_ms, first_text_ms:None, provider_timing_ns:timing,
             generation_tokens_per_second:tokens_per_second,
             provider_reported_residency:resident_snapshot(base,&receipt.model,&digest),
         });
@@ -333,7 +345,7 @@ mod tests {
     use super::*;
     use std::{io::{Read, Write}, net::TcpListener, thread};
     fn tag(name: &str, size: u64) -> Model {
-        Model { name:name.into(), size, digest:"a".repeat(64),remote_host:None,remote_model:None,details:ModelDetails::default() }
+        Model { name:name.into(), size, digest:"a".repeat(64),remote_host:None,remote_model:None,details:ModelDetails::default(),capabilities:None }
     }
     #[test] fn local_inventory_filter() {
         assert!(usable(&tag("qwen3:4b", 1024)));
@@ -380,7 +392,7 @@ mod tests {
             let listener=TcpListener::bind("127.0.0.1:0").unwrap();
             let base=format!("http://{}",listener.local_addr().unwrap());
             let server=thread::spawn(move||{
-                for index in 0..3 {
+                for index in 0..4 {
                     let (mut socket,_)=listener.accept().unwrap();
                     socket.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
                     let mut input=Vec::new(); let mut buf=[0;4096];
@@ -398,13 +410,17 @@ mod tests {
                     }
                     let input=String::from_utf8(input).unwrap();
                     let body=if index==1 {
+                        assert!(input.starts_with("POST /api/show"));
+                        assert!(!input.contains("operator-selected-evidence"));
+                        json!({"capabilities":["completion"]})
+                    } else if index==2 {
                         assert!(input.starts_with("POST /api/generate") && input.contains("ORI perspective skeptic"));
                         assert!(input.contains("operator-selected-evidence") && input.contains("\"num_gpu\":0"));
                         assert!(!input.contains("\"tools\""));
                         json!({"model":"small:local","response":"Unverified: compare reports.","done":true,"done_reason":"stop","eval_count":10})
                     } else {
                         assert!(input.starts_with("GET /api/tags"));
-                        json!({"models":[{"name":"small:local","size":42,"digest":if changed && index==2 {"b".repeat(64)} else {"a".repeat(64)}}]})
+                        json!({"models":[{"name":"small:local","size":42,"digest":if changed && index==3 {"b".repeat(64)} else {"a".repeat(64)}}]})
                     }.to_string();
                     write!(socket,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();
                 }
@@ -427,6 +443,7 @@ mod tests {
         let worker=thread::spawn(move || {
             for (path, body) in [
                 ("GET /api/tags", json!({"models":[{"name":"qwen3:4b","size":42,"digest":"a".repeat(64)}]})),
+                ("POST /api/show", json!({"capabilities":["completion"]})),
                 ("POST /api/generate", json!({"model":"qwen3:4b","response":"A plan, not a job.","done":true,"done_reason":"stop","eval_count":17,"eval_duration":1000000000,"load_duration":42})),
                 ("GET /api/ps", json!({"models":[{"name":"qwen3:4b","size":1024,"size_vram":256,
                     "digest":if mode==DeviceMode::Automatic {"b".repeat(64)} else {"a".repeat(64)} }]}))
@@ -444,7 +461,7 @@ mod tests {
                 }
                 let request=String::from_utf8_lossy(&request);
                 assert!(request.starts_with(path));
-                if path.starts_with("POST") {assert!(request.contains("\"stream\":false"));assert!(!request.contains("\"tools\""));assert!(request.contains("\"num_predict\":4096"));assert!(request.contains("\"num_ctx\":8192"));match mode {
+                if path=="POST /api/generate" {assert!(request.contains("\"stream\":false"));assert!(!request.contains("\"tools\""));assert!(request.contains("\"num_predict\":4096"));assert!(request.contains("\"num_ctx\":8192"));match mode {
                     DeviceMode::Cpu=>assert!(request.contains("\"num_gpu\":0")),
                     DeviceMode::GpuPreferred=>assert!(request.contains("\"num_gpu\":99")),
                     DeviceMode::Automatic=>assert!(!request.contains("\"num_gpu\"")),

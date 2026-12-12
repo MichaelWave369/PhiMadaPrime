@@ -63,6 +63,9 @@ try{
   assert.equal(await publicPage.getByRole("button",{name:"Model Foundry"}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Monday Local",exact:true}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Personality Lab",exact:true}).count(),0);
+  for(const name of ["ΦEpisteme","Project review","Cognitive Foundry"]){
+    assert.equal(await publicPage.getByRole("button",{name,exact:true}).count(),0);
+  }
   await assertRoomLabelsFit(publicPage,[900,600]);
   assert.deepEqual(publicErrors,[]);
   const [native,errors]=await page();
@@ -79,12 +82,16 @@ try{
       backend:"none",format:"GGUF v3",availability:"inventory_only_no_verified_backend"};
     const registry=rows=>({generation:Number(rows.length!==0),storage_status:"ok",
       ollama_status:"unavailable_or_refused",foundry_status:"pinned_not_observed",models:rows});
-    globalThis.__TAURI_INTERNALS__={invoke:(cmd,args)=>{
+    globalThis.__TAURI_INTERNALS__={transformCallback:()=>42,invoke:(cmd,args)=>{
       officeCalls.push({cmd,args});
       switch(cmd){
+        case "native_project_snapshot":return Promise.resolve({authority:"none",network:false,checkout_write:false,
+          name:"Example",head:"e".repeat(40),skipped:[],files:[{name:"README.md",text:"First line\nA blue test notebook.",sha256:"c".repeat(64)}]});
+        case "native_workforce_list":return Promise.resolve([]);
         case "native_registry":return Promise.resolve(registry([]));
         case "native_job_status":return Promise.resolve({active:null,last_receipt:null});
         case "native_pick_gguf":return Promise.resolve(registry([row]));
+        case "native_local_models":return Promise.resolve([{name:"synthetic:1",digest:"b".repeat(64),bytes:1024}]);
         case "native_models":return Promise.resolve(["synthetic:1"]);
         case "native_monday_status":return Promise.resolve({schema:"phimada.monday.status.v1",models:["synthetic:1"],ready:true});
         case "native_monday_specialists":return Promise.resolve([{specialist:"scientist",intent_schema:"phiscientist.question.v1",brief_fields:["schema"]}]);
@@ -108,7 +115,7 @@ try{
                session_id:args.sessionId,requested_unix_ms:1710000000000,outcome:"succeeded"}]));
             return Promise.resolve({result:saved,job_receipt:{schema:"phimada.admission.receipt.v1",job_id:args.jobId,outcome:"succeeded"}});
           }
-          return new Promise(ok=>{pending={ok,id:args.jobId};});
+          args.onText.onmessage("Pending reply");return new Promise(ok=>{pending={ok,id:args.jobId};});
         }
         case "native_job_cancel":{
           if(!pending||pending.id!==args.jobId)return Promise.reject("Invalid cancel ID");
@@ -122,10 +129,31 @@ try{
       }
     }};
   });
+  const external=[];
+  native.on("request",r=>{if(!r.url().startsWith(url))external.push(r.url());});
   await native.goto(url);
+  await native.getByRole("heading",{name:"Dream Desk",exact:true}).waitFor();
+  assert.deepEqual(external,[]);
+  assert.equal(await native.evaluate(()=>officeCalls.filter(x=>x.cmd==="native_plan").length),0);
   await native.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
   await assertRoomLabelsFit(native,[1440,1000,600]);
   const rooms=native.getByRole("navigation",{name:"ThinkTank rooms"});
+  assert.equal(await rooms.getByRole("button",{name:"ΦEpisteme",exact:true}).count(),1);
+  assert.equal(await native.evaluate(()=>officeCalls.some(x=>x.cmd==="episteme_ft0"||x.cmd==="native_project_snapshot")),false);
+  await rooms.getByRole("button",{name:"Project review",exact:true}).click();
+  await native.getByRole("button",{name:"Choose local checkout"}).click();
+  await native.getByLabel("Search selected files").fill("blue");
+  await native.getByRole("button",{name:"Cite README.md#L2"}).click();
+  await native.getByText("Local research note · 1 citations").waitFor();
+  await native.getByRole("button",{name:"Confirm repository for local review"}).click();
+  await native.getByRole("button",{name:"Open repository missions"}).click();
+  await native.getByText("Propose one bounded development objective").click();
+  assert.equal(await native.getByLabel("Exact source SHA").inputValue(),"e".repeat(40));
+  assert.equal(await native.getByLabel("Exact source SHA").evaluate(el=>el.readOnly),true);
+  await native.getByLabel("New documentation path").fill("../README.md");
+  assert.ok(await native.getByRole("button",{name:"Record local proposal"}).isDisabled());
+  assert.deepEqual(external,[]);
+  assert.equal(await native.evaluate(()=>officeCalls.some(x=>x.cmd==="native_workforce_propose"||x.cmd==="native_workforce_action")),false);
   const registryButton=rooms.getByRole("button",{name:"Model Registry",exact:true});
   await registryButton.focus();
   await registryButton.press("Enter");
@@ -138,8 +166,10 @@ try{
   await native.getByRole("button",{name:"Refresh installed models"}).click();
   await native.getByLabel("Idea or objective").fill("Test-only planning prompt");
   await native.getByRole("button",{name:"Generate planning proposal"}).click();
+  await native.getByText("Pending reply").waitFor();
   await native.getByRole("button",{name:"Cancel planning job"}).click();
   await native.getByText(/canceled provider unconfirmed/).waitFor();
+  assert.equal(await native.getByText("Pending reply").count(),0);
   assert.equal(await native.getByRole("heading",{name:/Unverified proposal/}).count(),0);
   await native.getByRole("button",{name:"Monday Local",exact:true}).click();
   await native.getByRole("button",{name:"Connect to paired Monday"}).click();

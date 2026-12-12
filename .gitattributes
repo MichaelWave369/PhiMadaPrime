@@ -10,3 +10,6 @@ integrations/episteme/ft0-discovery-*.json text eol=lf
 
 # Lean source and replay receipts are bound by exact bytes.
 integrations/episteme/lean/** text eol=lf
+
+# Byte-exact fixed research data compiled into the native application.
+integrations/sovereign-office/sampling-v1.json -text

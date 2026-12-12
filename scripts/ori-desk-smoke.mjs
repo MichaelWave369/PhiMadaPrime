@@ -68,7 +68,7 @@ try{
   });
   await enter(p);
   await p.getByRole("button",{name:"ORI Memory",exact:true}).click();
-  assert.deepEqual(await p.evaluate(()=>oriCalls),[]);
+  assert.deepEqual(await p.evaluate(()=>oriCalls.map(x=>x.cmd)),["dream_sessions","native_local_models"]);
   await p.getByRole("button",{name:"Open local memory"}).click();
   await p.getByLabel("Source ID",{exact:true}).fill("source-a");
   await p.getByLabel("Original source lineage ID").fill("root-a");
