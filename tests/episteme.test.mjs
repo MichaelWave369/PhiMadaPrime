@@ -16,7 +16,8 @@ test("Episteme accepts only the fixed evidence receipt",()=>{
 });
 test("Episteme tab and IPC are native-only and explicit",()=>{
   const app=read("src/thinktank.jsx"), desk=read("src/episteme-desk.jsx"), ipc=read("src-tauri/src/main.rs");
-  assert.match(app,/if\(nativeOffice\) PAGES\.push\([^\n]+\["episteme","ΦEpisteme"/);
+  assert.match(app,/const LOCAL_ROOMS=\[[^\n]+\["episteme","ΦEpisteme"/);
+  assert.match(app,/nativeOffice\?\[\.\.\.LOCAL_ROOMS,\.\.\.\(showFleet\?PAGES:\[\]\)\]:PAGES/);
   assert.match(app,/page==="episteme"&&nativeOffice&&<EpistemeDesk\/>/);
   assert.match(desk,/if\(!isTauri\(\)\)return null/);
   assert.equal((desk.match(/invoke\(/g)||[]).length,1);

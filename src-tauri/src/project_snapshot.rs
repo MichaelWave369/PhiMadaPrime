@@ -76,7 +76,7 @@ fn head(root: &Path) -> Result<String, String> {
                     .as_str(),
                 "CON" | "AUX" | "PRN" | "NUL"
             ) || ["COM", "LPT"].iter().any(|s| {
-                name.to_ascii_uppercase().starts_with(s)
+                name.to_ascii_uppercase().starts_with(*s)
                     && name.as_bytes().get(3).is_some_and(u8::is_ascii_digit)
             }) {
                 return Err("Device names are not supported.".into());

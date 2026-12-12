@@ -50,7 +50,7 @@ export function ProjectStudy(){
       <p>These excerpts stay in this view until you leave. For a documentation proposal, confirm the owner and repository name. This identity is your assertion.</p>
       <label>MichaelWave369 / <input value={identity} maxLength={100} disabled={Boolean(confirmed)} onChange={e=>setIdentity(e.target.value)}/></label>
       <button type="button" disabled={Boolean(confirmed)||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/.test(identity)} onClick={e=>{if(e.nativeEvent.isTrusted)setConfirmed(identity);}}>Confirm repository for local review</button>
-      {confirmed&&<WorkforceDesk key={confirmed+project.head} repo={repo} sourceSha={project.head}/>}
+      {confirmed&&<WorkforceDesk key={confirmed+project.head} repo={repo} sourceSha={project.head} localSnapshot/>}
     </>}
   </section>;
 }

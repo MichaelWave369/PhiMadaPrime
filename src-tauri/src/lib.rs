@@ -272,6 +272,8 @@ fn generation_at(base:&str, role:String, model:String, idea:String, output_token
     if cancel() {
         return Err(String::from("Canceled before contacting the generation endpoint.").into());
     }
+    local_runtime::require_completion(base, &model)?;
+    if cancel() {return Err(String::from("Canceled before generation.").into());}
     let digest=m.digest.to_ascii_lowercase();
     let timeout=Duration::from_secs(if ori { 120 } else { 300 });
     let http = client(timeout)?;
@@ -389,7 +391,7 @@ mod tests {
             let listener=TcpListener::bind("127.0.0.1:0").unwrap();
             let base=format!("http://{}",listener.local_addr().unwrap());
             let server=thread::spawn(move||{
-                for index in 0..3 {
+                for index in 0..4 {
                     let (mut socket,_)=listener.accept().unwrap();
                     socket.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
                     let mut input=Vec::new(); let mut buf=[0;4096];
@@ -407,13 +409,17 @@ mod tests {
                     }
                     let input=String::from_utf8(input).unwrap();
                     let body=if index==1 {
+                        assert!(input.starts_with("POST /api/show"));
+                        assert!(!input.contains("operator-selected-evidence"));
+                        json!({"capabilities":["completion"]})
+                    } else if index==2 {
                         assert!(input.starts_with("POST /api/generate") && input.contains("ORI perspective skeptic"));
                         assert!(input.contains("operator-selected-evidence") && input.contains("\"num_gpu\":0"));
                         assert!(!input.contains("\"tools\""));
                         json!({"model":"small:local","response":"Unverified: compare reports.","done":true,"done_reason":"stop","eval_count":10})
                     } else {
                         assert!(input.starts_with("GET /api/tags"));
-                        json!({"models":[{"name":"small:local","size":42,"digest":if changed && index==2 {"b".repeat(64)} else {"a".repeat(64)}}]})
+                        json!({"models":[{"name":"small:local","size":42,"digest":if changed && index==3 {"b".repeat(64)} else {"a".repeat(64)}}]})
                     }.to_string();
                     write!(socket,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();
                 }
@@ -436,6 +442,7 @@ mod tests {
         let worker=thread::spawn(move || {
             for (path, body) in [
                 ("GET /api/tags", json!({"models":[{"name":"qwen3:4b","size":42,"digest":"a".repeat(64)}]})),
+                ("POST /api/show", json!({"capabilities":["completion"]})),
                 ("POST /api/generate", json!({"model":"qwen3:4b","response":"A plan, not a job.","done":true,"done_reason":"stop","eval_count":17,"eval_duration":1000000000,"load_duration":42})),
                 ("GET /api/ps", json!({"models":[{"name":"qwen3:4b","size":1024,"size_vram":256,
                     "digest":if mode==DeviceMode::Automatic {"b".repeat(64)} else {"a".repeat(64)} }]}))
@@ -453,7 +460,7 @@ mod tests {
                 }
                 let request=String::from_utf8_lossy(&request);
                 assert!(request.starts_with(path));
-                if path.starts_with("POST") {assert!(request.contains("\"stream\":false"));assert!(!request.contains("\"tools\""));assert!(request.contains("\"num_predict\":4096"));assert!(request.contains("\"num_ctx\":8192"));match mode {
+                if path=="POST /api/generate" {assert!(request.contains("\"stream\":false"));assert!(!request.contains("\"tools\""));assert!(request.contains("\"num_predict\":4096"));assert!(request.contains("\"num_ctx\":8192"));match mode {
                     DeviceMode::Cpu=>assert!(request.contains("\"num_gpu\":0")),
                     DeviceMode::GpuPreferred=>assert!(request.contains("\"num_gpu\":99")),
                     DeviceMode::Automatic=>assert!(!request.contains("\"num_gpu\"")),

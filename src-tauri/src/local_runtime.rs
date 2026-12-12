@@ -80,13 +80,21 @@ fn checked_model(name: &str, digest: &str) -> Result<(), String> {
 
 fn check_completion(name: &str, digest: &str) -> Result<(), String> {
     checked_model(name, digest)?;
+    require_completion(BASE, name)
+}
+
+pub(super) fn require_completion(base: &str, name: &str) -> Result<(), String> {
     let http = client(Duration::from_secs(10))?;
     let show: Value = bounded_json(
-        http.post(format!("{BASE}/api/show"))
+        http.post(format!("{base}/api/show"))
             .json(&json!({"model":name}))
             .send()
             .map_err(|_| "Cannot check the selected model with Ollama.")?,
     )?;
+    validate_show(&show)
+}
+
+fn validate_show(show: &Value) -> Result<(), String> {
     if ["remote_host", "remote_model", "remote"]
         .iter()
         .any(|k| !show[k].is_null() && show[k] != "" && show[k] != false)
@@ -280,7 +288,7 @@ async fn read_stream(
 async fn interruptible<T>(
     work: impl std::future::Future<Output = Result<T, String>>,
     cancel: &impl Fn() -> bool,
-    start: Instant,
+    deadline: Instant,
 ) -> Result<T, PlanFault> {
     let mut task = std::pin::pin!(work);
     let err = |message: String, timed_out| PlanFault {
@@ -295,7 +303,7 @@ async fn interruptible<T>(
                 false,
             ));
         }
-        if start.elapsed() >= Duration::from_secs(300) {
+        if Instant::now() >= deadline {
             return Err(err("Ollama stream timed out.".into(), true));
         }
         if let Ok(r) = tokio::time::timeout(Duration::from_millis(50), task.as_mut()).await {
@@ -333,7 +341,7 @@ pub fn generate(
         interruptible(
             read_stream(&http, &body, &r.model, start, emit),
             cancel,
-            start,
+            start + Duration::from_secs(300),
         )
         .await
     })?;
@@ -468,7 +476,7 @@ mod tests {
             .block_on(interruptible(
                 std::future::pending::<Result<(), String>>(),
                 &|| start.elapsed() >= Duration::from_millis(10),
-                start,
+                start + Duration::from_secs(300),
             ))
             .unwrap_err();
         assert!(e.provider_request_attempted && !e.timed_out);
@@ -476,7 +484,7 @@ mod tests {
             .block_on(interruptible(
                 std::future::pending::<Result<(), String>>(),
                 &|| false,
-                start - Duration::from_secs(301),
+                start,
             ))
             .unwrap_err();
         assert!(e.timed_out);
@@ -564,6 +572,21 @@ mod tests {
         assert!(payload(&root, &r).is_err());
         std::fs::remove_dir_all(&root).unwrap();
     }
+    #[test]
+    fn remote_aliases_cannot_bypass_the_text_model_check() {
+        for mut show in [
+            json!({"remote_host":"https://outside.invalid"}),
+            json!({"remote":true}),
+            json!({"remote_model":"alias"}),
+        ] {
+            show["capabilities"] = json!(["completion"]);
+            assert!(validate_show(&show).is_err());
+        }
+        assert!(validate_show(&json!({"capabilities":["embedding"]})).is_err());
+        assert!(validate_show(&json!({})).is_err());
+        assert!(validate_show(&json!({"capabilities":["completion"]})).is_ok());
+    }
+
     #[test]
     fn eligibility_rejects_embedding_cloud_and_oversized_tags() {
         for bad in [
