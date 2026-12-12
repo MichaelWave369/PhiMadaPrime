@@ -1,4 +1,5 @@
 import React,{useRef,useState} from "react";
+import {useOfficeJob} from "./office-jobs.jsx";
 import {invoke} from "@tauri-apps/api/core";
 import {nativeOffice} from "./native-planning.jsx";
 
@@ -103,10 +104,11 @@ export function CognitiveFoundry({onOpenPersonality=()=>{},onOpenIntegrity=()=>{
   });
   return <div className="tt-main-grid" style={{gridTemplateColumns:"minmax(0,1fr)"}}>
     <Panel title="Cognitive Foundry">
-      <p>Private research registry. Checkpoints, personality specifications, memory and approval records are separate. This desk reads local evidence and changes only the research pointer; it does not train or replace an active runtime.</p>
+      <p>Private research registry. Checkpoints, personality specifications, memory and approval records are separate. Registry decisions change only a research pointer. The sampling experiment below is isolated from live routing.</p>
       <div className="tt-row-actions"><button type="button" disabled={busy} onClick={click(load)}>Load Cognitive Foundry</button></div>
       <p role="status" aria-live="polite">{message}</p>
     </Panel>
+    <SamplingLab/>
     {snapshot&&<>
       <Panel title="Dataset provenance">
         {snapshot.datasets.length?snapshot.datasets.map(d=><article key={d.id} style={{marginBottom:"1rem"}}>
@@ -182,4 +184,42 @@ export function CognitiveFoundry({onOpenPersonality=()=>{},onOpenIntegrity=()=>{
       </Panel>
     </>}
   </div>;
+}
+
+function SamplingLab(){
+  const job=useOfficeJob();
+  const [view,setView]=useState(null),[notice,setNotice]=useState("");
+  const run=action=>async event=>{
+    if(!trusted(event)||job.id)return;
+    setNotice("Checking the fixed local experiment…");
+    try{
+      const result=await job.run("native_sampling_lab",{action});
+      if(result.authority!=="none"||!isHash(result.dataset)||result.train!==96||result.holdout!==24||
+        (action==="train"&&!result.checkpoint)||
+        (result.checkpoint&&(!isHash(result.checkpoint_sha256)||result.checkpoint.dataset!==result.dataset||
+         result.checkpoint.authority!=="none"||result.checkpoint.denominator!==720000)))
+        throw Error("Unexpected sampling record. No checkpoint accepted.");
+      setView(result);
+      setNotice(result.checkpoint?"Research checkpoint verified against the independent reference. No activation.":
+        "Dataset verified. Training requires a separate click.");
+    }catch(e){setView(null);setNotice(e instanceof Error?e.message:String(e));}
+  };
+  const record=view?.checkpoint;
+  const score=key=>(record[key]/record.denominator).toFixed(6);
+  return <Panel title="PhiScientist · Sampling experiment">
+    <p>Fit a small linear model for a synthetic damped signal. Five features predict normalized rate, window and repetition targets. CPU only, 80 fixed passes. This experiment cannot replace an installed specialist.</p>
+    <p>PhiBot MIT generator · 96 training rows · 24 held out · zero repeated feature vectors. All examples use the same synthetic teacher. No personal data.</p>
+    <div className="tt-row-actions">
+      <button type="button" disabled={!!job.id||!!view} onClick={run("register")}>Register synthetic dataset</button>
+      <button type="button" disabled={!!job.id} onClick={run("open")}>Reopen sampling records</button>
+      {view&&!record&&<button type="button" disabled={!!job.id} onClick={run("train")}>Train once on CPU and save checkpoint</button>}
+    </div>
+    <p role="status">{notice}</p>
+    {view&&<Fingerprint label="Dataset SHA-256" value={view.dataset}/>}
+    {record&&<>
+      <p>Held-out normalized mean absolute error · {score("holdout_absolute_error")} for the fitted model · {score("mean_baseline_error")} for the training mean. Lower is better.</p>
+      <Fingerprint label="Research checkpoint SHA-256" value={view.checkpoint_sha256}/>
+      <Evidence title="Weights and evaluation" value={record}/>
+    </>}
+  </Panel>;
 }

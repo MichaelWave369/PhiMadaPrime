@@ -349,7 +349,7 @@ fn main() {
             round_ipc::native_round_packet,round_ipc::native_round_import,
             workforce_ipc::native_workforce_list,workforce_ipc::native_workforce_propose,
             workforce_ipc::native_workforce_action,workforce_ipc::native_workforce_export,
-            cognitive_ipc::native_cognitive_snapshot,cognitive_ipc::native_cognitive_decide])
+            cognitive_ipc::native_cognitive_snapshot,cognitive_ipc::native_cognitive_decide,cognitive_ipc::native_sampling_lab])
         .setup(|app| {
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .title("PhiMadaPrime · WaveLab Office")

@@ -19,6 +19,7 @@ pub mod cognitive_foundry;
 pub mod dream_history;
 pub mod local_runtime;
 pub mod project_snapshot;
+pub mod sampling_lab;
 pub mod episteme;
 use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};

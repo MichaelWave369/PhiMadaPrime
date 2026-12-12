@@ -55,6 +55,12 @@ try{
     };
     globalThis.__TAURI_INTERNALS__={invoke:async(cmd,args)=>{
       cfCalls.push({cmd,args});
+      if(cmd==="native_sampling_lab"){
+        const done=args.action==="train",dataset="d".repeat(64);
+        return {job_receipt:{schema:"phimada.admission.receipt.v1",job_id:args.jobId,outcome:"succeeded"},
+          result:{train:96,holdout:24,authority:"none",dataset,checkpoint_sha256:done?"f".repeat(64):null,
+          checkpoint:done?{authority:"none",dataset,denominator:720000,holdout_absolute_error:13273,mean_baseline_error:167366}:null}};
+      }
       if(cmd==="native_cognitive_snapshot")return view;
       if(cmd==="native_cognitive_decide"){
         if(args.head!==view.head)throw Error("Stale test ledger head");
@@ -71,6 +77,16 @@ try{
   await p.getByRole("button",{name:"Cognitive Foundry",exact:true}).click();
   const calls=(cmd)=>p.evaluate(name=>cfCalls.filter(x=>x.cmd===name),cmd);
   assert.equal((await calls("native_cognitive_snapshot")).length,0);
+  assert.equal((await calls("native_sampling_lab")).length,0);
+  await p.getByRole("button",{name:"Register synthetic dataset"}).click();
+  const train=p.getByRole("button",{name:"Train once on CPU and save checkpoint"});
+  await train.evaluate(el=>el.click());
+  assert.deepEqual((await calls("native_sampling_lab")).map(c=>c.args.action),["register"]);
+  await train.click();
+  await p.getByText(/Research checkpoint verified/).waitFor();
+  assert.equal(await train.count(),0);
+  assert.deepEqual((await calls("native_sampling_lab")).map(c=>c.args.action),["register","train"]);
+  assert.equal((await calls("native_cognitive_decide")).length,0);
   await p.getByRole("button",{name:"Load Cognitive Foundry"}).click();
   await p.getByText("Synthetic local test only",{exact:true}).waitFor();
   const comparison=p.getByRole("table",{name:/Isolated holdout comparison/});
