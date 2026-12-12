@@ -36,10 +36,4 @@
 .coverage-inspector p{font:11px/1.55 monospace;color:#b6cad3}
 .coverage-inspector .details-list{margin:10px 0}
 .coverage-inspector .details-list>div{grid-template-columns:105px minmax(0,1fr)}
-.office .desk-observed .status-light{background:#92d7ef;box-shadow:0 0 9px #69b7d3}
-.office .desk-observed .desk-status{color:#b6e8fa}
-.office .desk-stale .status-light{background:#e4ad72;box-shadow:0 0 9px #d89c57}
-.office .desk-stale .desk-status{color:#e5cba9}
-.office .desk-limited .status-light{background:#c6a97e;box-shadow:0 0 9px #c0aa83}
-.office .desk-limited .desk-status{color:#f1ce9b}
 @media(max-width:800px){.coverage-strip{gap:7px}.coverage-meter{min-width:95px}.coverage-strip small{width:100%}}

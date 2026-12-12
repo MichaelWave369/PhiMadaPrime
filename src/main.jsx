@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  DESKS_PER_FLOOR, KNOWN_EXAMPLES, fetchPublicFleet, displayName
+  KNOWN_EXAMPLES, fetchPublicFleet, displayName
 } from "./fleet.mjs";
 import { towerFloors, floorForId } from "./tower.mjs";
 import { fetchRepoSignals, signalsFresh } from "./signals.mjs";
@@ -9,6 +9,7 @@ import { ChiefOfStaff, SignalInspector, WingRibbon } from "./office-parts.jsx";
 import { MissionBoard } from "./mission-board.jsx";
 import { RepoNervePanel } from "./reponerve.jsx";
 import { XiRoomDesk } from "./xi-room.jsx";
+import {TeamFloor} from "./team-desk.jsx";
 import {OfficeMode} from "./working-office.jsx";
 import {OfficeMonitor} from "./office-monitor.jsx";
 import { ThinkTank } from "./thinktank.jsx";
@@ -35,19 +36,11 @@ import "./contracts.css";
 import "./scheduler.css";
 import "./evidence-bay.css";
 import "./browser-evidence.css";
+import "./team-floor.css";
 
 // Set at Vite build time. Empty local builds must never pretend to be deployed.
 const PUBLIC_BUILD_SHA = __PHIMADA_BUILD_SHA__;
 const TABS = ["Directory", "Signals", "Coverage", "Contracts", "Missions", "RepoNerve", "Φ World", "ThinkTank", "Xi-Room"];
-const COLORS = ["cyan", "gold", "violet", "mint", "peach", "blue"];
-
-function Star({ index }) {
-  return <span className={"desk-avatar " + COLORS[index % COLORS.length]} aria-hidden="true">
-    <span className="avatar-head"><span className="avatar-eyes" /></span>
-    <span className="avatar-shirt" />
-  </span>;
-}
-
 function deriveState(repo, report, cohort) {
   if (!repo) return { label: "AVAILABLE", kind: "empty" };
   if (repo.exampleOnly) return { label: "EXAMPLE", kind: "example" };
@@ -69,26 +62,17 @@ function Desk({ repo, position, evidence, signal, cohort, onSelect }) {
   const ciGreen = fresh && signal?.ci?.state === "OBSERVED_GREEN_AT_HEAD";
   const ciFailed = fresh && signal?.ci?.state === "FAILED_AT_HEAD_OBSERVED";
   if (!repo) return (
-    <div className="desk-slot desk-vacant" aria-label="Unused station, reserved for future repository">
+    <div className="desk-slot desk-vacant" aria-label="No repository assigned to this station">
       <div className="desk-label">VACANT {String(position).padStart(2, "0")}</div>
-      <div className="desk-monitor vacant-monitor"><span>＋</span></div>
-      <div className="desk-table vacant-table" />
     </div>
   );
   return (
     <button type="button" className={"desk-slot desk-filled desk-" + state.kind +
       (ciGreen ? " desk-ci-observed" : "") + (ciFailed ? " desk-ci-failed" : "")}
+      title={repo.name+" · "+(ciGreen?"Observed CI green":ciFailed?"Observed CI issue":state.label)}
       onClick={() => onSelect(repo.id)}>
       <span className="sr-only">Inspect repository: </span>
       <span className="desk-label"><i className="status-light" />{displayName(repo.name)}</span>
-      <span className="desk-scene">
-        {ciGreen && <span className="observed-speech">CI observed green ✓</span>}
-        {ciFailed && <span className="observed-speech observed-fail">CI failure observed</span>}
-        <span className="desk-monitor"><span className="screen-lines">
-          <i /><i /><i /><i /></span><span className="screen-small">Φ</span></span>
-        <span className="desk-table"><span className="desk-drawer" /><span className="desk-lamp" /></span>
-        <Star index={position} />
-      </span>
       <span className="desk-status">{ciGreen ? "OBSERVED CI GREEN" :
         ciFailed ? "OBSERVED CI ISSUE" : state.label}</span>
     </button>
@@ -215,86 +199,16 @@ function DetailPanel({ repo, evidence, plan, audit, signal, cohort,
   );
 }
 
-function Office({ working, stations, floor, evidence, signals, coverage, onSelect, hasPlan, wing }) {
-  const count = stations.filter(Boolean).length;
-  const observedPrs = stations.reduce((total, repo) => {
-    const signal = signals[repo?.id];
-    return total + (signalsFresh(signal) ? signal.openPrs?.length || 0 : 0);
-  }, 0);
-  return (
-    <section className={"office office-wing-" + wing}
-      aria-label={"Virtual fleet office, floor " + floor}>
-      <div className="office-wall">
-        <div className="light-string" aria-hidden="true">
-          {Array.from({ length: 22 }, (_, n) =>
-            <span key={n} style={{ animationDelay: n * 0.12 + "s" }} />)}
-        </div>
-        <div className="wall-brand" aria-hidden="true">Φ</div>
-        <div className="priority-board">
-          <div className="board-title">✦ COMMAND BULLETIN ✦</div>
-          <div className="board-message">{hasPlan
-            ? "Review proposals available. Select a desk for next jobs."
-            : "Import Agentora audit + plan for evidence-backed job proposals."}</div>
-        </div>
-        <div className="wall-framed" aria-hidden="true"><span>Φ</span><small>ENTER THE FIELD</small></div>
-      </div>
-      <div className="office-floor">
-        <div className="deck-caption"><span>DECK {String(floor).padStart(2, "0")}</span>
-          <span>{count} OCCUPIED / {DESKS_PER_FLOOR} STATIONS</span></div>
-        <div className="desk-grid">
-          {stations.slice(0, 6).map((repo, i) => <Desk key={repo?.id ?? "empty-" + i}
-            repo={repo} position={i + 1} evidence={evidence[repo?.name]}
-            signal={signals[repo?.id]} cohort={coverage?.byRepo[repo?.name]}
-            onSelect={onSelect} />)}
-        </div>
-        <div className="middle-bay">
-          {observedPrs > 0 && <div className="observed-courier"
-            title="Decorative response to observed open GitHub PRs, not an active worker">
-            <span className="courier-label">PRs OBSERVED</span><Star index={2} />
-          </div>}
-          <div className="lounge-zone" aria-hidden="true">
-            <span className="lounge-label">BREAK ROOM</span>
-            <div className="couch-back">Φ <span className="couch-pillow" /></div>
-            <div className="couch-bottom" />
-            <div className="coffee-table">☕</div>
-          </div>
-          <div className="command-center">
-            <div className="command-screens">
-              <div className="command-screen"><span>STATUS</span><i /><i /><i /></div>
-              <div className="command-screen main-screen">Φ</div>
-              <div className="command-screen"><span>VERIFY</span><i /><i /><i /></div>
-            </div>
-            <div className="chief-avatar" aria-hidden="true"><i /><b /></div>
-            <div className="control-counter">Φ &nbsp; FLEET CONTROL &nbsp; Φ
-              <small>{working?"WORKING OFFICE • LOCAL":"OPERATIONS • READ ONLY"}</small></div>
-          </div>
-          <div className="coffee-zone" aria-hidden="true">
-            <span className="coffee-label">COFFEE • NO AUTO MERGES</span>
-            <div className="arcade-roof">Φ ARCADE</div>
-            <div className="arcade-screen">★<i>▣</i></div>
-            <div className="arcade-bottom">● ●</div>
-            <div className="potted-plant">♣</div>
-          </div>
-        </div>
-        <div className="desk-grid">
-          {stations.slice(6, 12).map((repo, i) => <Desk key={repo?.id ?? "empty-" + (i + 6)}
-            repo={repo} position={i + 7} evidence={evidence[repo?.name]}
-            signal={signals[repo?.id]} cohort={coverage?.byRepo[repo?.name]}
-            onSelect={onSelect} />)}
-        </div>
-        <div className="office-rug" aria-hidden="true">Φ</div>
-      </div>
-    </section>
-  );
-}
-
 function App() {
   const [office,setOffice] = useState({enabled:false,revision:0});
   const [rows, setRows] = useState(KNOWN_EXAMPLES);
   const [catalogState, setCatalogState] = useState(nativeOffice ? "local" : "loading");
   const [floor, setFloor] = useState(1);
   const [query, setQuery] = useState("");
-  const [activeTab, setActiveTab] = useState(nativeOffice ? "ThinkTank" : TABS[0]);
+  const [activeTab, setActiveTab] = useState(TABS[0]);
+  const [deskBrief, setDeskBrief] = useState(null);
+  const floorVisible = ["Directory","Signals","Coverage","Contracts"].includes(activeTab);
+  useEffect(() => {if(activeTab!=="ThinkTank")setDeskBrief(null);},[activeTab]);
   const [selectedId, setSelectedId] = useState(null);
   const inspectorOpenerRef = useRef(null);
   const [audit, setAudit] = useState(null);
@@ -574,15 +488,33 @@ function App() {
   }
   useEffect(() => {
     function keypress(e) {
-      if (selected || boardOpen || activeTab === "Φ World" || activeTab === "ThinkTank" || activeTab === "Xi-Room" || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (document.querySelector(".worker-card[open]") || selected || boardOpen || activeTab === "Φ World" || activeTab === "ThinkTank" || activeTab === "Xi-Room" || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
       if (e.key === "ArrowRight" && activeFloor < floors) setFloor(f => Math.min(floors, f + 1));
       if (e.key === "ArrowLeft" && activeFloor > 1) setFloor(f => Math.max(1, f - 1));
     }
     window.addEventListener("keydown", keypress);
     return () => window.removeEventListener("keydown", keypress);
   }, [selected, boardOpen, activeTab, activeFloor, floors]);
+  const banner = (
+          <div className="banner-status" role="status" aria-live="polite">
+            <span className={catalogState === "live" ? "status-dot-live" : "status-dot-muted"} />
+            {catalogState === "live" ?
+              publishedStatus === "ready" && publishedMeta ?
+                "Public catalog online · pilot observations: " +
+                publishedMeta.deep_audited_count + "/" + publishedMeta.inventory_count +
+                " audited · " + publishedMeta.review_only_tasks +
+                " review proposals · no work dispatched." :
+                publishedStatus === "loading" ?
+                "Public catalog online. Checking the published Agentora pilot snapshot…" :
+                "Public catalog online. Published pilot unavailable or stale; local import remains available." :
+              catalogState === "local" ? "Local Office · Example projects until you load the public GitHub catalog." :
+              catalogState === "loading" ? "Checking the public GitHub directory…" :
+              "GitHub inventory unavailable. Curated examples only; no live statuses."}
+            <span className="help-key">← → to change floors</span>
+          </div>
+  );
   return (
-    <div className={nativeOffice&&activeTab==="ThinkTank"?"shell sovereign-open":"shell"}>
+    <div className={nativeOffice&&activeTab==="ThinkTank"?"shell sovereign-open":floorVisible&&!boardOpen?"shell team-open":"shell"}>
       <header className="topbar" inert={Boolean(selected)}>
         <div className="brand"><span className="brand-mark">Φ</span>
           <span><strong>ΦMADA PRIME</strong><small>THE LIVING FLEET OFFICE</small></span>
@@ -596,7 +528,7 @@ function App() {
         </div>
         <div className={"feed-state feed-" + catalogState}>
           <span className="feed-light" />{catalogState === "live" ? "GITHUB PUBLIC" :
-            catalogState === "loading" ? "CONNECTING" : catalogState === "local" ? "LOCAL OFFICE" : "EXAMPLE MODE"}
+            catalogState === "loading" ? "CONNECTING" : catalogState === "local" ? "LOCAL OFFICE · EXAMPLE PROJECTS" : "EXAMPLE MODE"}
         </div>
       </header>
       <div className="workspace" inert={Boolean(selected)}>
@@ -755,25 +687,10 @@ function App() {
             </div>
             </div>
           </div>
-          <div className="banner-status" role="status" aria-live="polite">
-            <span className={catalogState === "live" ? "status-dot-live" : "status-dot-muted"} />
-            {catalogState === "live" ?
-              publishedStatus === "ready" && publishedMeta ?
-                "Public catalog online · pilot observations: " +
-                publishedMeta.deep_audited_count + "/" + publishedMeta.inventory_count +
-                " audited · " + publishedMeta.review_only_tasks +
-                " review proposals · no work dispatched." :
-                publishedStatus === "loading" ?
-                "Public catalog online. Checking the published Agentora pilot snapshot…" :
-                "Public catalog online. Published pilot unavailable or stale; local import remains available." :
-              catalogState === "local" ? "Local startup · Directory shows examples until you load the public GitHub catalog." :
-              catalogState === "loading" ? "Checking the public GitHub directory…" :
-              "GitHub inventory unavailable. Curated examples only; no live statuses."}
-            <span className="help-key">← → to change floors</span>
-          </div>
+          {(!floorVisible||boardOpen)&&banner}
           {activeTab === "Xi-Room" ? <XiRoomDesk /> : activeTab === "RepoNerve" ? <RepoNervePanel catalog={rows} catalogState={catalogState} /> :
             activeTab === "Φ World" ? <TrustWorldLab /> : activeTab === "ThinkTank" ?
-            <ThinkTank office={office} rows={rows} catalogState={catalogState} signals={signals}
+            <ThinkTank office={office} initialBrief={deskBrief} rows={rows} catalogState={catalogState} signals={signals}
               signalsBusy={signalsBusy} missions={missions} reviewedJobs={reviewedJobs}
               pinnedJobs={pinnedJobs} plan={plan}
               onInspectRepo={repoId => {
@@ -799,15 +716,21 @@ function App() {
               onVisit={jumpToRepo}
               onClose={() => { setBoardOpen(false); setActiveTab("Directory"); }} /> :
             <>
+              <TeamFloor stations={stations} working={office.enabled} floor={activeFloor} signals={signals}
+                onRoom={room=>{setActiveTab(room);setBoardOpen(false);}}
+                onBrief={assignment=>{
+                  if(!nativeOffice||!office.enabled)return;
+                  setDeskBrief(assignment);setActiveTab("ThinkTank");setBoardOpen(false);
+                }}
+                renderProject={(repo,i)=><Desk repo={repo} position={i+1} evidence={evidence[repo?.name]}
+                  signal={signals[repo?.id]} cohort={coverage?.byRepo[repo?.name]} onSelect={selectDesk}/>}/>
+              {banner}
               <WingRibbon current={currentFloor} floors={tower}
                 onSelect={selectDesk} />
               <CoverageStrip coverage={coverage} stations={stations}
                 status={coverageStatus} error={coverageError?.message}
                 onRetry={retryPublishedCoverage} />
               <ChiefOfStaff plan={plan} audit={audit} signals={signals} onJump={jumpToRepo} />
-              <Office working={office.enabled} stations={stations} floor={activeFloor} wing={currentFloor.wing}
-                evidence={evidence} signals={signals} coverage={coverage}
-                hasPlan={Boolean(plan)} onSelect={selectDesk} />
             </>}
           <footer className="main-footer">
             <span>12 STATIONS PER FLOOR · {(query ? filtered.length : rows.length)} RECORDS SHOWN</span>

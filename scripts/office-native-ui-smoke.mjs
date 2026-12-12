@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 
 const root=resolve("dist");
 await stat(resolve(root,"index.html"));
-const types={".html":"text/html",".js":"application/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml"};
+const types={".html":"text/html",".js":"application/javascript",".css":"text/css",".json":"application/json",".svg":"image/svg+xml",".jpg":"image/jpeg"};
 const server=createServer(async(req,res)=>{
   try{
     const uri=new URL(req.url,"http://127.0.0.1");
@@ -55,8 +55,50 @@ try{
     }
     await page.setViewportSize({width:1440,height:900});
   }
+  async function inspectTeam(p){
+    const stage=p.locator(".team-stage");
+    await stage.locator(".floor-art").evaluate(img=>img.decode());
+    const figures=stage.locator(".worker-button svg");
+    assert.equal(await figures.count(),12);
+    const portraits=await figures.evaluateAll(async nodes=>Promise.all(nodes.map(async svg=>{
+      const sheet=svg.querySelector("image").getAttribute("href");
+      const img=new Image();img.src=sheet;await img.decode();
+      return {sheet,size:img.naturalWidth,box:svg.getAttribute("viewBox")};
+    })));
+    assert.equal(new Set(portraits.map(x=>x.box)).size,12);
+    const sheets=[...new Set(portraits.map(x=>x.sheet))];
+    assert.equal(sheets.length,4);
+    for(const [i,x] of portraits.entries()){
+      assert.equal(x.sheet,sheets[Math.floor(i/3)]);
+      assert.equal(x.size,1024);
+    }
+    for(const width of [1464,1080,800,390]){
+      await p.setViewportSize({width,height:900});
+      const fit=await stage.evaluate(el=>{
+        const rect=el.getBoundingClientRect();
+        const buttons=[...el.querySelectorAll(".worker-button")];
+        return {ratio:rect.width/rect.height,rows:new Set(buttons.map(b=>b.getBoundingClientRect().top)).size,
+          overflow:document.documentElement.scrollWidth>innerWidth,
+          positions:buttons.map(b=>{
+            const box=b.getBoundingClientRect();
+            return [(box.left+box.width/2-rect.left)*1152/rect.width,(box.bottom-rect.top)*864/rect.height];
+          })};
+      });
+      assert.ok(Math.abs(fit.ratio-4/3)<.001);
+      assert.equal(fit.rows,2);
+      assert.equal(fit.overflow,false);
+      for(const [idx,[x,y]] of fit.positions.entries()){
+        assert.ok(Math.abs(x-(182+182*(idx%6)))<5&&Math.abs(y-(idx<6?407:792))<4,"Misaligned desk "+(idx+1));
+      }
+    }
+    await p.setViewportSize({width:1440,height:900});
+  }
   const [publicPage,publicErrors]=await page();
   await publicPage.goto(url);
+  await inspectTeam(publicPage);
+  await publicPage.locator(".worker-button").last().click();
+  assert.equal(await publicPage.getByRole("dialog").getByRole("textbox").count(),0);
+  await publicPage.keyboard.press("Escape");
   await publicPage.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
   assert.equal(await publicPage.getByRole("button",{name:"Dream Desk"}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Model Registry"}).count(),0);
@@ -153,10 +195,63 @@ try{
   const external=[];
   native.on("request",r=>{if(!r.url().startsWith(url))external.push(r.url());});
   await native.goto(url);
-  await native.getByRole("heading",{name:"Dream Desk",exact:true}).waitFor();
+  await native.getByRole("region",{name:"Virtual fleet office, floor 1"}).waitFor();
+  assert.equal(await native.locator(".worker-button").count(),12);
+  assert.equal(await native.evaluate(()=>officeCalls.length),0);
   assert.deepEqual(external,[]);
   assert.equal(await native.evaluate(()=>officeCalls.filter(x=>x.cmd==="native_plan").length),0);
+  await inspectTeam(native);
+  const workers=native.locator(".worker-button");
+  const computers=native.locator("button.desk-slot");
+  assert.equal(await computers.count(),12);
+  for(let i=0;i<12;i++){
+    await workers.nth(i).focus();
+    await workers.nth(i).press("Enter");
+    const card=native.getByRole("dialog",{name:"Agent "+String(i+1).padStart(2,"0"),exact:true});
+    await card.waitFor();
+    assert.equal(await card.getByLabel("Local brief").count(),0);
+    assert.equal(await card.locator("svg").getAttribute("viewBox"),await workers.nth(i).locator("svg").getAttribute("viewBox"));
+    await native.keyboard.press("Escape");
+    await card.waitFor({state:"detached"});
+    assert.ok(await workers.nth(i).evaluate(el=>document.activeElement===el));
+    await computers.nth(i).click();
+    await native.getByRole("dialog",{name:/Repository inspector/}).waitFor();
+    await native.keyboard.press("Escape");
+    await native.getByRole("dialog").waitFor({state:"detached"});
+    assert.ok(await computers.nth(i).evaluate(el=>document.activeElement===el));
+  }
+  await native.getByRole("button",{name:"Projects",exact:true}).click();
+  assert.equal(await native.locator(".worker-label:visible").count(),0);
+  await native.getByRole("button",{name:"Workers",exact:true}).click();
+  await workers.nth(7).click();
+  await native.getByLabel("Worker name").fill("Local eight");
+  await native.getByLabel("ThinkTank role").selectOption("vessie");
+  await native.getByRole("button",{name:"Save worker profile"}).click();
+  await native.getByRole("button",{name:"Close worker card"}).click();
+  const search=native.locator("#fleet-search");
+  await search.fill("unmatched-000");
+  assert.equal(await computers.count(),0);
+  assert.equal(await workers.count(),12);
+  assert.ok(await workers.nth(7).getAttribute("aria-label").then(s=>s.includes("Local eight")));
+  await search.fill("");
+  assert.equal(await native.evaluate(()=>officeCalls.length),0);
+  await native.reload();
+  await native.getByRole("switch",{name:"Working Office"}).click();
+  await workers.nth(7).click();
+  assert.equal(await native.getByLabel("Worker name").inputValue(),"Local eight");
+  await native.getByLabel("Local brief").fill("Staged only");
+  await native.getByRole("button",{name:"Open in Dream Desk"}).click();
+  assert.equal(await native.getByLabel("Idea or objective").inputValue(),"Staged only");
+  assert.equal(await native.getByLabel("ThinkTank role").inputValue(),"vessie");
+  assert.equal(await native.evaluate(()=>officeCalls.some(c=>c.cmd==="native_plan"||c.cmd==="native_create_document")),false);
+  await native.reload();
+  assert.equal(await native.getByRole("switch",{name:"Working Office"}).getAttribute("aria-checked"),"false");
+  await native.getByRole("button",{name:"Open ThinkTank from the central console"}).click();
+  await native.getByRole("heading",{name:"Dream Desk",exact:true}).waitFor();
+  assert.equal(await native.getByLabel("Idea or objective").inputValue(),"");
+  await native.getByRole("button",{name:"Directory",exact:true}).click();
   await native.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
+  await native.getByRole("heading",{name:"Dream Desk",exact:true}).waitFor();
   await assertRoomLabelsFit(native,[1440,1000,600]);
   const rooms=native.getByRole("navigation",{name:"ThinkTank rooms"});
   // The compact desktop must keep the original operator overview and every fleet room reachable.
@@ -319,12 +414,13 @@ try{
   await button("Hide fleet rooms").click();
   await button("Show fleet rooms").click();
   await native.reload();
+  await native.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
   assert.equal(await toggle.getAttribute("aria-checked"),"false");
   assert.equal(await rooms.getByRole("button").count(),23);
   assert.equal((await callsTo("native_create_document")).length,0);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
-  console.log("PASS: local briefs, reviewed document, cancel, reselect, reload, public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
+  console.log("PASS: original artwork, twelve desks, local profiles and briefs, reviewed document, cancel, reselect, reload, public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
 }finally{
   await browser?.close();
   await new Promise(ok=>server.close(ok));
