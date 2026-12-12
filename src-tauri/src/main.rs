@@ -20,6 +20,7 @@ async fn episteme_ft0() -> Result<phimadaprime::episteme::Receipt, String> {
 struct OfficeState {
     admission: OfficeAdmission,
     picker: Arc<AtomicBool>,
+    working: Arc<phimadaprime::working_office::WorkingOffice>,
 }
 struct Reset(Arc<AtomicBool>);
 impl Drop for Reset { fn drop(&mut self) { self.0.store(false,Ordering::Release); } }
@@ -228,6 +229,48 @@ fn validate_fixed_selection(file:&std::path::Path, ext:Option<&str>, must_exist:
 }
 
 #[tauri::command]
+fn native_set_working_office(state:tauri::State<'_,OfficeState>, enabled:bool)->Result<bool,String>{
+    if enabled && !cfg!(windows) {return Err("Working Office requires the Windows desktop app.".into());}
+    state.working.set_enabled(enabled)
+}
+
+#[tauri::command]
+async fn native_create_document(app:tauri::AppHandle,state:tauri::State<'_,OfficeState>,
+    approval:phimadaprime::working_office::Approval)->Result<Option<Value>,String>{
+    if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err(){
+        return Err("Another file selection is already open.".into());
+    }
+    let guard=Reset(state.picker.clone());
+    #[cfg(windows)]
+    {
+        let working=state.working.clone();
+        tauri::async_runtime::spawn_blocking(move||{
+            let _guard=guard;
+            let root=ori_ipc::root(&app)?;
+            let home=root.canonicalize().map_err(|_|"Office data unavailable.")?;
+            working.create_document(&root,&approval,|file|{
+                validate_fixed_selection(file,Some("md"),false)?;
+                let dir=file.parent().and_then(|p|p.parent()).ok_or("Checkout unavailable.")?
+                    .canonicalize().map_err(|_|"Checkout unavailable.")?;
+                let inside=|a:&std::path::Path,b:&std::path::Path|
+                    a.ancestors().any(|p|p.to_string_lossy().eq_ignore_ascii_case(&b.to_string_lossy()));
+                if inside(&dir,&home)||inside(&home,&dir) {
+                    return Err("Choose a checkout separate from Office storage.".into());
+                }
+                Ok(())
+            },|path,repo,digest|{
+                let message=format!("Create this one new file in {repo}?\n\n{}\n\nSHA-256  {digest}\n\nNo overwrite, Git operations or network. Choose No to cancel.",path.display());
+                rfd::MessageDialog::new().set_title("PhiMadaPrime · Confirm local creation")
+                    .set_description(message).set_buttons(rfd::MessageButtons::YesNo)
+                    .show()==rfd::MessageDialogResult::Yes
+            })
+        }).await.map_err(|_|"Local creation interrupted. Inspect the destination and receipts.")?
+    }
+    #[cfg(not(windows))]
+    {let _=(app,approval,guard);Err("Working Office requires Windows.".into())}
+}
+
+#[tauri::command]
 async fn native_project_snapshot(state:tauri::State<'_,OfficeState>)->Result<Option<Value>,String>{
     if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err(){
         return Err("Another file selection is already open.".into());
@@ -235,12 +278,14 @@ async fn native_project_snapshot(state:tauri::State<'_,OfficeState>)->Result<Opt
     let guard=Reset(state.picker.clone());
     #[cfg(target_os="windows")]
     {
+        let working=state.working.clone();
+        let generation=working.begin_selection()?;
         tauri::async_runtime::spawn_blocking(move||{
             let _guard=guard;
             let Some(dir)=rfd::FileDialog::new().set_title("Read a bounded project snapshot from this local Git folder").pick_folder()
                 else{return Ok(None)};
             validate_fixed_selection(&dir,None,true)?;
-            phimadaprime::project_snapshot::inspect(&dir).map(Some)
+            working.inspect(generation,dir).map(Some)
         }).await.map_err(|_|"Local project read interrupted.")?
     }
     #[cfg(not(target_os="windows"))]
@@ -336,7 +381,7 @@ fn main() {
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
         .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_local_models,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
-            native_job_cancel,native_residents,native_project_snapshot,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
+            native_job_cancel,native_residents,native_project_snapshot,native_set_working_office,native_create_document,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,
             monday_ipc::native_mpfb_inventory,monday_ipc::native_mpfb_plan,monday_ipc::native_mpfb_load,
@@ -351,13 +396,17 @@ fn main() {
             workforce_ipc::native_workforce_action,workforce_ipc::native_workforce_export,
             cognitive_ipc::native_cognitive_snapshot,cognitive_ipc::native_cognitive_decide,cognitive_ipc::native_sampling_lab])
         .setup(|app| {
+            let working=app.state::<OfficeState>().working.clone();
             WebviewWindowBuilder::new(app,"main",WebviewUrl::App("index.html".into()))
                 .title("PhiMadaPrime · WaveLab Office")
                 .inner_size(1440., 900.)
                 .min_inner_size(800., 600.)
-                .on_navigation(|url| {
-                    (url.scheme()=="tauri" && url.host_str()==Some("localhost")) ||
-                    (url.scheme()=="http" && url.host_str()==Some("tauri.localhost") && url.port().is_none())
+                .on_navigation(move |url| {
+                    // A new document starts in read-only mode, including a WebView reload.
+                    let local=(url.scheme()=="tauri" && url.host_str()==Some("localhost")) ||
+                        (url.scheme()=="http" && url.host_str()==Some("tauri.localhost") && url.port().is_none());
+                    if local {let _=working.set_enabled(false);}
+                    local
                 })
                 .on_new_window(|_,_| tauri::webview::NewWindowResponse::Deny)
                 .build()?;

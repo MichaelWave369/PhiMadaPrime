@@ -9,6 +9,7 @@ import { ChiefOfStaff, SignalInspector, WingRibbon } from "./office-parts.jsx";
 import { MissionBoard } from "./mission-board.jsx";
 import { RepoNervePanel } from "./reponerve.jsx";
 import { XiRoomDesk } from "./xi-room.jsx";
+import {OfficeMode} from "./working-office.jsx";
 import {OfficeMonitor} from "./office-monitor.jsx";
 import { ThinkTank } from "./thinktank.jsx";
 import { installNativeLinks, nativeOffice } from "./native-planning.jsx";
@@ -214,7 +215,7 @@ function DetailPanel({ repo, evidence, plan, audit, signal, cohort,
   );
 }
 
-function Office({ stations, floor, evidence, signals, coverage, onSelect, hasPlan, wing }) {
+function Office({ working, stations, floor, evidence, signals, coverage, onSelect, hasPlan, wing }) {
   const count = stations.filter(Boolean).length;
   const observedPrs = stations.reduce((total, repo) => {
     const signal = signals[repo?.id];
@@ -265,7 +266,7 @@ function Office({ stations, floor, evidence, signals, coverage, onSelect, hasPla
             </div>
             <div className="chief-avatar" aria-hidden="true"><i /><b /></div>
             <div className="control-counter">Φ &nbsp; FLEET CONTROL &nbsp; Φ
-              <small>OPERATIONS • READ ONLY</small></div>
+              <small>{working?"WORKING OFFICE • LOCAL":"OPERATIONS • READ ONLY"}</small></div>
           </div>
           <div className="coffee-zone" aria-hidden="true">
             <span className="coffee-label">COFFEE • NO AUTO MERGES</span>
@@ -288,6 +289,7 @@ function Office({ stations, floor, evidence, signals, coverage, onSelect, hasPla
 }
 
 function App() {
+  const [office,setOffice] = useState({enabled:false,revision:0});
   const [rows, setRows] = useState(KNOWN_EXAMPLES);
   const [catalogState, setCatalogState] = useState(nativeOffice ? "local" : "loading");
   const [floor, setFloor] = useState(1);
@@ -601,6 +603,7 @@ function App() {
         <aside className="sidebar">
           <div className="sidebar-head"><strong>FLEET TRANSMISSIONS</strong>
             <small>COMMAND TOWER</small></div>
+          {nativeOffice&&<OfficeMode office={office} onChange={setOffice}/>}
           <nav className="side-tabs" aria-label="Side panel">
             {TABS.map(tab => <button type="button" key={tab} aria-pressed={activeTab === tab}
               className={activeTab === tab ? "selected" : ""} onClick={() => {
@@ -770,7 +773,7 @@ function App() {
           </div>
           {activeTab === "Xi-Room" ? <XiRoomDesk /> : activeTab === "RepoNerve" ? <RepoNervePanel catalog={rows} catalogState={catalogState} /> :
             activeTab === "Φ World" ? <TrustWorldLab /> : activeTab === "ThinkTank" ?
-            <ThinkTank rows={rows} catalogState={catalogState} signals={signals}
+            <ThinkTank office={office} rows={rows} catalogState={catalogState} signals={signals}
               signalsBusy={signalsBusy} missions={missions} reviewedJobs={reviewedJobs}
               pinnedJobs={pinnedJobs} plan={plan}
               onInspectRepo={repoId => {
@@ -802,7 +805,7 @@ function App() {
                 status={coverageStatus} error={coverageError?.message}
                 onRetry={retryPublishedCoverage} />
               <ChiefOfStaff plan={plan} audit={audit} signals={signals} onJump={jumpToRepo} />
-              <Office stations={stations} floor={activeFloor} wing={currentFloor.wing}
+              <Office working={office.enabled} stations={stations} floor={activeFloor} wing={currentFloor.wing}
                 evidence={evidence} signals={signals} coverage={coverage}
                 hasPlan={Boolean(plan)} onSelect={selectDesk} />
             </>}

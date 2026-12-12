@@ -1,8 +1,8 @@
 # ΦMada Prime
 
-[Windows 0.2.0 candidate and local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
+[Working Office 0.3.0 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
 
-The native desktop opens Dream Desk locally. The public catalog remains read-only. The unsigned candidate requires independent field testing.
+The native desktop opens Dream Desk locally with read-only checkout access. Turn on **Working Office** in the sidebar to open all 23 rooms, brief a role and review one new local document at a time. Every creation needs a separate Windows confirmation. The public catalog remains read-only. The unsigned candidate requires independent field testing.
 
 **An armada of Φ software. One living virtual office.**
 

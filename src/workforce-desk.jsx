@@ -1,6 +1,7 @@
 import React,{useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {nativeOffice} from "./native-planning.jsx";
+import {CreateDocument} from "./working-office.jsx";
 import "./workforce-desk.css";
 
 const SHA=/^[a-f0-9]{40}$/;
@@ -16,7 +17,7 @@ const display=s=>String(s??"").replaceAll("_"," ");
 const trusted=e=>e.nativeEvent?.isTrusted===true;
 const byteLength=s=>new TextEncoder().encode(s).length;
 const plain=(s,max,multiline=false)=>!!s.trim()&&s===s.trim()&&byteLength(s)<=max
-  &&!/[<>`]|https?:/i.test(s)&&!/\p{Cc}/u.test(multiline?s.replaceAll("\n",""):s);
+  &&!/[<>`\[\]]|https?:/i.test(s)&&!s.split("\n").some(line=>line.startsWith("    ")||line.trimStart().startsWith("~~~"))&&!/\p{Cc}/u.test(multiline?s.replaceAll("\n",""):s);
 function getRepo(repo) {
   const full=repo?.full_name;
   return !repo?.exampleOnly&&!repo?.archived&&typeof full==="string"&&REPO.test(full)
@@ -32,10 +33,10 @@ function verifyView(value,repo) {
   return value;
 }
 
-export function WorkforceDesk({repo,sourceSha,localSnapshot=false}) {
+export function WorkforceDesk({repo,sourceSha,localSnapshot=false,selectionId,initialBody=""}) {
   const full=getRepo(repo);
   const [view,setView]=useState(null),[missions,setMissions]=useState(null),[opened,setOpened]=useState(false);
-  const [draft,setDraft]=useState(()=>localSnapshot?{...INITIAL,sourceSha}:INITIAL),[notice,setNotice]=useState(""),[armed,setArmed]=useState("");
+  const [draft,setDraft]=useState(()=>localSnapshot?{...INITIAL,sourceSha,body:initialBody}:INITIAL),[notice,setNotice]=useState(""),[armed,setArmed]=useState("");
   const [busy,setBusy]=useState(false),[digest,setDigest]=useState("");
   const lock=useRef(false);
   if(!nativeOffice||!full)return null;
@@ -122,7 +123,7 @@ export function WorkforceDesk({repo,sourceSha,localSnapshot=false}) {
           {missions.map(m=><option key={m.id} value={m.id}>{m.manifest.title??m.id} · {display(m.state)}</option>)}
         </select>
       </label>}
-      <details><summary>Propose one bounded development objective</summary>
+      <details open={!!initialBody&&!view}><summary>Propose one bounded development objective</summary>
         <p>Use an exact independently checked source revision. A locally entered pin is an integrity binding, not proof of the remote base. Re-review if the base changes.</p>
         {localSnapshot&&<p>Only missions for this snapshot's HEAD are shown. Reselect the checkout to change revisions.</p>}
         {!localSnapshot&&SHA.test(sourceSha??"")&&<button type="button" disabled={busy} onClick={e=>trusted(e)&&setDraft(last=>({...last,sourceSha}))}>Use displayed source pin</button>}
@@ -132,6 +133,7 @@ export function WorkforceDesk({repo,sourceSha,localSnapshot=false}) {
           <label>Project objective <textarea name="objective" value={draft.objective} onChange={change} maxLength={600} rows={3} required/></label>
           <label>Document title <input name="title" value={draft.title} onChange={change} maxLength={100} required/></label>
           <label>Proposed Markdown body <textarea name="body" value={draft.body} onChange={change} maxLength={3700} rows={6} required/></label>
+          {!!draft.body&&!plain(draft.body,3700,true)&&<p role="alert">Edit the body to 3,700 UTF-8 bytes or less. Remove links, brackets, code blocks, backticks, tabs, angle brackets and surrounding whitespace. Current size {byteLength(draft.body)} bytes.</p>}
           <button type="button" disabled={!fieldsValid||busy} onClick={propose}>Record local proposal</button>
         </form>
       </details>
@@ -165,6 +167,10 @@ export function WorkforceDesk({repo,sourceSha,localSnapshot=false}) {
             <pre className="wf-record">{newFileDiff(view.manifest.path,view.artifact)}</pre>
           </details>}
           <p>Local machine verification recorded. Review the artifact and make a separate decision about any upload or draft PR.</p>
+          {localSnapshot&&selectionId&&!view.expired&&view.id===view.manifestSha&&DIGEST.test(view.id)&&
+            DIGEST.test(view.head)&&view.manifest.repo===full&&view.manifest.source_sha===sourceSha&&
+            PATH.test(view.manifest.path)&&typeof view.artifact==="string"&&
+            <CreateDocument key={selectionId+view.head} selectionId={selectionId} view={view} busy={busy} perform={perform}/>}
           <button type="button" disabled={busy||view.expired} onClick={save}>Save draft PR handoff package</button>
           {!!digest&&<p>Local package SHA-256: <code>{digest}</code></p>}
           <button type="button" disabled={busy} onClick={e=>act(e,"close")}>Close review record</button>

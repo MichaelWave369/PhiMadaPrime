@@ -66,13 +66,14 @@ try{
   for(const name of ["ΦEpisteme","Project review","Cognitive Foundry"]){
     assert.equal(await publicPage.getByRole("button",{name,exact:true}).count(),0);
   }
+  assert.equal(await publicPage.getByRole("switch",{name:"Working Office"}).count(),0);
   await assertRoomLabelsFit(publicPage,[900,600]);
   assert.deepEqual(publicErrors,[]);
   const [native,errors]=await page();
   await native.addInitScript(()=>{
     globalThis.isTauri=true;
     globalThis.officeCalls=[];
-    let pending=null;
+    let pending=null,working=false,selection=0,mission=null,confirmed=false;
     const raw="## Synthetic plan\n\n|Task|Evidence|\n|---|---|\n|A|B|\n\n" + String.fromCharCode(96).repeat(3) +
       "\nexample()\n" + String.fromCharCode(96).repeat(3) + "\n<img src='https://bad.invalid/' alt='unsafe preview'>";
     const saved={role:"brainc",model:"synthetic:1",response:raw,completion:"STOP_REPORTED",
@@ -85,9 +86,29 @@ try{
     globalThis.__TAURI_INTERNALS__={transformCallback:()=>42,invoke:(cmd,args)=>{
       officeCalls.push({cmd,args});
       switch(cmd){
-        case "native_project_snapshot":return Promise.resolve({authority:"none",network:false,checkout_write:false,
+        case "native_set_working_office":working=args.enabled;return Promise.resolve(working);
+        case "native_create_document":{
+          if(!working||args.approval.selectionId!==String(selection)||args.approval.ledgerHead!==mission.head)
+            return Promise.reject("Stale confirmation");
+          if(!confirmed){confirmed=true;return Promise.resolve(null);}
+          return Promise.resolve({schema:"phimada.operator-create-receipt.v1",readback:true,authority:"none",
+            sha256:args.approval.artifactSha,path:mission.manifest.path,bytes:mission.artifact.length});
+        }
+        case "native_project_snapshot":return Promise.resolve({selectionId:working?String(++selection):null,authority:"none",network:false,checkout_write:false,
           name:"Example",head:"e".repeat(40),skipped:[],files:[{name:"README.md",text:"First line\nA blue test notebook.",sha256:"c".repeat(64)}]});
-        case "native_workforce_list":return Promise.resolve([]);
+        case "native_workforce_list":return Promise.resolve(mission?[mission]:[]);
+        case "native_workforce_propose":{
+          mission={id:"a".repeat(64),manifestSha:"a".repeat(64),state:"PROPOSED",expired:false,
+            head:"1".repeat(64),events:[],manifest:{...args,source_sha:args.sourceSha}};
+          return Promise.resolve(mission);
+        }
+        case "native_workforce_action":{
+          if(args.action==="scope")mission={...mission,state:"SCOPED",head:"2".repeat(64)};
+          else if(args.action==="authorize"&&args.manifestSha===mission.id)mission={...mission,
+            state:"REVIEW_READY",head:"3".repeat(64),artifact:"# "+mission.manifest.title+"\n\n"+mission.manifest.body+"\n"};
+          else return Promise.reject("Unexpected action");
+          return Promise.resolve(mission);
+        }
         case "native_registry":return Promise.resolve(registry([]));
         case "native_job_status":return Promise.resolve({active:null,last_receipt:null});
         case "native_pick_gguf":return Promise.resolve(registry([row]));
@@ -233,8 +254,77 @@ try{
   await native.getByRole("button",{name:/brainc \/ synthetic:1.*succeeded/}).click();
   await native.getByText(/Nothing was sent to Ollama/).waitFor();
   assert.equal(await native.evaluate(()=>officeCalls.filter(x=>x.cmd==="native_plan").length),0);
+  const toggle=native.getByRole("switch",{name:"Working Office"});
+  const button=name=>native.getByRole("button",{name,exact:true});
+  const callsTo=cmd=>native.evaluate(cmd=>officeCalls.filter(x=>x.cmd===cmd),cmd);
+  assert.equal(await toggle.getAttribute("aria-checked"),"false");
+  assert.equal(await button("Draft project document").count(),0);
+  await toggle.evaluate(el=>el.click());
+  assert.equal((await callsTo("native_set_working_office")).length,0);
+  await toggle.click();
+  await room("ThinkTank").click();
+  assert.equal(await rooms.getByRole("button").count(),23);
+  await native.locator(".tt-persona").filter({hasText:"Gaia"}).click();
+  await native.getByLabel("Brief for Gaia").fill("Fixture completed");
+  await button("Open in Dream Desk").click();
+  assert.equal(await native.getByLabel("ThinkTank role").inputValue(),"gaia");
+  assert.equal(await native.getByLabel("Idea or objective").inputValue(),"Fixture completed");
+  assert.equal((await callsTo("native_plan")).length,0);
+  await button("Generate planning proposal").click();
+  await button("Draft project document").click();
+  assert.equal((await callsTo("native_project_snapshot")).length,0);
+  await button("Choose local checkout").click();
+  await button("Confirm repository for local review").click();
+  await button("Open repository missions").click();
+  assert.match(await native.getByLabel("Proposed Markdown body").inputValue(),/<img src=/);
+  assert.equal((await callsTo("native_workforce_propose")).length,0);
+  await native.getByLabel("New documentation path").fill("docs/brief.md");
+  await native.getByLabel("Project objective").fill("Summarize the brief");
+  await native.getByLabel("Document title").fill("Brief");
+  assert.ok(await button("Record local proposal").isDisabled());
+  await native.getByLabel("Proposed Markdown body").fill("Checked.");
+  await button("Record local proposal").click();
+  await button("Validate and show bounded scope").click();
+  await native.getByLabel(/I approve one bounded local run/).check();
+  await button("Authorize exact local mission").click();
+  const approval=native.getByLabel(/I approve creating this exact new file/);
+  const confirm=button("Confirm file in Windows");
+  await approval.waitFor();
+  assert.ok(await confirm.isDisabled());
+  await approval.check();
+  await toggle.click();
+  await approval.waitFor({state:"detached"});
+  await toggle.click();
+  assert.equal(await approval.count(),0);
+  await button("Choose local checkout").click();
+  await button("Confirm repository for local review").click();
+  await button("Open repository missions").click();
+  await native.getByRole("combobox",{name:/Local mission/}).selectOption("a".repeat(64));
+  await approval.waitFor();
+  assert.equal(await approval.isChecked(),false);
+  assert.equal((await callsTo("native_create_document")).length,0);
+  await approval.check();
+  await confirm.click();
+  await native.getByText("Cancelled. No document created.").waitFor();
+  assert.equal(await approval.isChecked(),false);
+  await approval.check();
+  await confirm.click();
+  await native.getByText(/Created and verified docs\/brief.md/).waitFor();
+  assert.equal(await confirm.count(),0);
+  const creations=await callsTo("native_create_document");
+  assert.equal(creations.length,2);
+  assert.deepEqual(creations[1].args,{approval:{selectionId:"2",ledgerHead:"3".repeat(64),
+    manifestSha:"a".repeat(64),artifactSha:(await import("node:crypto")).createHash("sha256")
+      .update("# Brief\n\nChecked.\n").digest("hex")}});
+  await button("Hide fleet rooms").click();
+  await button("Show fleet rooms").click();
+  await native.reload();
+  assert.equal(await toggle.getAttribute("aria-checked"),"false");
+  assert.equal(await rooms.getByRole("button").count(),23);
+  assert.equal((await callsTo("native_create_document")).length,0);
+  assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
-  console.log("PASS: public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
+  console.log("PASS: local briefs, reviewed document, cancel, reselect, reload, public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
 }finally{
   await browser?.close();
   await new Promise(ok=>server.close(ok));
