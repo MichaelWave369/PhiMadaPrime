@@ -49,7 +49,7 @@ export function NativePlanning() {
   const inputBytes=new TextEncoder().encode(idea).length;
   const prefs={role,model,digest:selected?.digest,mode,context,outputTokens,temperature,conversation};
   async function reloadHistory(){
-    try {setHistory(await invoke("dream_sessions"));setHistoryError("");}
+    try {const rows=await invoke("dream_sessions");if(!Array.isArray(rows))throw Error("Local history unavailable.");setHistory(rows);setHistoryError("");}
     catch(e){setHistoryError(String(e));}
   }
   useEffect(()=>{void reloadHistory();void refresh(defaults);},[]);
@@ -121,6 +121,7 @@ export function NativePlanning() {
     setBusy(true);setModels([]);setModel("");setNotice("Checking Ollama at 127.0.0.1:11434…");
     try {
       const found=await invoke("native_local_models");
+      if(!Array.isArray(found))throw Error("Ollama inventory unavailable.");
       const pick=chooseModel(found,pin);
       setModels(found);setModel(pick);
       if(!pick&&pin&&found.length){setNotice("The saved model is missing or changed. Choose a model explicitly.");return;}

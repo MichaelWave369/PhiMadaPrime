@@ -10,6 +10,7 @@ import {VerifiedPipelineFactory} from "./verified-pipeline.jsx";
 import "./thinktank.css";
 import {MondayDesk} from "./monday-desk.jsx";
 import {OriDesk} from "./ori-desk.jsx";
+import {ProjectStudy} from "./project-study.jsx";
 import {RoundTable} from "./round-table.jsx";
 import {EpistemeDesk} from "./episteme-desk.jsx";
 import {CognitiveFoundry} from "./cognitive-foundry.jsx";
@@ -25,7 +26,7 @@ const PAGES=[
   ["trust","Evidence & Trust","⬡"],["provenance","Council Provenance","◎"],["tribrain","Three-Brain Ledger","◈"],
   ["inference","Inference Observatory","▦"]
 ];
-if(nativeOffice) PAGES.push(["native","Dream Desk","✦"],["foundry","Model Foundry","Φ"],["registry","Model Registry","▥"],["monday","Monday Local","◐"],["mpfb","Personality Lab","⌁"],["ori-memory","ORI Memory","✺"],["round-table","Round Table","◎"],["cognitive-foundry","Cognitive Foundry","✶"],["episteme","ΦEpisteme","∑"]);
+const LOCAL_ROOMS=[["native","Dream Desk","✦"],["round-table","Round Table","◎"],["project","Project review","▤"],["foundry","Model Foundry","Φ"],["registry","Model Registry","▥"],["monday","Monday Local","◐"],["mpfb","Personality Lab","⌁"],["ori-memory","ORI Memory","✺"],["cognitive-foundry","Cognitive Foundry","✶"],["episteme","ΦEpisteme","∑"]];
 const summaryText="DESIGN / REVIEW ONLY · No runtime, grants, or automatic dispatch connected";
 function Panel({title,eyebrow,children,className=""}){
   return <section className={"tt-panel "+className}><header className="tt-panel-head">
@@ -84,6 +85,7 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
   missions=[],reviewedJobs={},pinnedJobs={},plan=null,onInspectRepo=()=>{},
   onVisit=()=>{},onReview=()=>{},onPin=()=>{},onClose=()=>{},onOpenMissionBoard=()=>{}}){
   const [page,setPage]=useState(nativeOffice?"native":"overview");
+  const [showFleet,setShowFleet]=useState(!nativeOffice);
   const [oriFocus,setOriFocus]=useState(false);
   const [r36Report,setR36Report]=useState(null);
   const [selectedOperator,setSelectedOperator]=useState("brainc");
@@ -110,19 +112,23 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
   }
   function open(pageName){setOriFocus(false);setPage(pageName);setNotice("");}
   return <div className="tt-root">
-    <header className="tt-heading">
+    {nativeOffice?<header className="tt-heading">
+      <div><h2>Φ <span>ThinkTank</span></h2><p className="tt-quiet">Local models · Human review · No dispatch or merge authority</p></div>
+      <button type="button" className="tt-return" aria-expanded={showFleet} onClick={()=>{if(showFleet&&PAGES.some(([id])=>id===page))open("native");setShowFleet(v=>!v);}}>{showFleet?"Hide fleet rooms":"Show fleet rooms"}</button>
+    </header>:<><header className="tt-heading">
       <div><small>ΦMADA PRIME / OPERATORS ROOM / R35</small>
         <h2>Φ <span>The ThinkTank</span></h2>
         <p>Brains decide. Bots do. Humans approve. <strong>Today this is an evidence-aware planning interface.</strong></p>
       </div>
       <button type="button" className="tt-return" onClick={onClose}>← Return to fleet office</button>
     </header>
-    <p className="tt-reality" role="status">{nativeOffice?"NATIVE OFFICE · Dream Desk planning and Foundry bounded inference; no dispatch or merge authority":summaryText}</p>
-    <nav className="tt-nav" aria-label="ThinkTank rooms">{PAGES.map(([id,label,glyph])=>
+    <p className="tt-reality" role="status">{summaryText}</p></>}
+    <nav className="tt-nav" aria-label="ThinkTank rooms">{(nativeOffice?[...LOCAL_ROOMS,...(showFleet?PAGES:[])]:PAGES).map(([id,label,glyph])=>
       <button type="button" key={id} className={page===id?"active":""}
         aria-current={page===id?"page":undefined} onClick={()=>open(id)}>
         <span aria-hidden="true">{glyph}</span>{label}</button>)}</nav>
     {page==="native"&&nativeOffice&&<NativePlanning/>}
+    {page==="project"&&nativeOffice&&<ProjectStudy/>}
     {page==="foundry"&&nativeOffice&&<FoundryLab/>}
     {page==="registry"&&nativeOffice&&<OfficeRegistry/>}
     {page==="monday"&&nativeOffice&&<MondayDesk/>}

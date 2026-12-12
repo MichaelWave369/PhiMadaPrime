@@ -228,6 +228,26 @@ fn validate_fixed_selection(file:&std::path::Path, ext:Option<&str>, must_exist:
 }
 
 #[tauri::command]
+async fn native_project_snapshot(state:tauri::State<'_,OfficeState>)->Result<Option<Value>,String>{
+    if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err(){
+        return Err("Another file selection is already open.".into());
+    }
+    let guard=Reset(state.picker.clone());
+    #[cfg(target_os="windows")]
+    {
+        tauri::async_runtime::spawn_blocking(move||{
+            let _guard=guard;
+            let Some(dir)=rfd::FileDialog::new().set_title("Read a bounded project snapshot from this local Git folder").pick_folder()
+                else{return Ok(None)};
+            validate_fixed_selection(&dir,None,true)?;
+            phimadaprime::project_snapshot::inspect(&dir).map(Some)
+        }).await.map_err(|_|"Local project read interrupted.")?
+    }
+    #[cfg(not(target_os="windows"))]
+    {let _=guard;Err("The native project picker requires Windows.".into())}
+}
+
+#[tauri::command]
 async fn native_pick_gguf(app:tauri::AppHandle,state:tauri::State<'_,OfficeState>)
     -> Result<Option<office_registry::RegistrySnapshot>,String> {
     if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err() {
@@ -280,6 +300,12 @@ async fn native_phiserve_status() -> Result<office_providers::PhiServeObservatio
 }
 
 #[tauri::command]
+async fn native_residents()->Result<Vec<phimadaprime::ResidentModel>,String>{
+    tauri::async_runtime::spawn_blocking(phimadaprime::local_runtime::residents).await
+        .map_err(|_|"Ollama observation interrupted.")?
+}
+
+#[tauri::command]
 async fn native_telemetry() -> Result<Value,String> {
     tauri::async_runtime::spawn_blocking(|| {
         let observed=office_telemetry::observe();
@@ -310,7 +336,7 @@ fn main() {
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
         .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_local_models,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
-            native_job_cancel,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
+            native_job_cancel,native_residents,native_project_snapshot,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,
             monday_ipc::native_mpfb_inventory,monday_ipc::native_mpfb_plan,monday_ipc::native_mpfb_load,

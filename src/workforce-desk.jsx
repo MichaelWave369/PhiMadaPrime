@@ -158,6 +158,10 @@ export function WorkforceDesk({repo,sourceSha}) {
           <button type="button" disabled={busy} onClick={e=>act(e,"recover")}>Inspect and settle interrupted mission</button>}
         {view.state==="REVIEW_READY"&&<>
           {typeof view.artifact==="string"&&<details><summary>Inspect generated document (plain text)</summary><pre className="wf-record">{view.artifact}</pre></details>}
+          {typeof view.artifact==="string"&&PATH.test(view.manifest.path)&&<details>
+            <summary>Proposed new file diff · verify the path is unused</summary>
+            <pre className="wf-record">{newFileDiff(view.manifest.path,view.artifact)}</pre>
+          </details>}
           <p>Local machine verification recorded. Review the artifact and make a separate decision about any upload or draft PR.</p>
           <button type="button" disabled={busy||view.expired} onClick={save}>Save draft PR handoff package</button>
           {!!digest&&<p>Local package SHA-256: <code>{digest}</code></p>}
@@ -175,4 +179,9 @@ export function WorkforceDesk({repo,sourceSha}) {
       </section>}
     </>}
   </section>;
+}
+
+function newFileDiff(path,artifact){
+  const lines=artifact.replace(/\n$/,"").split("\n");
+  return ["--- /dev/null","+++ b/"+path,"@@ -0,0 +1,"+lines.length+" @@",...lines.map(line=>"+"+line)].join("\n")+"\n";
 }

@@ -583,3 +583,23 @@ mod tests {
         }
     }
 }
+
+pub fn residents() -> Result<Vec<crate::ResidentModel>, String> {
+    let response = client(Duration::from_secs(2))?
+        .get(format!("{BASE}/api/ps"))
+        .send()
+        .map_err(|_| "Ollama unavailable.")?;
+    let seen: crate::LiveModels = bounded_json(response)?;
+    if seen.models.len() > 100
+        || seen.models.iter().any(|m| {
+            m.size == 0
+                || m.size_vram > m.size
+                || m.name.len() > 160
+                || m.name.chars().any(char::is_control)
+                || !crate::model_registry::valid_pin(&m.digest)
+        })
+    {
+        return Err("Invalid provider memory report.".into());
+    }
+    Ok(seen.models)
+}

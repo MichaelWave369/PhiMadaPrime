@@ -9,6 +9,7 @@ import { ChiefOfStaff, SignalInspector, WingRibbon } from "./office-parts.jsx";
 import { MissionBoard } from "./mission-board.jsx";
 import { RepoNervePanel } from "./reponerve.jsx";
 import { XiRoomDesk } from "./xi-room.jsx";
+import {OfficeMonitor} from "./office-monitor.jsx";
 import { ThinkTank } from "./thinktank.jsx";
 import { installNativeLinks, nativeOffice } from "./native-planning.jsx";
 installNativeLinks();
@@ -579,7 +580,7 @@ function App() {
     return () => window.removeEventListener("keydown", keypress);
   }, [selected, boardOpen, activeTab, activeFloor, floors]);
   return (
-    <div className="shell">
+    <div className={nativeOffice&&activeTab==="ThinkTank"?"shell sovereign-open":"shell"}>
       <header className="topbar" inert={Boolean(selected)}>
         <div className="brand"><span className="brand-mark">Φ</span>
           <span><strong>ΦMADA PRIME</strong><small>THE LIVING FLEET OFFICE</small></span>
@@ -648,7 +649,7 @@ function App() {
               <p>Explore forbidden operations, resource pressure, and audit evidence without live model calls.</p>
               <small>Isolated browser simulation. Nothing dispatched, authorized or merged.</small>
             </div>
-          </> : activeTab === "Xi-Room" ? <div className="signal-feed"><h3>Xi-Room</h3><p>Offline synthetic preview. No real room access.</p></div> : activeTab === "ThinkTank" ? <>
+          </> : activeTab === "Xi-Room" ? <div className="signal-feed"><h3>Xi-Room</h3><p>Offline synthetic preview. No real room access.</p></div> : activeTab === "ThinkTank" && nativeOffice ? <OfficeMonitor/> : activeTab === "ThinkTank" ? <>
             <div className="signal-feed">
               <h3>Φ ThinkTank</h3>
               <p>Core operators, separate Ori Council, PhiBots, repo evidence and local review.</p>
