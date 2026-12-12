@@ -24,6 +24,7 @@ export function installNativeLinks() {
 
 export function NativePlanning({assignment,onDraft}) {
   const [defaults]=useState(readDefaults);
+  const [originDesk,setOriginDesk]=useState(assignment?.desk?assignment:null);
   const [context,setContext]=useState(defaults?.context??8192);
   const [temperature,setTemperature]=useState(defaults?.temperature??3);
   const [conversation,setConversation]=useState(defaults?.conversation??false);
@@ -81,7 +82,7 @@ export function NativePlanning({assignment,onDraft}) {
     try{
       const record=await invoke("dream_recover",{jobId});
       const start=record.start.data;
-      setSessionId(start.request.session_id);
+      setOriginDesk(null);setSessionId(start.request.session_id);
       setReviewObjective("");
       setIdea(start.request.idea);
       setRole(start.request.role);
@@ -152,8 +153,9 @@ export function NativePlanning({assignment,onDraft}) {
     finally{listening=false;setPartial("");await reloadHistory();setBusy(false);}
   }
   return <section className="tt-panel native-planning">
-    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · v0.3.0</small>
+    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · v0.3.1</small>
       <h3>Dream Desk</h3></header>
+    {originDesk&&<p className="desk-handoff">From desk {originDesk.desk} · {originDesk.worker}. Review the role, model and brief before sending.</p>}
     <div className="sovereign-body">
     <div className="sovereign-status">
       <div><strong>Ollama · 127.0.0.1:11434</strong><p>{models.length} eligible tags · {history.length}/64 saved requests</p></div>
@@ -235,7 +237,7 @@ export function NativePlanning({assignment,onDraft}) {
     </article>}
     <section aria-label="Local Dream Desk history">
       <h4>Local session history</h4>
-      <button type="button" disabled={busy} onClick={()=>{setSessionId(crypto.randomUUID());setIdea("");setReceipt(null);setPrior([]);setInstructions("");setReviewObjective("");setNotice("New local session. Earlier requests are retained.");}}>New session</button>
+      <button type="button" disabled={busy} onClick={()=>{setOriginDesk(null);setSessionId(crypto.randomUUID());setIdea("");setReceipt(null);setPrior([]);setInstructions("");setReviewObjective("");setNotice("New local session. Earlier requests are retained.");}}>New session</button>
       <button type="button" disabled={busy} onClick={reloadHistory}>Refresh session history</button>
       {historyError&&<p role="alert">{historyError}</p>}
       {!history.length&&!historyError&&<p className="tt-quiet">No saved requests.</p>}

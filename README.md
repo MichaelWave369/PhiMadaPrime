@@ -1,8 +1,12 @@
 # ΦMada Prime
 
-[Working Office 0.3.0 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
+[Working Office 0.3.1 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
 
-The native desktop opens Dream Desk locally with read-only checkout access. Turn on **Working Office** in the sidebar to open all 23 rooms, brief a role and review one new local document at a time. Every creation needs a separate Windows confirmation. The public catalog remains read-only. The unsigned candidate requires independent field testing.
+The desktop opens the illustrated office locally with read-only checkout access. Choose a worker to see their profile, a computer to inspect a project or the center console to open ThinkTank and Dream Desk. Turn on **Working Office** in the sidebar to open all 23 rooms, brief a role and review one new local document at a time. Every creation needs a separate Windows confirmation. The public catalog remains read-only. The unsigned candidate requires independent field testing.
+
+![Office preview with twelve workers in two rows and the ThinkTank console](docs/twelve-desk-office.jpg)
+
+Desktop layout preview with example projects and simulated desktop services.
 
 **An armada of Φ software. One living virtual office.**
 
@@ -16,7 +20,7 @@ The native desktop opens Dream Desk locally with read-only checkout access. Turn
 - **Working elevator:** floor directory, previous/next buttons, and left/right keyboard arrows. Search filters desks, with floor counts recalculated.
 - **Clickable desk inspector:** repository metadata, GitHub link, optional HTTPS homepage, and any safe imported Fleet evidence.
 - **Local-only evidence handoff:** import an exported `fleet-audit.json` (Agentora R0.1) and/or `fleet-plan.json` (Agentora R0.2) into the browser. Nothing is uploaded, cached, or published.
-- **Pixel-art identity:** original HTML/CSS virtual office with characters, workstation monitors, Chief of Staff / Fleet Control, cozy lounge, arcade and retro details. No external art or fonts.
+- The new floor uses the supplied room and twelve character illustrations. In the desktop app, each numbered desk keeps its local name and ThinkTank role as projects change. Select **Workers** or **Projects** under the room to change the plaques.
 - **Responsive and accessible:** keyboard-operable desk stations and elevator, visible focus outlines, reduced-motion settings, inspector Escape handling.
 
 ## Run locally

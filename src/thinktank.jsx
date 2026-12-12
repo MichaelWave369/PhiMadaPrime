@@ -81,12 +81,12 @@ function MissionRows({missions,reviewed,pinned,onReview,onPin,onCopy}){
       </div>
     </article>)}</div>;
 }
-export function ThinkTank({office,rows=[],catalogState="loading",signals={},signalsBusy={},
+export function ThinkTank({office,initialBrief,rows=[],catalogState="loading",signals={},signalsBusy={},
   missions=[],reviewedJobs={},pinnedJobs={},plan=null,onInspectRepo=()=>{},
   onVisit=()=>{},onReview=()=>{},onPin=()=>{},onClose=()=>{},onOpenMissionBoard=()=>{}}){
   const [page,setPage]=useState(nativeOffice?"native":"overview");
   const working=nativeOffice&&office?.enabled===true;
-  const [brief,setBrief]=useState(""),[handoff,setHandoff]=useState(null);
+  const [brief,setBrief]=useState(""),[handoff,setHandoff]=useState(initialBrief??null);
   const [showFleet,setShowFleet]=useState(()=>{
     if(!nativeOffice||working)return true;
     try{return localStorage.getItem("phimada.showFleet")==="yes";}catch{return false;}

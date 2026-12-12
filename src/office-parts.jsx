@@ -18,13 +18,13 @@ export function WingRibbon({ current, floors, onSelect }) {
         wing === "search" ? "Filtered results, all twelve-station floors" :
         info?.motto || "All repositories have a place in the tower."}</span>
     </div>
-    <div className="wing-meta"><strong>{count}/12</strong><small>DESKS OCCUPIED</small>
+    <div className="wing-meta"><strong>{count}/12</strong><small>PROJECTS</small>
       <span>{wing === "bridge" ? "Command level" : "Section " + section}</span></div>
     <div className="mini-map" aria-label="Twelve workstation overview">
       {current.stations.map((repo, i) =>
         <button type="button" key={i} disabled={!repo} onClick={() => repo && onSelect(repo.id)}
-          title={repo?.name || "Vacant desk"}
-          aria-label={repo ? "Inspect desk " + (i + 1) + ": " + repo.name : "Vacant desk " + (i + 1)}
+          title={repo?.name || "No project assigned"}
+          aria-label={repo ? "Inspect desk " + (i + 1) + ": " + repo.name : "Unassigned project at desk " + (i + 1)}
           className={repo ? "map-occupied" : "map-vacant"} />)}
     </div>
   </section>;
