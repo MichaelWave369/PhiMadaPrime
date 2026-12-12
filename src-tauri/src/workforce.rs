@@ -805,6 +805,25 @@ pub fn action(root: &Path, id: &str, head: &str, action: &str, manifest_sha: &st
     }
     m.view(root)
 }
+// Human file creation is a separate capability. Keep the mission locked across
+// the final decision and commit, but never across a user interaction.
+pub(crate) fn with_reviewed_document<T>(
+    root: &Path,
+    id: &str,
+    head: &str,
+    visit: impl FnOnce(&View, &str, u64, &[u8]) -> Res<T>,
+) -> Res<T> {
+    let _guard = guard(root)?;
+    let m = load(root, id)?;
+    check_head(&m, head)?;
+    let view = m.view(root)?;
+    if view.state != State::ReviewReady || view.expired || view.manifest_sha != id {
+        return Err("An unexpired, review-ready mission is required.".into());
+    }
+    let bytes = view.artifact.as_deref().ok_or("No reviewed artifact.")?.as_bytes();
+    visit(&view, &view.manifest.source_sha, view.manifest.expires_at, bytes)
+}
+
 pub fn export(root: &Path, id: &str, head: &str, dest: &Path) -> Res<Export> {
     let _guard = guard(root)?;
     let m = load(root, id)?;

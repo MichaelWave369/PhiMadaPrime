@@ -38,3 +38,18 @@
 .sovereign-open .native-planning-form small{color:var(--tt-muted)}
 .sovereign-open .tt-heading .tt-quiet{margin:0}
 @media(max-width:900px){.sovereign-open .tt-heading{flex-wrap:wrap}}
+.office-mode{border:1px solid #554764;padding:10px;border-radius:8px;background:#211e2c}
+.office-mode button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;background:transparent;color:#f4edff;font:600 14px system-ui;border:0;padding:3px 0}
+.office-mode i{flex:none;width:36px;border-radius:20px;padding:3px;background:#564965;box-shadow:inset 0 0 0 1px #a699bd}
+.office-mode i:before{content:"";display:block;background:#fff;width:14px;height:14px;border-radius:50%}
+.office-mode [aria-checked=true]{color:#80ffe0}
+.office-mode [aria-checked=true] i{background:#007362;box-shadow:inset 0 0 0 1px #62f0d7}
+.office-mode [aria-checked=true] i:before{transform:translateX(16px)}
+.office-mode p{font:12px/1.4 system-ui;color:#cbc3da;margin:6px 0 0}
+.office-mode small{color:#ffb1a7;overflow-wrap:anywhere}
+.create-document{min-width:0;border:1px solid #42d6be;border-radius:8px;margin:14px 0;padding:12px}
+.create-document legend,.local-brief strong{color:var(--tt-green)}
+.create-document .wf-record{background:#09162b;padding:12px}
+.local-brief{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.local-brief label{flex:1 1 360px}
+.local-brief textarea{resize:vertical}

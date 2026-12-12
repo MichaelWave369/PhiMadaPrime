@@ -1,4 +1,4 @@
-import React,{useMemo,useState} from "react";
+import React,{useEffect,useMemo,useState} from "react";
 import {OPERATORS,ORI_COUNCIL,BOT_BLUEPRINTS,thinktankSnapshot} from "./thinktank-model.mjs";
 import {handoffText} from "./missions.mjs";
 import {VesselEvidence} from "./vessel-evidence.jsx";
@@ -41,13 +41,13 @@ function Evidence({observation}){
 function NumberCard({value,label,detail}){
   return <div className="tt-number"><strong>{value}</strong><span>{label}</span>{detail&&<small>{detail}</small>}</div>;
 }
-function PersonaCards({people,selected,onSelect}){
+function PersonaCards({people,selected,onSelect,working=false}){
   return <div className="tt-personas">{people.map(person=>
     <button type="button" key={person.id} className={"tt-persona "+person.tone+(selected===person.id?" chosen":"")}
       aria-pressed={selected===person.id} onClick={()=>onSelect(person.id)}>
       <span className="tt-persona-glyph" aria-hidden="true">{person.glyph}</span>
       <strong>{person.name}</strong><span>{person.role}</span>
-      <small>ROLE BLUEPRINT · NOT ONLINE</small>
+      <small>{working?"LOCAL ROLE · SELECT TO BRIEF":"ROLE BLUEPRINT · NOT ONLINE"}</small>
     </button>)}</div>;
 }
 function RepoRows({repos,onInspectRepo,onVisit,busy={}}){
@@ -81,11 +81,22 @@ function MissionRows({missions,reviewed,pinned,onReview,onPin,onCopy}){
       </div>
     </article>)}</div>;
 }
-export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy={},
+export function ThinkTank({office,rows=[],catalogState="loading",signals={},signalsBusy={},
   missions=[],reviewedJobs={},pinnedJobs={},plan=null,onInspectRepo=()=>{},
   onVisit=()=>{},onReview=()=>{},onPin=()=>{},onClose=()=>{},onOpenMissionBoard=()=>{}}){
   const [page,setPage]=useState(nativeOffice?"native":"overview");
-  const [showFleet,setShowFleet]=useState(!nativeOffice);
+  const working=nativeOffice&&office?.enabled===true;
+  const [brief,setBrief]=useState(""),[handoff,setHandoff]=useState(null);
+  const [showFleet,setShowFleet]=useState(()=>{
+    if(!nativeOffice||working)return true;
+    try{return localStorage.getItem("phimada.showFleet")==="yes";}catch{return false;}
+  });
+  useEffect(()=>{if(working)setShowFleet(true);},[working]);
+  function toggleFleet(){
+    if(showFleet&&PAGES.some(([id])=>id===page))open("native");
+    try{localStorage.setItem("phimada.showFleet",showFleet?"no":"yes");}catch{/* Optional layout preference. */}
+    setShowFleet(!showFleet);
+  }
   const [oriFocus,setOriFocus]=useState(false);
   const [r36Report,setR36Report]=useState(null);
   const [selectedOperator,setSelectedOperator]=useState("brainc");
@@ -110,11 +121,11 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
       setNotice("Review-only proposal copied. No task dispatched or approved.");
     }catch{setNotice("Clipboard unavailable; no proposal sent or executed.");}
   }
-  function open(pageName){setOriFocus(false);setPage(pageName);setNotice("");}
+  function open(pageName,data=null){setHandoff(data);setOriFocus(false);setPage(pageName);setNotice("");}
   return <div className="tt-root">
     {nativeOffice?<header className="tt-heading">
-      <div><h2>Φ <span>ThinkTank</span></h2><p className="tt-quiet">Local models · Human review · No dispatch or merge authority</p></div>
-      <button type="button" className="tt-return" aria-expanded={showFleet} onClick={()=>{if(showFleet&&PAGES.some(([id])=>id===page))open("native");setShowFleet(v=>!v);}}>{showFleet?"Hide fleet rooms":"Show fleet rooms"}</button>
+      <div><h2>Φ <span>ThinkTank</span></h2><p className="tt-quiet">{working?"Working Office · Local briefs and approved documents · No dispatch or merge authority":"Local models · Human review · No dispatch or merge authority"}</p></div>
+      <button type="button" className="tt-return" aria-expanded={showFleet} onClick={toggleFleet}>{showFleet?"Hide fleet rooms":"Show fleet rooms"}</button>
     </header>:<><header className="tt-heading">
       <div><small>ΦMADA PRIME / OPERATORS ROOM / R35</small>
         <h2>Φ <span>The ThinkTank</span></h2>
@@ -127,8 +138,9 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
       <button type="button" key={id} className={page===id?"active":""}
         aria-current={page===id?"page":undefined} onClick={()=>open(id)}>
         <span aria-hidden="true">{glyph}</span>{label}</button>)}</nav>
-    {page==="native"&&nativeOffice&&<NativePlanning/>}
-    {page==="project"&&nativeOffice&&<ProjectStudy/>}
+    {page==="native"&&nativeOffice&&<NativePlanning assignment={handoff}
+      onDraft={working?text=>open("project",{text}):null}/>}
+    {page==="project"&&nativeOffice&&<ProjectStudy office={office} initialBody={handoff?.text}/>}
     {page==="foundry"&&nativeOffice&&<FoundryLab/>}
     {page==="registry"&&nativeOffice&&<OfficeRegistry/>}
     {page==="monday"&&nativeOffice&&<MondayDesk/>}
@@ -154,9 +166,17 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
       pinnedJobs={pinnedJobs} onInspectRepo={onInspectRepo} onVisit={onVisit}
       onReview={onReview} onPin={onPin} onOpenMissionBoard={onOpenMissionBoard}/>}
     {page==="overview"&&<>
-      <PersonaCards people={OPERATORS} selected={selectedOperator} onSelect={setSelectedOperator}/>
+      <PersonaCards people={OPERATORS} selected={selectedOperator} onSelect={setSelectedOperator} working={working}/>
+      {working&&<section className="sovereign-tools local-brief" aria-label="Local brief">
+        <label><strong>Brief for {focusOperator.name}</strong>
+          <textarea rows={2} value={brief} maxLength={8192} onChange={e=>setBrief(e.target.value)}
+            placeholder="What should this role work on? Choose a model and send from Dream Desk."/></label>
+        <button type="button" disabled={!brief.trim()} onClick={e=>{
+          if(e.nativeEvent.isTrusted)open("native",{role:focusOperator.id,idea:brief});
+        }}>Open in Dream Desk</button>
+      </section>}
       <div className="tt-main-grid">
-        <Panel title="Active Mission Grid" eyebrow="THINKTANK CORE / REVIEW-ONLY">
+        <Panel title="Active Mission Grid" eyebrow={working?"THINKTANK CORE / LOCAL BRIEFS":"THINKTANK CORE / REVIEW-ONLY"}>
           <div className="tt-grid-center">
             <div className="tt-hub" aria-label="Conceptual orchestration map; no agents connected">
               <span className="tt-orbit a">◈</span><span className="tt-orbit b">◇</span>
@@ -165,7 +185,7 @@ export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy
             </div>
             <div className="tt-grid-brief">
               <h4>{focusOperator.name}</h4><p>{focusOperator.scope}</p>
-              <span className="tt-quiet">Conceptual operator role, not an active model session.</span>
+              <span className="tt-quiet">{working?"A brief opens an editable prompt. The model runs only when you send it.":"Conceptual operator role, not an active model session."}</span>
               <div className="tt-inline-metrics">
                 <NumberCard value={view.totalRepos??"—"} label="Catalog repos"/>
                 <NumberCard value={view.proposalCount} label="Proposals"/>

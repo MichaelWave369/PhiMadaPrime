@@ -22,7 +22,7 @@ export function installNativeLinks() {
   });
 }
 
-export function NativePlanning() {
+export function NativePlanning({assignment,onDraft}) {
   const [defaults]=useState(readDefaults);
   const [context,setContext]=useState(defaults?.context??8192);
   const [temperature,setTemperature]=useState(defaults?.temperature??3);
@@ -33,8 +33,8 @@ export function NativePlanning() {
   const [completedPrompt,setCompletedPrompt]=useState("");
   const [models,setModels]=useState([]);
   const [model,setModel]=useState("");
-  const [role,setRole]=useState(defaults?.role??"brainc");
-  const [idea,setIdea]=useState("");
+  const [role,setRole]=useState(assignment?.role??defaults?.role??"brainc");
+  const [idea,setIdea]=useState(assignment?.idea??"");
   const [outputTokens,setOutputTokens]=useState(defaults?.outputTokens??4096);
   const [mode,setMode]=useState(defaults?.mode??"cpu");
   const [sessionId,setSessionId]=useState(()=>crypto.randomUUID());
@@ -152,7 +152,7 @@ export function NativePlanning() {
     finally{listening=false;setPartial("");await reloadHistory();setBusy(false);}
   }
   return <section className="tt-panel native-planning">
-    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · v0.2.0</small>
+    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · v0.3.0</small>
       <h3>Dream Desk</h3></header>
     <div className="sovereign-body">
     <div className="sovereign-status">
@@ -222,6 +222,9 @@ export function NativePlanning() {
       <p className="tt-quiet">Dispatch authority: NONE · Merge authority: NONE. Model digest advertised before this request: {receipt.observed_model_digest??"not reported"}.</p>
       {receipt.completion==="STOP_REPORTED"&&receipt.job_receipt&&<div>
         <button type="button" className="tt-primary" disabled={busy} onClick={()=>continueWith(receipt.job_receipt.job_id)}>Continue with this exchange</button>
+        {onDraft&&typeof receipt.response==="string"&&<button type="button" disabled={busy} onClick={e=>{
+          if(e.nativeEvent.isTrusted)onDraft(receipt.response);
+        }}>Draft project document</button>}
         <label>Round Table review objective <input value={reviewObjective} maxLength={900} disabled={busy}
           placeholder="Describe what to review; raw model text is not shared."
           onChange={e=>setReviewObjective(e.target.value)}/></label>
