@@ -1,0 +1,67 @@
+PHIMADAPRIME   /   SOVEREIGN OFFICE   /   0.2.0   /   WINDOWS x64
+Independent WaveLab test kit for PR #94
+
+Unsigned installer candidate. All nine WaveLab gates start NOT TESTED.
+Use a disposable Windows profile first. Do not run setup from inside a ZIP.
+
+1. Verify the delivered ZIP hash against the separate delivery record.
+   Extract all files to a new local folder. Keep this folder and your
+   acceptance record private. Do not disable any OS protections.
+
+2. Read WaveLab-acceptance.md in a text editor before installing. Preserve
+   existing profile data and the earlier installer with PhiMadaPrime closed.
+   Check the backup. Never point an experimental downgrade at live data.
+
+3. Open WaveLab.html locally in a current browser. Use Check file on
+   PhiMadaPrime_0.2.0_x64-setup.exe. Compare it independently with the
+   reference below. Stop on any mismatch, unknown warning or unexpected
+   install location. If you approve this build, run setup interactively.
+   Verify the installed PhiMadaPrime.exe and foundry-worker.exe by selecting
+   them in the worksheet from the directory shown by the shortcut.
+
+4. Launch from the installed shortcut. Start in Dream Desk, with a trusted
+   local-only Ollama service on 127.0.0.1 port 11434 and two different
+   installed text models. Select Conversation and CPU. Leave the public
+   catalog unloaded. Test with synthetic data and follow the procedure.
+   Do not unload models used by someone else. Keep external networking
+   changes local to a supervised test session.
+
+5. Record observations and evidence labels in the worksheet. Save a JSON
+   review before leaving. Reopen the review on a blank worksheet. It will
+   require fresh file verification. Evidence remains local. A report cannot
+   authorize a release. Missing independent evidence keeps a gate open.
+
+Optional local checks
+---------------------
+Use Check-WaveLab.ps1 as described in WaveLab-acceptance.md. An inventory
+is optional. It reads local CIM and Ollama metadata. Use the exact head
+below for -ExpectedHead. The file checker never opens the installer.
+
+If Python 3.12 is already available and you approve an installed worker
+test, close Office first and use PowerShell in the extracted folder.
+
+  $folder = Read-Host 'Folder containing the installed app and worker'
+  python -I .\verify_installed.py --installed "$folder" --report .\specialists.json
+
+This verifies the exact installed EXEs before launching the packaged worker
+on its nine synthetic examples. It checks proposal hashes, scope and explicit
+refusal of an unsupported operation. It never applies the proposals or runs
+the GUI. A worker run cannot qualify the GUI. Use a new report name each time.
+Sampling and documentation-handoff checks are separate. Use the instructions
+in the field procedure and see evidence/engineering.md for scope and limits.
+
+Build identity
+--------------
+https://github.com/MichaelWave369/PhiMadaPrime/pull/94
+https://github.com/MichaelWave369/PhiMadaPrime/actions/runs/49008678745
+PR head   041093c979141c7d85b70e4c20ad8e7590ad9fce
+Merge     adeffd5b96dc1241b45483af00f904864ad76103
+Tree      b6929ceaf647cdabb27ccf83b025f43aca532b4b
+Setup SHA-256
+e2f2209f1863ef8f431fefe4b7310d83de7105477c27c9d2e467344e65f06d32
+
+The separate standalone EXE differs from the installer payload. This kit
+contains only the setup EXE. Check the installed files against the NSIS fields
+in windows-installer-witness.json. SHA256SUMS.txt covers every other file in
+this kit. No profile backups, personal conversations or keys are included.
+The installer includes its original research specialists but no Ollama weights.

@@ -1,0 +1,221 @@
+{
+  "schema": "phimada.sovereign.build.v1",
+  "product": "PhiMadaPrime",
+  "version": "0.2.0",
+  "platform": "windows-x86_64",
+  "source_repository": "MichaelWave369/PhiMadaPrime",
+  "pr": 94,
+  "merge": "adeffd5b96dc1241b45483af00f904864ad76103",
+  "pr_head": "041093c979141c7d85b70e4c20ad8e7590ad9fce",
+  "tree": "b6929ceaf647cdabb27ccf83b025f43aca532b4b",
+  "ci_checkout": "877da384f0625bf67f41c1d4c2b357362447e006",
+  "run": "49008678745",
+  "artifact": {
+    "id": 16632091774,
+    "size_bytes": 56079972,
+    "sha256": "5e1f43964bcce00f85aee62c369f016dc3a343302bdd147c9d02153a29a33002",
+    "expires_at": "2026-12-26T18:25:23Z"
+  },
+  "sha256": {
+    "PhiMadaPrime_0.2.0_x64-setup.exe": "e2f2209f1863ef8f431fefe4b7310d83de7105477c27c9d2e467344e65f06d32",
+    "PhiMadaPrime.exe": "fb4b5dda49b6256500f4e81b0c9e19034732dd186e865aa4a7838935ff790655",
+    "foundry-worker.exe": "77f334640c128a1fb8fc3d5a30d1d9122f67f8632e605f595f54fb092cb94009"
+  },
+  "standalone_sha256": "60ac67d9f76ab58da730aadde49c47985cc93416668c06ebdae0ac7fdd3245a2",
+  "witness_sha256": "09e6723b8bcf7afaf753d458f7dee351d622ee6a236282ffb64034505bf61ffa",
+  "signed": false,
+  "field_accepted": false,
+  "checks": [
+    {
+      "id": 49008678672,
+      "name": "PhiMada Prime CI",
+      "event": "pull_request",
+      "head": "041093c979141c7d85b70e4c20ad8e7590ad9fce",
+      "conclusion": "success"
+    },
+    {
+      "id": 49008678666,
+      "name": "R21 Isolated Chromium Council Preview",
+      "event": "pull_request",
+      "head": "041093c979141c7d85b70e4c20ad8e7590ad9fce",
+      "conclusion": "success"
+    },
+    {
+      "id": 49008678745,
+      "name": "First Office Windows native build",
+      "event": "pull_request",
+      "head": "041093c979141c7d85b70e4c20ad8e7590ad9fce",
+      "conclusion": "success"
+    },
+    {
+      "id": 49008606908,
+      "name": "PhiMada Prime CI",
+      "event": "push",
+      "head": "041093c979141c7d85b70e4c20ad8e7590ad9fce",
+      "conclusion": "success"
+    },
+    {
+      "id": 49010135716,
+      "name": "PhiMada Prime CI",
+      "event": "push",
+      "head": "adeffd5b96dc1241b45483af00f904864ad76103",
+      "conclusion": "success"
+    },
+    {
+      "id": 49010135775,
+      "name": "R21 Isolated Chromium Council Preview",
+      "event": "push",
+      "head": "adeffd5b96dc1241b45483af00f904864ad76103",
+      "conclusion": "success"
+    },
+    {
+      "id": 49010135721,
+      "name": "Publish PhiMada Prime",
+      "event": "push",
+      "head": "adeffd5b96dc1241b45483af00f904864ad76103",
+      "conclusion": "success"
+    }
+  ],
+  "windows_build_jobs": [
+    {
+      "id": 150742291407,
+      "name": "native-core",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Run dtolnay/rust-toolchain@stable",
+          "success"
+        ],
+        [
+          "Run cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib",
+          "success"
+        ],
+        [
+          "Check the fixed ΦEpisteme FT-0 receipt with the independent oracle",
+          "success"
+        ],
+        [
+          "Verify a native synthetic handoff with the independent Python reader",
+          "success"
+        ],
+        [
+          "Run actions/setup-python@v5",
+          "success"
+        ],
+        [
+          "Check the pinned research evidence and reproduce one bounded CPU experiment",
+          "success"
+        ],
+        [
+          "Post Run actions/setup-python@v5",
+          "success"
+        ],
+        [
+          "Post Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    },
+    {
+      "id": 150742291617,
+      "name": "windows",
+      "conclusion": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Preserve exact source line endings on ephemeral Windows runner",
+          "success"
+        ],
+        [
+          "Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Run dtolnay/rust-toolchain@stable",
+          "success"
+        ],
+        [
+          "Run actions/setup-python@v5",
+          "success"
+        ],
+        [
+          "Build and fingerprint pinned PhiBot Rust evaluator",
+          "success"
+        ],
+        [
+          "Prepare pinned original Foundry and test all nine checkpoints",
+          "success"
+        ],
+        [
+          "Package offline Foundry worker and verify packaged inference",
+          "success"
+        ],
+        [
+          "Run npm ci --no-audit --no-fund --ignore-scripts",
+          "success"
+        ],
+        [
+          "Run npm test",
+          "success"
+        ],
+        [
+          "Run cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib",
+          "success"
+        ],
+        [
+          "Compile Windows Office with embedded Foundry runtime pins",
+          "success"
+        ],
+        [
+          "Confirm actual Windows executables",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/setup-python@v5",
+          "success"
+        ],
+        [
+          "Post Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    }
+  ],
+  "qualification": {
+    "status": "NOT TESTED",
+    "machine": "WaveLab",
+    "execution_authority": "none",
+    "accelerator_admission": []
+  }
+}

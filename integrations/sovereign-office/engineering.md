@@ -1,0 +1,19 @@
+# Engineering record · PR 94
+
+The original Actions archive has SHA-256 `5e1f43964bcce00f85aee62c369f016dc3a343302bdd147c9d02153a29a33002`. This kit contains its exact unsigned installer and build witness. The ZIP checksum for this smaller kit differs. The PR source, CI test merge and eventual merge share tree `b6929ceaf647cdabb27ccf83b025f43aca532b4b`. The build ledger lists the three distinct commits, successful jobs, workflow steps and checks. The normal Windows installer bootstrap is 32-bit. Both embedded executable payloads are x64.
+
+## Evidence and limits
+
+- GitHub Windows run 49008678745 passed its native-core and Windows jobs. It built the locked Rust evaluator, exercised the packaged worker, ran native package-bound tests and built Tauri and NSIS. The independent Linux extraction verified each embedded EXE against the build witness. No installed WaveLab desktop session is represented here.
+- Linux developer checks on the candidate source passed 640 JavaScript tests and the Vite production build, 84 Rust tests with 10 opt-in tests ignored, and Python groups with 58, 24, 10 and 1 active tests, plus 5 skipped. Additional worker tests passed all nine original specialist fixtures. The separate evaluator comparison covered ten heads, with a maximum absolute difference of 5.365e-7 or less. Seven built-interface checks used Chromium with simulated desktop IPC. These include public isolation, consent, cancellation, replay and refusal cases.
+- The recovered source initially failed its native-only Episteme navigation assertion. The updated check covers the split menu and native component guard. A separate Episteme browser fixture needed a secure test origin for Web Crypto. Both corrections passed before merge.
+- Three Linux CPU observation sets used isolated synthetic input, loopback Ollama with cloud disabled and distinct model digests. All 18 saved responses replayed exactly. One early analyst and one early critic turn reached a token limit. The last three turns stopped normally. Cancellation settlement took 44, 7 and 38 ms respectively. None confirms the server stopped. See the raw observations. No production prompts or private user profile are present.
+- The bounded sampling exercise matched the independent fixed-point Python reference. The expected held-out error numerator is 13,273 against 167,366 for the training mean, each divided by 720,000. It predicts three normalized sampling targets from five synthetic inputs. This is separate from production models and gives no promotion rights.
+- Project review supports eight fixed file names in a trusted local checkout, a human-confirmed repository identity and one approved isolated Markdown proposal with static checks. No code execution, Git write, commit, merge, publication or general repository CI. This limits workflow C.
+- The v1 history limit remains 64 attempts including failures. Use a separate profile for tests. Do not remove old ledgers. CPU is the default request. GPU or NPU scheduling, actual driver behavior, offline isolation, installation, upgrades, crash recovery and independent acceptance all require host observations. Dashboard residency is not proof of execution placement.
+
+## Independent reproduction
+
+The kit can be assembled from a reviewed checkout containing the acceptance utilities and the exact archived Actions artifact using Python 3.12 and 7-Zip. See the repository procedure. Rebuilding the kit from identical bytes is separate from rebuilding the installer toolchain.
+
+The original engineering directive fingerprint is `525efa0d3e092097085704b3dfa80c2cdcf260958889f9f29169b5f7e9f17477`. The installed acceptance procedure provides the six workflows and nine gates. Preserve test failures, elapsed times, operator decisions and benchmark settings locally. No authority is conveyed by this record.
