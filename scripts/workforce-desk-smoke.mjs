@@ -35,6 +35,10 @@ try{
   };
   const enter=async p=>{
     await p.goto(url);
+    if(await p.evaluate(()=>!!globalThis.isTauri)){
+      await p.getByRole("button",{name:"Directory",exact:true}).click();
+      await p.getByRole("button",{name:"Load public GitHub catalog"}).click();
+    }
     await p.getByRole("button",{name:/Inspect repository: PhiMada Prime|Inspect repository: PhiMadaPrime/i}).first().click();
     await p.getByRole("dialog").waitFor();
   };

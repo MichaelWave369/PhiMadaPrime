@@ -83,7 +83,7 @@ function MissionRows({missions,reviewed,pinned,onReview,onPin,onCopy}){
 export function ThinkTank({rows=[],catalogState="loading",signals={},signalsBusy={},
   missions=[],reviewedJobs={},pinnedJobs={},plan=null,onInspectRepo=()=>{},
   onVisit=()=>{},onReview=()=>{},onPin=()=>{},onClose=()=>{},onOpenMissionBoard=()=>{}}){
-  const [page,setPage]=useState("overview");
+  const [page,setPage]=useState(nativeOffice?"native":"overview");
   const [oriFocus,setOriFocus]=useState(false);
   const [r36Report,setR36Report]=useState(null);
   const [selectedOperator,setSelectedOperator]=useState("brainc");

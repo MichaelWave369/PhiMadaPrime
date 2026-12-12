@@ -22,6 +22,9 @@ pub struct Request {
     pub idea: String,
     pub output_tokens: u32,
     pub mode: DeviceMode,
+    // Omission preserves the exact canonical v1 bytes of existing Dream receipts.
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    pub settings: Option<crate::local_runtime::Settings>,
 }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -95,6 +98,7 @@ fn validate_request(r:&Request)->Res<()> {
     if !valid_id(&r.session_id) || r.model.is_empty() || r.model.len()>160 || r.model.chars().any(char::is_control) {
         return Err("Dream Desk session or installed model identifier refused.".into());
     }
+    if let Some(s)=&r.settings { s.validate(r.output_tokens)?; }
     crate::dream_request_valid(&r.role,&r.idea,r.output_tokens)
 }
 fn slot(dir:&Path,id:&str,kind:&str)->PathBuf { dir.join(format!("{id}.{kind}.json")) }
@@ -125,6 +129,11 @@ fn check_finish(start:&Record<Start>,f:&Finish)->Res<()> {
         return Err("Dream Desk finish does not bind the recorded request and admission.".into());
     }
     if let Some(p)=&f.proposal {
+        if let Some(settings)=&start.data.request.settings {
+            if p["observed_model_digest"]!=settings.digest || p["runtime"]["requested_context_tokens"]!=settings.context {
+                return Err("Dream Desk model or context differs from the reviewed request.".into());
+            }
+        }
         if p["role"]!=start.data.request.role || p["model"]!=start.data.request.model
             || p["requested_tokens"]!=start.data.request.output_tokens
             || p["runtime"]["mode"]!=serde_json::to_value(start.data.request.mode).map_err(|_|"Invalid mode")?
@@ -238,7 +247,7 @@ mod tests {
     const NEXT:&str="00000000-0000-4000-8000-000000000002";
     fn request()->Request {
         Request{session_id:ID.into(),role:"brainc".into(),model:"qwen3:4b".into(),
-            idea:"Synthetic library cards".into(),output_tokens:2048,mode:DeviceMode::Cpu}
+            idea:"Synthetic library cards".into(),output_tokens:2048,mode:DeviceMode::Cpu,settings:None}
     }
     fn tmp()->PathBuf {
         let d=std::env::temp_dir().join(format!("dream-test-{}-{}",std::process::id(),

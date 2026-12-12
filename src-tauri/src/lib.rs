@@ -17,6 +17,7 @@ pub mod round_table;
 pub mod workforce;
 pub mod cognitive_foundry;
 pub mod dream_history;
+pub mod local_runtime;
 pub mod episteme;
 use reqwest::blocking::{Client, Response};
 use serde::{Deserialize, Serialize};
@@ -40,6 +41,7 @@ struct Model {
     remote_model: Option<String>,
     #[serde(default)]
     details: ModelDetails,
+    capabilities: Option<Vec<String>>,
 }
 #[derive(Debug, Default, Deserialize)]
 struct ModelDetails {
@@ -99,6 +101,8 @@ pub struct DreamRuntime {
     pub requested_gpu_layers: Option<u32>,
     pub requested_context_tokens: u32,
     pub request_wall_ms: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_text_ms: Option<u64>,
     pub provider_timing_ns: ProviderTiming,
     pub generation_tokens_per_second: Option<f64>,
     pub provider_reported_residency: Option<ResidentModel>,
@@ -133,7 +137,8 @@ fn role_prompt(role: &str) -> Option<&'static str> {
 
 fn usable(model: &Model) -> bool {
     !model.name.is_empty() && model.name.len() <= 160 && !model.name.chars().any(char::is_control) &&
-    !model.name.to_ascii_lowercase().ends_with(":cloud") &&
+    !model.name.to_ascii_lowercase().contains(":cloud") &&
+    !model.name.to_ascii_lowercase().contains("ollama.com/") &&
     !model.name.to_ascii_lowercase().contains("-cloud") &&
     model.size > 0 && model.digest.len() == 64 &&
     model.digest.bytes().all(|b| b.is_ascii_hexdigit()) &&
@@ -172,8 +177,11 @@ fn local_tags(base: &str) -> Result<Vec<Model>, String> {
     Ok(models)
 }
 
+fn eligible(m:&Model) -> bool {
+    m.size <= 12 * 1024 * 1024 * 1024 && m.capabilities.as_ref().is_none_or(|caps| caps.iter().any(|c|c=="completion"))
+}
 pub fn list_models() -> Result<Vec<String>, String> {
-    Ok(local_tags(BASE)?.into_iter().map(|m|m.name).collect())
+    Ok(local_tags(BASE)?.into_iter().filter(eligible).map(|m|m.name).collect())
 }
 pub fn ollama_observations() -> Result<Vec<office_registry::OllamaObservation>, String> {
     Ok(local_tags(BASE)?.into_iter().map(|m|office_registry::OllamaObservation {
@@ -257,8 +265,8 @@ fn generation_at(base:&str, role:String, model:String, idea:String, output_token
     let m = available.iter().find(|m|m.name==model)
         .ok_or_else(||String::from("Select an installed, non-cloud-labeled model from the current inventory."))?;
     // Provider-advertised model size is only a conservative prefilter, not a RAM fit proof.
-    if m.size > 12 * 1024 * 1024 * 1024 {
-        return Err(String::from("Model exceeds the 12 GiB planning inventory size limit.").into());
+    if !eligible(m) {
+        return Err(String::from("Use a completion model within the 12 GiB planning inventory limit.").into());
     }
     if cancel() {
         return Err(String::from("Canceled before contacting the generation endpoint.").into());
@@ -289,7 +297,7 @@ fn generation_at(base:&str, role:String, model:String, idea:String, output_token
     if !ori && !cancel() {
         receipt.runtime=Some(DreamRuntime {
             provider:"ollama_loopback", mode, requested_gpu_layers:layers,
-            requested_context_tokens:context_tokens, request_wall_ms:took_ms, provider_timing_ns:timing,
+            requested_context_tokens:context_tokens, request_wall_ms:took_ms, first_text_ms:None, provider_timing_ns:timing,
             generation_tokens_per_second:tokens_per_second,
             provider_reported_residency:resident_snapshot(base,&receipt.model,&digest),
         });
@@ -333,7 +341,7 @@ mod tests {
     use super::*;
     use std::{io::{Read, Write}, net::TcpListener, thread};
     fn tag(name: &str, size: u64) -> Model {
-        Model { name:name.into(), size, digest:"a".repeat(64),remote_host:None,remote_model:None,details:ModelDetails::default() }
+        Model { name:name.into(), size, digest:"a".repeat(64),remote_host:None,remote_model:None,details:ModelDetails::default(),capabilities:None }
     }
     #[test] fn local_inventory_filter() {
         assert!(usable(&tag("qwen3:4b", 1024)));

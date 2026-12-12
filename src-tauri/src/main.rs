@@ -37,36 +37,40 @@ async fn native_models() -> Result<Vec<String>, String> {
 }
 
 #[tauri::command]
-async fn native_plan(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String,
-                     role:String, model:String, idea:String, output_tokens:u32, session_id:String,
-                     mode:phimadaprime::DeviceMode) -> Result<Value,String> {
+async fn native_local_models() -> Result<Vec<Value>,String> {
+    tauri::async_runtime::spawn_blocking(phimadaprime::local_runtime::inventory).await
+        .map_err(|_| "Local model observation interrupted.")?
+}
+
+#[tauri::command]
+async fn native_residency(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String,
+                          model:String,digest:String,load:bool)->Result<Value,String>{
     let admission=state.admission.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let root=data_root(&app)?;
+        let root=ori_ipc::root(&app)?;
         let job=admission.begin(&root,Lane::Ollama,&job_id)?;
-        use phimadaprime::dream_history;
-        if let Err(e)=dream_history::reserve(&root,&job_id,dream_history::Request{
-            session_id, role:role.clone(), model:model.clone(), idea:idea.clone(), output_tokens, mode,
-        }) {
-            let receipt=job.finish(Outcome::Failed)?;
-            return Ok(json!({"result":null,"job_receipt":receipt,"error":e}));
-        }
-        let result=phimadaprime::dream_plan(role,model,idea,output_tokens,mode,&||job.cancel_requested());
-        let proposed_outcome=match &result {
-            Ok(_) if job.cancel_requested()=>Outcome::CanceledProviderUnconfirmed,
-            Err(e) if job.cancel_requested() && e.provider_request_attempted=>Outcome::CanceledProviderUnconfirmed,
-            Err(_) if job.cancel_requested()=>Outcome::CanceledBeforeStart,
-            Ok(_)=>Outcome::Succeeded,
-            Err(e) if e.timed_out=>Outcome::TimedOut,
-            Err(_)=>Outcome::Failed,
-        };
-        let error=result.as_ref().err().map(|e|e.message.clone());
-        let receipt=job.finish(proposed_outcome)?;
-        let output=if receipt.outcome==Outcome::Succeeded {result.ok()} else {None};
-        let output=output.map(serde_json::to_value).transpose()
-            .map_err(|_|"Could not encode Dream Desk proposal.")?;
-        dream_history::finish(&root,&job_id,receipt.clone(),output.clone(),error.clone())?;
+        let result=phimadaprime::local_runtime::residency(&model,&digest,load,&||job.cancel_requested());
+        let outcome=if job.cancel_requested(){Outcome::CanceledProviderUnconfirmed}
+            else if result.is_err(){Outcome::Failed}else{Outcome::Succeeded};
+        let receipt=job.finish(outcome)?;
+        let error=result.as_ref().err().cloned();
+        let output=if receipt.outcome==Outcome::Succeeded {result.ok()}else{None};
         Ok(json!({"result":output,"job_receipt":receipt,"error":error}))
+    }).await.map_err(|_|"Model residency task interrupted.")?
+}
+
+#[tauri::command]
+async fn native_plan(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String,
+                     role:String, model:String, idea:String, output_tokens:u32, session_id:String,
+                     mode:phimadaprime::DeviceMode, settings:phimadaprime::local_runtime::Settings,
+                     on_text:tauri::ipc::Channel<String>) -> Result<Value,String> {
+    let admission=state.admission.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let root=ori_ipc::root(&app)?;
+        let request=phimadaprime::dream_history::Request{
+            session_id,role,model,idea,output_tokens,mode,settings:Some(settings),
+        };
+        phimadaprime::local_runtime::run(&root,&admission,&job_id,request,|text|{let _=on_text.send(text);})
     }).await.map_err(|_|"Planning task interrupted.".to_string())?
 }
 
@@ -305,7 +309,7 @@ fn main() {
         .manage(OfficeState::default())
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
-        .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
+        .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_local_models,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
             native_job_cancel,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,

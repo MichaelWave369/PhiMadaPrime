@@ -13,16 +13,17 @@ try {
   await page.addInitScript(()=>{
     window.isTauri=true;
     window.nativeCalls=[];
-    window.__TAURI_INTERNALS__={invoke:async (command,args)=>{
+    window.__TAURI_INTERNALS__={transformCallback:()=>42,invoke:async (command,args)=>{
       window.nativeCalls.push({command,args});
-      if(command==="native_models")return ["qwen3:4b"];
+      if(command==="native_local_models")return [{name:"qwen3:4b",digest:"a".repeat(64)}];
+      if(command==="dream_sessions")return [];
       if(command!=="native_plan")throw Error("Unexpected IPC");
       const number=window.nativeCalls.filter(c=>c.command==="native_plan").length;
-      return {role:args.role,model:args.model,requested_tokens:args.outputTokens,
+      return {job_receipt:{schema:"phimada.admission.receipt.v1",job_id:args.jobId,outcome:"succeeded"},result:{role:args.role,model:args.model,requested_tokens:args.outputTokens,
         generated_tokens:number===1?4096:18,
         completion:["TOKEN_LIMIT_REACHED","STOP_REPORTED","COMPLETION_UNCONFIRMED"][number-1],
         response:number===1?"":number===2?"A complete-looking proposal.":"Unconfirmed ending",
-        dispatch_authority:false,merge_authority:false};
+        dispatch_authority:false,merge_authority:false}};
     }};
   });
   await page.goto("http://127.0.0.1:4173/");
@@ -33,11 +34,11 @@ try {
   assert.equal(await page.getByLabel("Output budget").inputValue(),"4096");
   await page.getByRole("button",{name:"Generate planning proposal"}).click();
   await page.getByText("Incomplete proposal:",{exact:false}).waitFor();
-  await page.getByText("No proposal text returned.",{exact:false}).waitFor();
+  await page.getByText(/Token limit reached \(partial\)/).waitFor();
   await page.getByLabel("Output budget").selectOption("8192");
   await page.getByRole("button",{name:"Generate planning proposal"}).click();
   await page.getByText("Ollama reported a normal stop.",{exact:false}).waitFor();
-  await page.getByText("A complete-looking proposal.").waitFor();
+  await page.locator(".dream-markdown").getByText("A complete-looking proposal.").waitFor();
   await page.getByLabel("Output budget").selectOption("2048");
   await page.getByRole("button",{name:"Generate planning proposal"}).click();
   await page.getByText("Response received, but completion is unconfirmed.",{exact:false}).waitFor();
