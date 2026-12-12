@@ -1,0 +1,37 @@
+PhiMadaPrime 0.2.0  /  PR 94  /  Recovery copy without installer
+
+Use the complete kit if you already have it. This small copy contains the
+same field procedures and checkers, with a separate extraction helper.
+First verify this recovery ZIP against its independent delivery checksum.
+
+1. Extract the recovery ZIP into a NEW local folder.
+2. If you need the installer, use the exact original GitHub Actions archive.
+   https://github.com/MichaelWave369/PhiMadaPrime/actions/runs/49008678745/artifacts/16632091774
+   GitHub may require sign-in. Its listed expiry is 2026-12-26 18:25 UTC.
+   Archive the original ZIP privately while available. A different build
+   requires its own verification and must not be substituted here.
+3. Compare the downloaded Actions ZIP with this SHA-256.
+   5e1f43964bcce00f85aee62c369f016dc3a343302bdd147c9d02153a29a33002
+
+4. From the extracted recovery folder, in PowerShell, after script review:
+
+   $download = Read-Host 'Path to the original Actions ZIP'
+   .\Recover-Installer.ps1 -Artifact "$download"
+
+   This reads the local ZIP, verifies the pinned hash, extracts one fixed
+   entry alongside the worksheet and checks the bytes. It does not install,
+   start a process, download anything or replace an existing file. Local
+   policy takes priority. Manual alternative after ZIP verification is to
+   copy just the following file out of the downloaded archive.
+
+   src-tauri/target/release/bundle/nsis/PhiMadaPrime_0.2.0_x64-setup.exe
+
+5. Verify the extracted installer SHA-256 independently.
+   e2f2209f1863ef8f431fefe4b7310d83de7105477c27c9d2e467344e65f06d32
+
+6. Continue with START-HERE.txt and the independent procedure. For this
+   recovery copy SHA256SUMS.txt covers the supplied files. The separately
+   recovered installer is covered by the digest above and the CI witness.
+
+A setup checksum is not a signature or acceptance result. The candidate
+is unsigned. Do not bypass unexpected warnings or use a live profile first.

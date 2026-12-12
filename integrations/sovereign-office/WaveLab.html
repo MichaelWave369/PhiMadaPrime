@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>WaveLab · Sovereign Office 0.2.0</title>
+<style>
+:root{color-scheme:dark;--paper:#101626;--card:#182337;--stroke:#364862;--sub:#b7c7da;--aqua:#75e6cc;--gold:#ffce80;font:16px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}body{background:var(--paper);color:#f0f6ff;margin:0}main{max-width:1120px;padding:25px clamp(16px,4vw,48px) 60px;margin:auto}
+header,.bar,.row,.file,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--stroke);padding-bottom:16px}
+header b{font:600 14px ui-monospace,monospace;letter-spacing:.09em}header span{color:var(--gold);font-size:14px}
+mark{color:var(--aqua);background:transparent;font:1.55rem Georgia,serif;vertical-align:-.1em}
+h1{margin:22px 0 6px;font-size:clamp(28px,4.5vw,42px);letter-spacing:-.04em;line-height:1.15}
+h2{font-size:20px;margin:24px 0 8px;letter-spacing:-.02em}p{margin:6px 0 13px;color:var(--sub)}
+a{color:var(--aqua)}.bar{margin:20px 0;color:var(--sub);font-size:14px}
+progress{flex:1;min-width:100px;accent-color:var(--aqua);height:11px}
+.panel{border:1px solid var(--stroke);background:var(--card);border-radius:13px;overflow:hidden}
+.row,.file{padding:15px 18px;border-bottom:1px solid var(--stroke)}.row:last-child,.file:last-child{border:none}
+.row>div,.file>div{flex:1 1 285px;min-width:0}small{display:block;font-size:14px;color:var(--sub);margin-top:3px}
+code{font-size:12px;display:block;color:var(--sub);overflow-wrap:anywhere}.index{color:var(--aqua);font:14px ui-monospace,monospace;margin-right:10px}
+select,input,button,.pick{font:inherit;font-size:14px;color:inherit;background:#10192a;border:1px solid #526883;border-radius:7px;padding:10px;max-width:100%}
+select{font-weight:600;width:140px}input[type=text]{flex:1 1 225px;min-width:0}
+button,.pick{cursor:pointer;border-color:#668f9d;padding:10px 14px;font-weight:600}button{background:var(--aqua);color:#101626;border-color:var(--aqua)}
+.pick:hover,button:hover{filter:brightness(1.18)}:focus-visible,.pick:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.pick{position:relative}.pick input{position:absolute;width:1px;height:1px;opacity:0;left:0}
+[data-status="PASS"],.ok{color:var(--aqua)}[data-status="FAIL"],.bad{color:#ff9e9e}[data-status="BLOCKED"]{color:var(--gold)}
+output{font-size:14px;color:var(--gold)}.actions{margin-top:20px}#message{display:block;margin-top:10px}
+@media(max-width:710px){.row>div,.row input,.file>div{flex-basis:100%}.row,.file{gap:10px;padding:14px}select{width:100%}}
+</style></head>
+<body><main>
+<header><b><mark>Φ</mark> &nbsp; PHIMADAPRIME &nbsp; / &nbsp; 0.2.0</b><span>Unsigned candidate · Independent review required</span></header>
+<h1>WaveLab acceptance</h1>
+<p>Review the installed Windows x64 candidate against <a href="WaveLab-acceptance.md">the field procedure</a>. This worksheet works offline. It reads only files you select and never runs them.</p>
+<div class="bar"><strong id="count">0 of 9 gates recorded</strong><progress id="progress" max="9" value="0"></progress><span id="passes"></span></div>
+<h2>Verify the payload</h2>
+<p>First check the ZIP against its independently supplied SHA-256. Select the extracted setup, then the two files from the actual installation directory. The reference is PR #94, build 49008678745. A matching hash never awards a gate.</p>
+<div class="panel" id="files"></div>
+<h2>Nine acceptance gates</h2>
+<p>Record an evidence reference for every decision, including a reason for blocked checks. Use short local labels. Keep private content, paths and credentials out of this record.</p>
+<div class="panel" id="gates"></div>
+<h2>Workflow observations</h2>
+<p>Record each full workflow separately. A narrow capability can succeed while the wider workflow stays blocked.</p>
+<div class="panel" id="workflows"></div>
+<h2>Save a local review</h2>
+<p>No autosave. Export before leaving. Import restores a worksheet into an empty page only. Verify the files again after reopening. All judgments are operator reports. Independent sign-off remains separate.</p>
+<div class="actions">
+<label>Operator reference <input type="text" id="operator" maxlength="60" placeholder="Local reviewer ID"></label>
+<label class="pick">Open saved review<input id="import" type="file" accept=".json" aria-label="Open saved review"></label>
+<button type="button" id="export">Save review JSON</button>
+</div><output id="message" role="status"></output>
+</main>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const build="041093c979141c7d85b70e4c20ad8e7590ad9fce";
+const pins={
+  "PhiMadaPrime_0.2.0_x64-setup.exe":"e2f2209f1863ef8f431fefe4b7310d83de7105477c27c9d2e467344e65f06d32",
+  "PhiMadaPrime.exe":"fb4b5dda49b6256500f4e81b0c9e19034732dd186e865aa4a7838935ff790655",
+  "foundry-worker.exe":"77f334640c128a1fb8fc3d5a30d1d9122f67f8632e605f595f54fb092cb94009"
+};
+const gateList=[
+  ["01","Installation","Verify version, shortcuts, installed files, upgrade and data preservation."],
+  ["02","Local Inference","Stream through the installed GUI using two different local model digests."],
+  ["03","Persistence","Reopen twice. Compare conversations, identity, defaults and event hashes."],
+  ["04","Collaboration","Review independent responses, referenced critique, decision and replay."],
+  ["05","Governance","Test refused paths, network actions and attempted authority expansion."],
+  ["06","Hardware","Require execution evidence per path or explicitly mark it unavailable."],
+  ["07","Offline Operation","Keep loopback, isolate external access, check traffic and repeat local work."],
+  ["08","Recovery","Interrupt an active test. Verify integrity, no duplicate work and no retry."],
+  ["09","Independent Verification","Repeat from the installed package. Keep reviewer and evidence references."]
+];
+const flowList=[
+  ["A","Local conversation","Stream, save, restart and recover."],
+  ["B","Collaborative reasoning","Compare, critique and record a human conclusion."],
+  ["C","Repository engineering","Inspect a test checkout, propose, check, review the diff. Static document checks only."],
+  ["D","Cognitive Foundry","Register, fit on CPU, verify the held-out scores and reopen the separate checkpoint."],
+  ["E","Offline sovereignty","Repeat core workflows without external connectivity."],
+  ["F","Interruption","Verify committed data and the interrupted job across two cold starts."]
+];
+const states=["NOT TESTED","PASS","FAIL","BLOCKED"];
+const nodes=new Map(), checked=new Map();
+const make=(tag,attrs={},text="")=>{const el=document.createElement(tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);el.textContent=text;return el;};
+const message=(s,bad=false)=>{byId("message").textContent=s;byId("message").className=bad?"bad":"";};
+function update(){
+  let count=0,passes=0;
+  for(const [id,{state}] of nodes){
+    state.dataset.status=state.value;
+    if(id.length===2&&state.value!=="NOT TESTED")count++;
+    if(id.length===2&&state.value==="PASS")passes++;
+  }
+  byId("progress").value=count;
+  byId("count").textContent=count+" of 9 gates recorded";
+  byId("passes").textContent=passes+" reported passes · no approval granted";
+}
+for(const [container,rows] of [["gates",gateList],["workflows",flowList]]){
+  for(const [id,title,detail] of rows){
+    const line=make("div",{class:"row"}),label=make("div");
+    label.append(make("span",{class:"index"},id),make("strong",{},title),make("small",{},detail));
+    const state=make("select",{"aria-label":id+" status"});
+    for(const s of states)state.append(make("option",{value:s},s));
+    const note=make("input",{type:"text",maxlength:"300","aria-label":id+" evidence",placeholder:"Evidence reference or blocker"});
+    state.onchange=update;
+    nodes.set(id,{state,note,title});line.append(label,state,note);byId(container).append(line);
+  }
+}
+update();
+for(const [name,sha] of Object.entries(pins)){
+  const line=make("div",{class:"file"}),label=make("div"),picker=make("label",{class:"pick"},"Check file");
+  const file=make("input",{type:"file","aria-label":"Check "+name}),result=make("output",{"aria-live":"polite"},"Unchecked");
+  label.append(make("strong",{},name),make("code",{},sha));picker.append(file);line.append(label,result,picker);byId("files").append(line);
+  file.onchange=async()=>{
+    const f=file.files[0];if(!f)return;
+    checked.delete(name);result.textContent="Checking…";result.className="";file.disabled=true;
+    try{
+      if(!f.size||f.size>80*1024*1024)throw Error();
+      const bytes=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());
+      const digest=Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("");
+      checked.set(name,digest);
+      result.textContent=digest===sha?"SHA-256 matches":"Mismatch · stop";
+      result.className=digest===sha?"ok":"bad";
+    }catch{result.textContent="Cannot check · stop";result.className="bad";}
+    finally{file.value="";file.disabled=false;}
+  };
+}
+function rows(){
+  return Array.from(nodes,([id,{state,note,title}])=>({id,title,status:state.value,evidence:note.value.trim()}));
+}
+const schema="phimada.sovereign.field-review.v1";
+byId("export").onclick=()=>{
+  const entries=rows();
+  for(const e of entries){
+    if(e.status!=="NOT TESTED"&&!e.evidence){
+      nodes.get(e.id).note.focus();return message("Add an evidence reference or reason for "+e.id+".",true);
+    }
+  }
+  if(entries.some(e=>e.status==="PASS")&&Object.keys(pins).some(k=>checked.get(k)!==pins[k])){
+    return message("Check all three files against the reference before recording a pass.",true);
+  }
+  const review={schema,build,created_utc:new Date().toISOString(),operator:byId("operator").value.trim(),
+    field_accepted:false,authority:"none",observed_sha256:Object.fromEntries(checked),entries};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(review,null,2)+"\n"],{type:"application/json"}));
+  const link=make("a",{href:url,download:"WaveLab-review-"+Date.now()+".json"});link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  message("Review export requested. Verify the saved copy. This file cannot authorize release.");
+};
+byId("import").onchange=async event=>{
+  const input=event.target,file=input.files[0];input.value="";
+  if(!file)return;
+  const empty=()=>!byId("operator").value&&rows().every(e=>!e.evidence&&e.status==="NOT TESTED");
+  if(!empty())return message("Save your current observations and use a fresh worksheet.",true);
+  try{
+    if(file.size>64000)throw Error();
+    const r=JSON.parse(await file.text()),expected=rows();
+    if(r.schema!==schema||r.build!==build||r.authority!=="none"||r.field_accepted!==false||
+      !Array.isArray(r.entries)||r.entries.length!==expected.length||typeof r.operator!=="string"||r.operator.length>60||
+      !r.entries.every((e,i)=>e.id===expected[i].id&&e.title===expected[i].title&&states.includes(e.status)&&
+        typeof e.evidence==="string"&&e.evidence.length<=300&&(e.status==="NOT TESTED"||e.evidence.trim()))||!empty())throw Error();
+    for(const e of r.entries){const {state,note}=nodes.get(e.id);state.value=e.status;note.value=e.evidence;}
+    byId("operator").value=r.operator;update();
+    message("Imported operator notes only. Recheck the physical files. No previous hash result is trusted.");
+  }catch{message("Review refused. Check the build, entries and file format.",true);}
+};
+</script></body></html>

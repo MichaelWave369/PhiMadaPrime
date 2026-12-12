@@ -138,6 +138,27 @@ try{
   await native.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
   await assertRoomLabelsFit(native,[1440,1000,600]);
   const rooms=native.getByRole("navigation",{name:"ThinkTank rooms"});
+  // The compact desktop must keep the original operator overview and every fleet room reachable.
+  const fleet=["ThinkTank","Mission Router","Pipeline Factory","PhiBots","Repo Health","Build Queue",
+    "Human Oversight","Ori Council","PocketBrain","Evidence & Trust","Council Provenance",
+    "Three-Brain Ledger","Inference Observatory"];
+  const local=["Dream Desk","Model Foundry","Model Registry","Monday Local","Personality Lab",
+    "ORI Memory","Round Table","Cognitive Foundry","Project review","ΦEpisteme"];
+  const room=name=>rooms.getByRole("button",{name,exact:true});
+  for(const name of local)assert.ok(await room(name).isVisible(),name);
+  await native.getByRole("button",{name:"Show fleet rooms",exact:true}).click();
+  for(const name of fleet){
+    await room(name).click();
+    assert.equal(await room(name).getAttribute("aria-current"),"page",name);
+  }
+  await room("ThinkTank").click();
+  assert.deepEqual(await native.locator(".tt-persona strong").allTextContents(),
+    ["Vessie","Gaia","BrainC","PocketBrain"]);
+  await assertRoomLabelsFit(native,[1440,1000,600]);
+  assert.deepEqual(external,[]);
+  await native.getByRole("button",{name:"Hide fleet rooms",exact:true}).click();
+  assert.equal(await room("Dream Desk").getAttribute("aria-current"),"page");
+  assert.equal(await room("Mission Router").count(),0);
   assert.equal(await rooms.getByRole("button",{name:"ΦEpisteme",exact:true}).count(),1);
   assert.equal(await native.evaluate(()=>officeCalls.some(x=>x.cmd==="episteme_ft0"||x.cmd==="native_project_snapshot")),false);
   await rooms.getByRole("button",{name:"Project review",exact:true}).click();
