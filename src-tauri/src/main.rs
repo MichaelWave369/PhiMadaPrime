@@ -9,6 +9,7 @@ mod monday_ipc;
 mod ori_ipc;
 mod round_ipc;
 mod workforce_ipc;
+mod worktree_ipc;
 mod cognitive_ipc;
 
 #[tauri::command]
@@ -398,6 +399,7 @@ fn main() {
             monday_ipc::native_mpfb_scores,
             ori_ipc::native_ori_view,ori_ipc::native_ori_apply,ori_ipc::native_ori_experiments,
             ori_ipc::native_ori_backup,ori_ipc::native_ori_restore,ori_ipc::native_ori_deliberate,
+            worktree_ipc::native_prepare_worktree,worktree_ipc::native_run_worktree,worktree_ipc::native_worktree_history,
             native_desk_inbox,round_ipc::native_round_list,round_ipc::native_round_open,round_ipc::native_round_create,
             round_ipc::native_round_apply,round_ipc::native_round_run,round_ipc::native_round_probe,
             round_ipc::native_round_packet,round_ipc::native_round_import,

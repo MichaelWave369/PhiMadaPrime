@@ -1,5 +1,7 @@
 //! One operator-confirmed creation. No renderer-supplied path or document bytes.
 //! The documentation worker has no access to this capability.
+#[path = "worktree.rs"]
+pub mod worktree;
 use crate::{
     office_monday::sha,
     ori_memory::{publish_new, read_bounded, safe_meta},
@@ -28,6 +30,7 @@ struct Session {
     enabled: bool,
     generation: u64,
     selected: Option<Selection>,
+    prepared: Option<worktree::Prepared>,
 }
 struct Selection {
     dir: PathBuf,
@@ -103,6 +106,7 @@ impl WorkingOffice {
     pub fn set_enabled(&self, enabled: bool) -> Res<bool> {
         let mut session = self.lock()?;
         session.selected = None;
+        session.prepared = None;
         session.generation += 1;
         session.enabled = enabled;
         Ok(enabled)
@@ -111,6 +115,7 @@ impl WorkingOffice {
     pub fn begin_selection(&self) -> Res<u64> {
         let mut session = self.lock()?;
         session.selected = None;
+        session.prepared = None;
         session.generation += 1;
         Ok(session.generation)
     }
