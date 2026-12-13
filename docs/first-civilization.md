@@ -92,3 +92,7 @@ Both images are Chromium captures with synthetic desktop responses. The name “
 ## Rung 03 · Living Office
 
 [Implementation, limitations, evidence and WaveLab procedure](living-office.md). Both floors share the same session-only simulation. Real activity comes from loaded desk records and explicitly requested monitoring.
+
+## Rung 04 · The Infinite Tinkerer
+
+[CRT controls, verification and limits](tinkerer.md). Window-local presence and messages are independent of native permissions. Persistent world state remains a future rung.

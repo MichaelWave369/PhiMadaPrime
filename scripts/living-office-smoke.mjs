@@ -34,9 +34,24 @@ try{
   const calls=()=>page.evaluate(()=>window.calls);
   const office=page.locator(".hq"),pose=page.locator(".hq-picker strong");
   await page.goto(url);
+  const crt=page.locator(".crt");
+  await button("▣ Tinkerer CRT · Offline").click();
+  await button("Go online").click();
+  await crt.locator("textarea").fill("Hello <script> no permission");
+  await button("Transmit to cards").click();
+  await button("Entire office").click();
+  await crt.locator("textarea").fill("All hands · Bring your next idea to the Round Table.");
+  await button("Transmit to cards").click();
+  await crt.getByLabel("Office humor").check();
+  await crt.getByText(/Fictional chatter/).waitFor();
+  if(process.env.CRT_SHOT)await crt.screenshot({path:process.env.CRT_SHOT});
+  await button("Go offline").click();
+  await button("▣ Tinkerer CRT · Offline").click();
   await button("Living Office").click();
   await button("Desk 01 · Agent 01").press("Enter");
   await page.getByLabel("Worker name",{exact:true}).waitFor();
+  await page.locator(".card-radio summary").click();
+  assert.match(await page.locator(".card-radio").innerText(),/Hello <script>/);
   await page.keyboard.press("Escape");
   await button("Outdoor patio").click();
   await button("Pause walks").click();
@@ -94,5 +109,5 @@ try{
   assert.match(await pose.innerText(),/At desk/);
   assert.deepEqual(await calls(),[]);
   assert.deepEqual(failures,[]);
-  console.log("PASS Living Office routes, seat limits, privacy, pause, reduced motion, inbox lamps, monitor consent, Round Table navigation, mobile, theme and restart.");
+  console.log("PASS Tinkerer CRT, transmissions, Living Office routes, seat limits, privacy, pause, reduced motion, inbox lamps, monitor consent, Round Table navigation, mobile, theme and restart.");
 }finally{await browser.close();}

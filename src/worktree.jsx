@@ -26,6 +26,7 @@ function Receipt({row}){
       {check("forbiddenAbsent","Excludes",m.forbidden)}
       {check("jsonObject","Valid JSON object")}
     </tbody></table>
+    <p>Recorded approval · operator checkbox and native confirmation for this private copy only.</p>
     <p>Private copy verified. Your checkout is unchanged. Project tests did not run.</p>
     <details><summary>Evidence · {digest.slice(0,12)}</summary>
       <p>Under the Office profile, open <code>worktrees-v1\{digest}</code>. Preserve the entire folder.</p>

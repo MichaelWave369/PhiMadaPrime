@@ -1,0 +1,13 @@
+.crt{margin:14px auto;padding:clamp(8px,2vw,22px);background:#282334;color:#f9ebd8;border:1px solid #90745b;border-radius:16px;overflow-wrap:anywhere;max-width:1020px;font:14px/1.5 system-ui}
+.crt-screen{background:#141f20;color:#b7c8c5;box-shadow:inset 0 0 30px #000;border:9px ridge #b6a992;border-radius:20px;padding:16px 5%;font:14px/1.5 monospace}
+.crt-screen[data-lit=true]{background:repeating-linear-gradient(#0a261e 0 3px,#0b3024 3px 4px);color:#91ffbe;text-shadow:0 0 7px #61f89c55}
+.crt h3{font:bold clamp(19px,3vw,34px) monospace;color:inherit;letter-spacing:.06em;margin:14px 0}
+.crt-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.crt-grid,.crt-desks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px;margin-top:16px}
+.crt-desks{grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr));gap:5px;margin:12px 0}
+.crt button{color:inherit;background:#161824;border:1px solid #87748e;border-radius:6px;padding:7px;cursor:pointer;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.crt button:disabled{opacity:.55;cursor:default}
+.crt button[aria-pressed=true],.crt button:enabled:hover{background:#ffe1a1;color:#2e2031}
+.crt textarea{display:block;box-sizing:border-box;width:100%;padding:10px;background:#15141e;color:white;margin:6px 0}
+.crt p,.card-radio p{white-space:pre-wrap;overflow-wrap:anywhere}
+.crt summary,.card-radio summary{cursor:pointer;color:#f5cc83}
