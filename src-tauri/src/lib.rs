@@ -20,6 +20,7 @@ pub mod dream_history;
 pub mod local_runtime;
 pub mod project_snapshot;
 pub mod working_office;
+pub mod desk_inbox;
 pub mod sampling_lab;
 pub mod episteme;
 use reqwest::blocking::{Client, Response};

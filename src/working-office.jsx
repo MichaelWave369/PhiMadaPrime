@@ -19,8 +19,8 @@ export function OfficeMode({office,onChange}){
       <span>Working Office</span><i aria-hidden="true"/>
     </button>
     <p id="office-scope">{office.enabled
-      ?"On for this session. Project review can create one new document per approval."
-      :"Checkouts are read only. Turn on for local briefs and document creation."}</p>
+      ?"On for this session. Save tasks and review changes. Each new document needs approval."
+      :"Checkouts are read only. Turn on for desk inboxes, local briefs and document creation."}</p>
     {error&&<small role="alert">{error}</small>}
   </section>;
 }

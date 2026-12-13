@@ -235,6 +235,15 @@ fn native_set_working_office(state:tauri::State<'_,OfficeState>, enabled:bool)->
 }
 
 #[tauri::command]
+async fn native_desk_inbox(app:tauri::AppHandle,state:tauri::State<'_,OfficeState>,
+    request:Option<phimadaprime::desk_inbox::Request>)->Result<phimadaprime::desk_inbox::Board,String>{
+    let office=state.working.clone();
+    tauri::async_runtime::spawn_blocking(move||{
+        phimadaprime::desk_inbox::inbox(&office,&ori_ipc::root(&app)?,request)
+    }).await.map_err(|_|"Task update interrupted. Reload before retrying.")?
+}
+
+#[tauri::command]
 async fn native_create_document(app:tauri::AppHandle,state:tauri::State<'_,OfficeState>,
     approval:phimadaprime::working_office::Approval)->Result<Option<Value>,String>{
     if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err(){
@@ -389,7 +398,7 @@ fn main() {
             monday_ipc::native_mpfb_scores,
             ori_ipc::native_ori_view,ori_ipc::native_ori_apply,ori_ipc::native_ori_experiments,
             ori_ipc::native_ori_backup,ori_ipc::native_ori_restore,ori_ipc::native_ori_deliberate,
-            round_ipc::native_round_list,round_ipc::native_round_open,round_ipc::native_round_create,
+            native_desk_inbox,round_ipc::native_round_list,round_ipc::native_round_open,round_ipc::native_round_create,
             round_ipc::native_round_apply,round_ipc::native_round_run,round_ipc::native_round_probe,
             round_ipc::native_round_packet,round_ipc::native_round_import,
             workforce_ipc::native_workforce_list,workforce_ipc::native_workforce_propose,

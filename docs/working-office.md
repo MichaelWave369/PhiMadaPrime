@@ -1,4 +1,4 @@
-# Working Office · 0.3.1 Windows x64 candidate
+# Working Office · 0.4.0 Windows x64 candidate
 
 **Field decision held.** Start with synthetic data in a disposable standard Windows profile. Preserve the prior installer and verify a closed-app backup of both Office profile directories, exports and external ledgers before any upgrade. Never point this rehearsal at a production checkout. The existing application identifier and data formats stay in place.
 
@@ -21,6 +21,21 @@ The preview uses the desktop interface in Chromium with synthetic desktop servic
 - Names default to Agent 01 through Agent 12. BrainC is the initial role. Saving a profile writes only a display name and role locally under a numbered key. Workers share the existing role options and local model picker. The app never sends the display name, the room or repository contents with a brief. Only the role and the operator's editable text are staged. The workflow grants no background execution or new repository access.
 - Independent check for gates 01, 03, 05 and 07. With the network isolated, confirm that twelve distinct figures and the entire template load. Open every person with Enter and close with Escape. Check focus returns and every assigned computer opens the correct repository. Save a synthetic name and role on desk 08, filter the projects, switch floors where available, restart twice and verify the same worker settings. Confirm the early launch makes no model requests. Switch on Working Office, prepare a synthetic brief and verify its role and text before sending. Relaunch and verify the unsent brief and Working Office permission do not return. Visit all 23 ThinkTank rooms. The web catalog has no name editor or native execution controls.
 
+## Operation First Employee
+
+![Task inbox with simulated assignments and an isolated test profile](first-employee-inbox.jpg)
+
+1. Turn on **Working Office**, choose a worker, enter a brief, then choose **Save to inbox**. Open **Task inbox** in the sidebar for all desks or filter by desk. The recorded name and role stay with the task when profiles or floors change. Open counts include held tasks. Queued, Active, On hold and Archived are operator labels. Archiving does not cancel a running job. Reopen an archived task to return it to the queue.
+2. Choose **Open in Dream Desk**, check your settings and send explicitly. Link the reply only after a normal stop. The native check requires a recorded reply matching the task session, role and exact brief. If interrupted after a successful save, reopen Dream Desk from the task and select the matching desk task in history. Review the reply before linking. A link retains the job ID and finish digest. It grants no execution rights.
+3. Choose **Start a Round Table**, review or rewrite the shared objective (1,200 UTF-8 bytes), then choose **Create linked table** and **Open linked table**. Only the objective is copied into the session. Request one turn each from two different ORI roles, for example analyst and skeptic. Preview and confirm each. Record a human review citing the two finished event numbers. Choose **Link human review to task** while this is the latest event. Both contributions must report normal stops. Resolve pending turns and disagreements first. Different roles can share a model. Accept, decline and defer are historical judgments only.
+4. Choose **Compare source** or read a linked reply and choose **Review as proposed source**. Explicitly select a checkout and file. Edit the proposed full text or replace the draft with the untrusted reply. **Preview changes** shows the snapshot HEAD, original and proposed SHA-256, and numbered lines. No source write, execution or export is available. The comparison uses the inspected snapshot only. Select the checkout again to check disk changes. Drafts are discarded on file change, mode exit or navigation. Limits are 64 KiB per side, 4,096 split lines, 512 line edits and a 150 ms diff budget. Mixed line endings are refused.
+
+### Independent checks for the new controls
+
+- In a disposable offline profile, assign one synthetic brief per desk, change a name, hold, archive and reopen tasks. Compare all 12 assignments after two cold starts. Verify read-only startup, an unchanged prior profile, and no automatic model calls or repeated jobs. Keep the inbox private. It is plaintext in the local Office profile under `desk-inbox-v1`, with up to 96 tasks and 512 append-only events. Archival retains history. The digest chain checks consistency and cannot authenticate the operator or detect removal of an entire suffix without a separately retained head.
+- Test stale updates from two windows, mismatched and partial replies, a repeated review, a one-role review and an unresolved turn. Expect refusal. Verify the saved evidence after restarting, including one interrupted handoff. If a Round Table was created before the link persisted, retry only with the original objective. Never remove a record to force a retry.
+- Compare a Windows CRLF file and independently check the proposed digest. Verify the entire checkout and index remain unchanged. Keep the one-document approval tests separate. Source edits, worktree creation, project test execution, Git commits, unattended scheduling and hardware admission are outside this build.
+
 ## Identify the candidate independently
 
 Use the **PhiMadaPrime-Windows-x64-unsigned** artifact from the reviewed PR's Windows run. Check the external SHA-256 of the ZIP before extraction, then compare its `windows-installer-witness.json` with GitHub's PR head, run, checkout tree and external installer hash. The PR merge checkout can have a different commit ID. Use the NSIS installer in `src-tauri\target\release\bundle\nsis`. The standalone executable can have different bytes. Stop on unexplained warnings or mismatches. Never bypass OS protections.
@@ -34,7 +49,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $archive
 $folder = Read-Host 'Extracted folder containing windows-installer-witness.json'
 $head = Read-Host 'Reviewed 40-character pull request head'
 $verify = @{
-    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.3.1_x64-setup.exe'
+    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.4.0_x64-setup.exe'
     Witness = Join-Path $folder 'windows-installer-witness.json'
     ExpectedHead = $head
 }
@@ -46,11 +61,11 @@ $installed = Read-Host 'Actual folder containing the installed app and worker'
 
 ## Independent WaveLab acceptance
 
-Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.3.1** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
+Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.4.0** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
 
 | Gate | WaveLab | Evidence required |
 | --- | --- | --- |
-| 01 Installation | NOT TESTED | Version 0.3.1, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
+| 01 Installation | NOT TESTED | Version 0.4.0, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
 | 02 Local Inference | NOT TESTED | Two distinct compatible model digests through the installed GUI, normal stop and raw response |
 | 03 Persistence | NOT TESTED | Existing history, settings, identities and event heads after two restarts. Checkout access resets both times |
 | 04 Collaboration | NOT TESTED | Independent participant turns, referenced critique, human review and replay in Round Table |

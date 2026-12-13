@@ -1,5 +1,6 @@
 import React,{useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
+import {AttachEvidence} from "./desk-inbox.jsx";
 import {nativeOffice} from "./native-planning.jsx";
 
 const LIMIT=12;
@@ -37,9 +38,10 @@ function excerpt(row){
   for(const c of t){const bytes=utf8.encode(c).length;if(length+bytes>1000)break;prefix+=c;length+=bytes;}
   return prefix+" [reference excerpt truncated]";
 }
-export function RoundTable(){
-  const [sessions,setSessions]=useState(null),[view,setView]=useState(null);
-  const [notice,setNotice]=useState("Load the local desk to discover saved sessions.");
+export function RoundTable({assignment,inbox}){
+  const linked=assignment?.view;
+  const [sessions,setSessions]=useState(null),[view,setView]=useState(linked??null);
+  const [notice,setNotice]=useState(linked?"Task session replayed. No participant called.":"Load the local desk to discover saved sessions.");
   const [title,setTitle]=useState(""),[objective,setObjective]=useState("");
   const [mode,setMode]=useState("note"),[text,setText]=useState(""),[decision,setDecision]=useState("defer");
   const [refs,setRefs]=useState(""),[role,setRole]=useState(""),[input,setInput]=useState("");
@@ -157,6 +159,15 @@ export function RoundTable(){
       <h4>{view.title}</h4><p>{view.objective}</p>
       <p>Session <code>{view.id}</code> · Head <code>{view.head}</code> · Remaining turns: {view.remaining}</p>
       <button type="button" onClick={click(()=>open(view.id))} disabled={busy}>Reload and replay</button>
+      {inbox&&linked&&view.id===assignment.id&&<section className="round-task">
+        <h4>Desk {assignment.desk} · {assignment.worker}</h4>
+        <p>Request separate turns from two ORI roles. Record a human review citing their finished event numbers. Both must report a normal stop. Roles may share a model. A review adds no permissions.</p>
+        <AttachEvidence key={view.head} inbox={inbox} link={assignment}
+          action={{kind:"review",roundHead:view.head}}
+          disabled={busy||pending!=null||view.rows.at(-1)?.event?.kind!=="review"||!!view.openDisagreements?.length}>
+          Link human review to task
+        </AttachEvidence>
+      </section>}
       <h4>Participant status</h4>
       <button type="button" onClick={click(probe)} disabled={busy}>Probe local participant availability</button>
       {observed&&<dl><dt>Paired Monday Local</dt><dd>{Array.isArray(observed.monday)?(observed.monday.join(", ")||"No eligible advertised models"):"Not confirmed"}</dd>
@@ -173,7 +184,8 @@ export function RoundTable(){
       </section>}
       <h4>Discussion and session replay</h4>
       <p>{view.openDisagreements?.length?"Unresolved disagreements: "+view.openDisagreements.map(n=>"#"+n).join(", ")+". Record an explicit review referencing a disagreement to resolve or defer it.":"No unresolved disagreements are recorded."}</p>
-      {rows.length===0?<p>No recorded turns or decisions.</p>:<ol>{rows.slice(shown*LIMIT,(shown+1)*LIMIT).map(row=><li key={row.seq}><strong>#{row.seq} · {key(row.event?.kind??"event")}</strong>{eventText(row)&&<p>{eventText(row)}</p>}
+      {rows.length===0?<p>No recorded turns or decisions.</p>:<ol>{rows.slice(shown*LIMIT,(shown+1)*LIMIT).map(row=><li key={row.seq}><strong>#{row.seq} · {key(row.event?.kind??"event")}</strong>
+        {row.event?.contribution&&<span> · {view.rows.find(r=>r.seq===row.event.turn)?.event?.role}</span>}{eventText(row)&&<p>{eventText(row)}</p>}
         {row.event?.contribution&&<p>Origin: {key(row.event.contribution.origin)} · {row.event.contribution.model??"model not reported"} · {key(row.event.contribution.completion??"completion unconfirmed")}</p>}
         {row.event?.reply&&<p>Unsigned attribution: {row.event.reply.author}; identity unverified.</p>}
         <details><summary>Evidence, attribution and decision details</summary><p>Event hash <code>{row.head}</code></p><pre>{JSON.stringify(row.event,null,2)}</pre></details></li>)}</ol>}

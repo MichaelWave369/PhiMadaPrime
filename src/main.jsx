@@ -9,6 +9,7 @@ import { ChiefOfStaff, SignalInspector, WingRibbon } from "./office-parts.jsx";
 import { MissionBoard } from "./mission-board.jsx";
 import { RepoNervePanel } from "./reponerve.jsx";
 import { XiRoomDesk } from "./xi-room.jsx";
+import {useDeskInbox,InboxDialog} from "./desk-inbox.jsx";
 import {TeamFloor} from "./team-desk.jsx";
 import {OfficeMode} from "./working-office.jsx";
 import {OfficeMonitor} from "./office-monitor.jsx";
@@ -201,12 +202,19 @@ function DetailPanel({ repo, evidence, plan, audit, signal, cohort,
 
 function App() {
   const [office,setOffice] = useState({enabled:false,revision:0});
+  const inbox=useDeskInbox(nativeOffice&&office.enabled);
   const [rows, setRows] = useState(KNOWN_EXAMPLES);
   const [catalogState, setCatalogState] = useState(nativeOffice ? "local" : "loading");
   const [floor, setFloor] = useState(1);
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState(TABS[0]);
   const [deskBrief, setDeskBrief] = useState(null);
+  function visitDesk(assignment){
+    if(!nativeOffice||!office.enabled)return;
+    inbox.close();
+    setDeskBrief({...assignment,revision:office.revision,visit:crypto.randomUUID()});
+    setActiveTab("ThinkTank");setBoardOpen(false);
+  }
   const floorVisible = ["Directory","Signals","Coverage","Contracts"].includes(activeTab);
   useEffect(() => {if(activeTab!=="ThinkTank")setDeskBrief(null);},[activeTab]);
   const [selectedId, setSelectedId] = useState(null);
@@ -488,7 +496,7 @@ function App() {
   }
   useEffect(() => {
     function keypress(e) {
-      if (document.querySelector(".worker-card[open]") || selected || boardOpen || activeTab === "Φ World" || activeTab === "ThinkTank" || activeTab === "Xi-Room" || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (document.querySelector(".worker-card[open],.inbox-dialog[open]") || selected || boardOpen || activeTab === "Φ World" || activeTab === "ThinkTank" || activeTab === "Xi-Room" || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
       if (e.key === "ArrowRight" && activeFloor < floors) setFloor(f => Math.min(floors, f + 1));
       if (e.key === "ArrowLeft" && activeFloor > 1) setFloor(f => Math.max(1, f - 1));
     }
@@ -536,6 +544,9 @@ function App() {
           <div className="sidebar-head"><strong>FLEET TRANSMISSIONS</strong>
             <small>COMMAND TOWER</small></div>
           {nativeOffice&&<OfficeMode office={office} onChange={setOffice}/>}
+          {nativeOffice&&office.enabled&&<button type="button" className="inbox-launch" onClick={()=>inbox.open()}>
+            Task inbox <span>{inbox.error?"Check":inbox.board?inbox.count()+" open":"…"}</span>
+          </button>}
           <nav className="side-tabs" aria-label="Side panel">
             {TABS.map(tab => <button type="button" key={tab} aria-pressed={activeTab === tab}
               className={activeTab === tab ? "selected" : ""} onClick={() => {
@@ -690,7 +701,8 @@ function App() {
           {(!floorVisible||boardOpen)&&banner}
           {activeTab === "Xi-Room" ? <XiRoomDesk /> : activeTab === "RepoNerve" ? <RepoNervePanel catalog={rows} catalogState={catalogState} /> :
             activeTab === "Φ World" ? <TrustWorldLab /> : activeTab === "ThinkTank" ?
-            <ThinkTank office={office} initialBrief={deskBrief} rows={rows} catalogState={catalogState} signals={signals}
+            <ThinkTank key={deskBrief?.visit} office={office} initialBrief={deskBrief}
+              inbox={office.enabled&&deskBrief?.revision===office.revision?inbox:null} rows={rows} catalogState={catalogState} signals={signals}
               signalsBusy={signalsBusy} missions={missions} reviewedJobs={reviewedJobs}
               pinnedJobs={pinnedJobs} plan={plan}
               onInspectRepo={repoId => {
@@ -716,12 +728,9 @@ function App() {
               onVisit={jumpToRepo}
               onClose={() => { setBoardOpen(false); setActiveTab("Directory"); }} /> :
             <>
-              <TeamFloor stations={stations} working={office.enabled} floor={activeFloor} signals={signals}
+              <TeamFloor inbox={inbox} stations={stations} working={office.enabled} floor={activeFloor} signals={signals}
                 onRoom={room=>{setActiveTab(room);setBoardOpen(false);}}
-                onBrief={assignment=>{
-                  if(!nativeOffice||!office.enabled)return;
-                  setDeskBrief(assignment);setActiveTab("ThinkTank");setBoardOpen(false);
-                }}
+                onBrief={visitDesk}
                 renderProject={(repo,i)=><Desk repo={repo} position={i+1} evidence={evidence[repo?.name]}
                   signal={signals[repo?.id]} cohort={coverage?.byRepo[repo?.name]} onSelect={selectDesk}/>}/>
               {banner}
@@ -732,6 +741,7 @@ function App() {
                 onRetry={retryPublishedCoverage} />
               <ChiefOfStaff plan={plan} audit={audit} signals={signals} onJump={jumpToRepo} />
             </>}
+          {nativeOffice&&office.enabled&&inbox.panel&&<InboxDialog inbox={inbox} onVisit={visitDesk}/>}
           <footer className="main-footer">
             <span>12 STATIONS PER FLOOR · {(query ? filtered.length : rows.length)} RECORDS SHOWN</span>
             <span data-testid="phimada-deployed-revision"

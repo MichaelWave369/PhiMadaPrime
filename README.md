@@ -1,6 +1,8 @@
 # ΦMada Prime
 
-[Working Office 0.3.1 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
+[Working Office 0.4.0 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
+
+**Operation First Employee** adds [persistent desk inboxes, linked Dream Desk replies, multi-role Round Table reviews and in-memory source comparisons](docs/working-office.md#operation-first-employee). Tasks stay on this PC. Status changes never dispatch work.
 
 The desktop opens the illustrated office locally with read-only checkout access. Choose a worker to see their profile, a computer to inspect a project or the center console to open ThinkTank and Dream Desk. Turn on **Working Office** in the sidebar to open all 23 rooms, brief a role and review one new local document at a time. Every creation needs a separate Windows confirmation. The public catalog remains read-only. The unsigned candidate requires independent field testing.
 

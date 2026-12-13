@@ -87,6 +87,14 @@ fn pin_directories(dir: &Path) -> Res<Vec<fs::File>> {
 }
 
 impl WorkingOffice {
+    // Serialize local task updates with switching the office back to read only.
+    pub(crate) fn while_enabled<T>(&self, f: impl FnOnce() -> Res<T>) -> Res<T> {
+        let session = self.lock()?;
+        if !session.enabled {
+            return Err("Turn on Working Office to access the task inbox.".into());
+        }
+        f()
+    }
     fn lock(&self) -> Res<MutexGuard<'_, Session>> {
         self.0
             .lock()
