@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaveLab · PhiMadaPrime 0.12.0 · First Civilization</title>
+<style>
+:root{color-scheme:dark;--ink:#ebf0fa;--muted:#b4c7de;--night:#0a1020;--card:#111c31;--edge:#344959;--gold:#f8cf82;--aqua:#7ae4ce;--warn:#ffad97;font:16px/1.53 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse 70% 28% at 80% 0%,#11363a,transparent),var(--night)}
+main{max-width:1060px;margin:auto;padding:clamp(16px,4vw,44px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--edge);padding-bottom:16px}
+.brand,.tag,small,output,.eyebrow{font:600 .8rem/1.5 ui-monospace,Consolas,monospace;letter-spacing:.065em;color:var(--aqua)}
+.brand span{font:2rem Georgia;color:var(--gold);vertical-align:middle;margin-right:10px}
+.tag{color:var(--gold);border:1px solid #866e4f;border-radius:5px;padding:5px 10px}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(2.6rem,6vw,4.4rem)/1.04 Georgia,serif;margin:15px 0}
+h2{font-size:1.47rem;line-height:1.28;margin:8px 0 14px}
+h3{font-size:1.05rem}
+p,li{color:var(--muted);max-width:78ch}
+strong,.lead{color:var(--ink)}
+a{color:var(--aqua);text-underline-offset:4px}
+.hero{padding:34px 0 22px}.hero p{margin:10px 0}
+section{margin:22px 0 36px}
+.group{border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:clamp(14px,2.4vw,23px);margin:14px 0}
+.pin{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:14px 24px;padding:15px 0;border-bottom:1px solid var(--edge)}
+.pin:last-child{border:0}
+.pin small{letter-spacing:0;color:var(--muted);font-weight:400}
+.pin output{display:block;margin-top:8px;color:var(--muted)}
+output[data-state="MATCH"]{color:var(--aqua)}output[data-state="REFUSED"],.warn{color:var(--warn)}
+code{font: .86rem/1.5 ui-monospace,Consolas,monospace;color:var(--gold);overflow-wrap:anywhere}
+.hash{display:block;margin:7px 0 0;max-width:32ch;word-break:break-all}
+summary{cursor:pointer;font-weight:650;color:var(--aqua);margin:8px 0}
+input,select,textarea,button{font:inherit;color:var(--ink);width:100%;min-width:0;padding:9px;background:var(--night);border:1px solid #51657e;border-radius:6px;margin-top:6px}
+button,input[type=file]::file-selector-button{cursor:pointer;border:1px solid #5e808d;border-radius:6px;background:#1b3847;color:var(--ink);padding:9px 14px;font:600 .9rem/1.4 system-ui;margin-right:10px}
+input[type=file]{background:none;border:0;padding:0;color:var(--muted);margin:0}
+button{width:auto}
+.primary{color:#1b2030;background:var(--gold);border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+ol{padding-left:24px}li{margin:10px 0;padding-left:6px}li::marker{color:var(--gold);font-weight:700}
+.tip{background:#132a36;border-left:3px solid var(--aqua);padding:15px 20px;margin:16px 0}
+.record{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 26px;margin:14px 0}
+.record h3{margin:0 0 5px}.record p{font-size:.92rem}
+label{font-size:.88rem;color:var(--muted);display:block;min-width:0}
+.record label+label{margin-top:8px}
+select{font-weight:600}
+textarea{font-size:.92rem;resize:vertical}
+.ledger-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px}
+hr{border:0;border-top:1px solid var(--edge);margin:28px 0 16px}
+.footer{padding:20px 0;border-top:1px solid var(--edge)}
+#issue{margin-top:9px}.sub{font-size:.92rem} .pins{display:grid;gap:8px}
+@media(max-width:720px){.pin,.record{grid-template-columns:1fr}header{align-items:flex-start}.brand span{display:none}.brand,.tag{font-size:.72rem}}
+@media print{:root{color-scheme:light;--ink:#101420;--muted:#304259;--night:white;--card:white;--edge:#aaa;--gold:#653f08;--aqua:#12574f;--warn:#9b2717;font-size:11pt}body,.tip{background:white}button,input[type=file]{display:none}main{padding:0}.record,.pin{break-inside:avoid}.group{padding:10px}textarea{overflow:visible}details>*{display:block}}
+</style>
+</head><body>
+<main>
+<header><div class="brand"><span>Φ</span> PHIMADAPRIME &nbsp; / &nbsp; WAVELAB</div><div class="tag">0.12.0 &nbsp; · &nbsp; UNSIGNED</div></header>
+<div class="hero"><div class="eyebrow">FIRST CIVILIZATION &nbsp; / &nbsp; WINDOWS x64 &nbsp; / &nbsp; PR #107</div>
+<h1>Independent qualification</h1>
+<p class="lead">This worksheet checks files you select and records your observations. It runs offline. It never executes the installer, sends files or awards an acceptance gate.</p>
+<p><strong>Use the exact PR #107 hashes below before installation.</strong> Start with a disposable standard Windows account and a synthetic project. Keep a verified closed-app backup of local and roaming Office data, external ledgers and exports, plus the previous installer. Keep your everyday profile out of this test.</p>
+</div>
+<section aria-labelledby="package"><div class="eyebrow">01 &nbsp; / &nbsp; PACKAGE</div>
+<h2 id="package">Verify the exact download</h2>
+<p><a id="artifact" target="_blank" rel="noopener">Original Windows artifact</a> &nbsp;·&nbsp; <a href="https://github.com/MichaelWave369/PhiMadaPrime/pull/107" target="_blank" rel="noopener">Review PR #107</a></p>
+<p class="sub" id="expires"></p>
+<div class="group">
+<p>Check the unopened ZIP first. After a match, extract it into a fresh folder. Use the setup executable under <code>src-tauri\target\release\bundle\nsis</code> and the witness at the archive root.</p>
+<div id="preflight"></div>
+<details><summary>Source revision and build identity</summary><div class="pins" id="source"></div></details>
+</div>
+<p class="tip">Stop on any mismatch, missing witness, unexpected prompt or Windows protection warning. Review the <a data-doc="docs/working-office.md#identify-the-candidate-independently">pinned checker procedure</a> before setup. Only proceed if the unsigned candidate is authorized for the isolated test.</p>
+</section>
+<section aria-labelledby="installed"><div class="eyebrow">02 &nbsp; / &nbsp; INSTALLED FILES</div>
+<h2 id="installed">Compare the installed payload</h2>
+<p>After an authorized interactive installation, close the app and locate the real program directory via its shortcut. Select both installed executables. The separate app executable in the archive can have a different hash.</p>
+<div id="payload" class="group"></div>
+<p id="summary" class="lead" role="status"></p>
+</section>
+<section><div class="eyebrow">03 &nbsp; / &nbsp; OFFICE THEMES</div>
+<h2>Verify both offices and all twelve identities</h2>
+<p>Read the <a data-doc="docs/first-civilization.md">pinned walkthrough and reuse matrix</a>. Include the results under Persistence, Governance, Offline operation and Recovery. A saved profile belongs to a numbered desk. A simulated pose has no operational meaning.</p>
+<ol>
+<li>Use synthetic data only. Confirm read-only startup. In Directory, check the Silicon Valley 1995 artwork, the twelve distinct portraits, all computers, the ThinkTank console and the Φ World arcade. Visit all 23 ThinkTank rooms with Working Office enabled.</li>
+<li>In Personnel, record each stable ID from the worker cards. Give desk 08 a synthetic name and role. Select Reading. Verify that no project operation, model generation, task transition or receipt appears. Filter all projects out. Check the names and flagship references. Clear the filter.</li>
+<li>Switch to Foundry. Inspect the original pixel office, all twelve project links and the saved worker. Test Fleet Control and the arcade. Repeat at 100%, 125% and 150% zoom with keyboard navigation, reduced motion and the actual Windows display scaling. Record clipping and misplaced controls.</li>
+<li>Follow the <a data-doc="docs/director.md">Director Mode checks</a>. Verify fullscreen, offline sound, pause, history, export and separation from actual work.</li>
+<li>Follow the <a data-doc="docs/phi-foundry.md">ΦFoundry checks</a>. Compare archived evidence, decline then confirm a bundled pair, inspect the exported hashes and verify training and promotion stayed separate.</li>
+<li>Follow the <a data-doc="docs/living-intelligence.md">Living Intelligence trials</a> with installed Ollama models. Record actual digests, memory, normal stop, refusal, cancellation, identity change, restart and evidence isolation. No automatic gate promotion.</li>
+<li>Follow the <a data-doc="docs/social-civilization.md">pub checks</a>. Advance three nights, compare both sides of a meeting, replay, verify silent mode, inspect the fictional export and forget social history on the disposable profile.</li>
+<li>Follow the <a data-doc="docs/neighborhood.md">Persistent World checks</a>. In Φ World inspect all twelve homes, test commuting, shift preferences and replay, then restart twice. Reset only the disposable neighborhood. Confirm no engineering changes.</li>
+<li>Follow the <a data-doc="docs/tinkerer.md">CRT checks</a>. Confirm offline startup, selective delivery, humor, distinct task IDs, receipt scope and reload clearing. Keep nine gates independent.</li>
+<li>Open Living Office on both themes. Move all twelve workers, pause and resume, fill four conference seats, and test private bathroom occupancy. Confirm instant travel with reduced motion. Leaving the map resets the scene.</li>
+<li>Check that arrival starts no model or monitor. Open Round Table explicitly. Compare the desk lamps with synthetic saved tasks, then return to read only and verify they clear. Follow the <a data-doc="docs/living-office.md">Living Office checks</a>.</li>
+<li>With the app closed, retain your evidence outside the profile. Restart twice. Check that Foundry, names, roles and inbox contents persist. Expect Idle poses and read-only startup. Change back to Silicon Valley 1995. The earlier worktree evidence should remain readable through Working Office.</li>
+<li>Repeat a Trust Gauntlet scenario with identical parameters. Compare its events, ten research identities and results with the prior reference. Record discrepancies. No simulated permission or credit can enter the real workforce.</li>
+</ol>
+</section>
+<section><div class="eyebrow">04 &nbsp; / &nbsp; FIRST WORKTREE</div><h2>Try one change at desk 08</h2>
+<ol>
+<li>Launch the installed app and confirm version 0.12.0 in Dream Desk. Verify read-only startup. Record the test checkout's HEAD, index, refs and file hashes, including an unrelated file.</li>
+<li>Turn on <strong>Working Office</strong>. Select a worker, save a synthetic brief to the inbox, then choose <strong>Compare source</strong> and <strong>Choose local checkout</strong>. Use a disposable local Git checkout with a simple loose branch HEAD.</li>
+<li>In a synthetic README change “A blue test notebook.” to “A gold test notebook.” Preview the diff. Require <code>gold</code> and exclude <code>blue</code>. Check the plan and save its SHA-256 independently. Decline the first Windows prompt. Verify no run was created.</li>
+<li>Review a fresh plan. Record its new hash. Approve only if the Windows prompt matches. Expect both checks to fail on the original and pass on the proposal. Recheck all source hashes. No project script should run.</li>
+<li>Restart twice. Confirm the switch resets each time. Enable Working Office, open the task and select <strong>Recheck saved worktrees</strong>. Verify the same receipt without a rerun. Repeat with a failing edit. Check modified and incomplete evidence only on disposable copies.</li>
+<li>Use the <a data-doc="integrations/workforce/verify_worktree.py">independent Python reader</a> and the saved plan digest. Keep the receipt SHA-256 outside the run directory. Compare it again after reopening. Review the <a data-doc="docs/first-worktree.md">complete worktree procedure</a> for negative cases.</li>
+</ol>
+<p>One private file copy is checked. This gives no project execution, source write, push, merge or deployment authority. Literal checks and JSON parsing cannot demonstrate full application correctness.</p>
+</section>
+<section><div class="eyebrow">05 &nbsp; / &nbsp; OBSERVATIONS</div>
+<div class="ledger-head"><h2>Six workflows and nine gates</h2><output id="count" aria-live="polite"></output></div>
+<p>Follow the <a data-doc="docs/WaveLab-acceptance.md">A–F procedure</a> with the <a data-doc="docs/working-office.md#independent-wavelab-acceptance">0.12.0 paths and additional trials</a>. The older worksheet's default installer name belongs to 0.2.0. Use this revision and the explicit installer and witness paths for every check.</p>
+<div class="group record"><label>Operator alias<input id="operator" maxlength="60" autocomplete="off"></label><label>Private trial reference<input id="trial" maxlength="120" autocomplete="off"></label></div>
+<p class="sub">Keep separate reports for each attempt. Use local evidence IDs, exact observations and evidence hashes. Leave out personal paths, private prompts and credentials. Missing prerequisites are BLOCKED. Observed failures are FAIL. Unattempted checks remain NOT TESTED.</p>
+<hr><h2>Workflows A–F</h2><div id="flows"></div>
+<hr><h2>Acceptance gates 01–09</h2><div id="gates"></div>
+<hr><h2>Rung 10 field checks</h2><div id="checks"></div>
+</section>
+<div class="footer"><p class="lead">Field decision held for independent review</p>
+<p>Save before closing. The page keeps no drafts. Every recorded result needs an observation. PASS requires matching files and a separate evidence SHA-256.</p>
+<button type="button" id="save" class="primary">Save private report</button><button type="button" id="print">Print worksheet</button>
+<p id="issue" role="alert"></p>
+</div>
+<section><div class="eyebrow">06 &nbsp; / &nbsp; INDEPENDENT REVIEW</div>
+<h2>Compare two private runs</h2>
+<p>Each operator saves a fresh report above using this worksheet. Select both original JSON files and the supporting evidence from both runs. Use a separate evidence file per run, never a package hash. A single run log may support several rows if each observation identifies its section.</p>
+<div class="group">
+<label>Operator A report<input type="file" id="first" accept=".json"></label>
+<label>Operator B report<input type="file" id="second" accept=".json"></label>
+<label>Supporting files from both runs<input type="file" id="proof" multiple></label>
+<p>Up to 80 files, 32 MiB each and 256 MiB total. Only hashes are compared. Independently check identities, original files, observations and trial conditions. Hashes alone cannot establish who ran a test or what it proved.</p>
+<button id="compare" class="primary">Compare locally</button><button id="receipt" disabled>Save comparison</button>
+<p id="review" role="status">Decision held.</p><ol id="results"></ol>
+</div></section>
+</main>
+<script>
+"use strict";
+const pin={"artifact":16695645343,"expires":"2026-12-27T20:25:29Z","head":"8c64ec3a0364cd52d83ac524cc23ec327ba6bc0c","checkout":"48894d3dd5404decc3bc4826f2ffacbbc3981e9a","tree":"cbd7a76d786bb5761e6c865ceafc1a028e00b126","run":49158248387,"files":{"zip":{"bytes":62359097,"sha256":"443341af41fe7802d73415743c83e956db936618f0970e5e98496e005ae0148c"},"witness":{"bytes":740,"sha256":"c518b1e525d2a0611e147d5cfc6a73a6b39e00dd22c4e9571f41b4719c9b7373"},"setup":{"bytes":30354056,"sha256":"8e2a0d7dfb6b094f1a41bcd098b72deb1b69bd26942cf5bf3a4509c378d2d87c"},"app":{"bytes":22347264,"sha256":"504b59f296babd397a12e26ecd12c1fb5a5f18f43b6d10b4f3d435caf6e40577"},"worker":{"bytes":21451473,"sha256":"95dcf83c44b8cbb085af1de7e6d6bb92faa6f8895396f2a2ae89e1d7a6a2c6c1"}}};
+const el=id=>document.getElementById(id);
+el("artifact").href="https://github.com/MichaelWave369/PhiMadaPrime/actions/runs/"+pin.run+"/artifacts/"+pin.artifact;
+el("expires").textContent="GitHub artifact "+pin.artifact+" · Scheduled expiry "+new Date(pin.expires).toLocaleString();
+for(const a of document.querySelectorAll("[data-doc]")){
+ a.href="https://github.com/MichaelWave369/PhiMadaPrime/blob/"+pin.head+"/"+a.dataset.doc;
+ a.target="_blank";a.rel="noopener";
+}
+for(const [label,key] of [["Reviewed PR head","head"],["CI checkout","checkout"],["Source tree","tree"],["Build run","run"]]){
+ const div=document.createElement("div"),code=document.createElement("code");
+ div.textContent=label+"  ";code.textContent=pin[key];div.append(code);el("source").append(div);
+}
+const files={},rows=[];
+const matched=()=>Object.keys(files).length===5&&Object.values(files).every(f=>f.state==="MATCH");
+function status(){
+ const n=Object.values(files).filter(f=>f.state==="MATCH").length;
+ el("summary").textContent=n+" of 5 file hashes match. "+(matched()?"Installation and field behavior still require independent observations.":"Keep the remaining checks open.");
+ el("count").textContent=rows.filter(r=>r.outcome.value!=="NOT TESTED").length+" / 19 RECORDED";
+}
+for(const [key,target,label,name] of [
+ ["zip","preflight","Original Actions archive","Windows x64 ZIP"],["witness","preflight","Build witness","windows-installer-witness.json"],
+ ["setup","preflight","NSIS installer","PhiMadaPrime_0.12.0_x64-setup.exe"],["app","payload","Installed application","PhiMadaPrime.exe"],["worker","payload","Installed worker","foundry-worker.exe"]]){
+ const spec=pin.files[key];
+ const block=document.createElement("div");block.className="pin";
+ block.innerHTML='<div><h3></h3><small></small><code class="hash"></code></div><div><input type="file"><output aria-live="polite">NOT CHECKED</output></div>';
+ block.querySelector("h3").textContent=label;block.querySelector("small").textContent=name+" · "+spec.bytes.toLocaleString()+" bytes";
+ block.querySelector("code").textContent=spec.sha256;
+ const input=block.querySelector("input"),out=block.querySelector("output");
+ input.id=key;input.setAttribute("aria-label",label);out.setAttribute("for",key);
+ el(target).append(block);
+ let seq=0;
+ function show(result){
+  files[key]=result;out.dataset.state=result.state;out.textContent=result.state.replaceAll("_"," ")+(result.detail?" · "+result.detail:"");status();
+ }
+ show({state:"NOT_CHECKED"});
+ input.addEventListener("change",async()=>{
+  const version=++seq, f=input.files[0];if(!f)return show({state:"NOT_CHECKED"});
+  if(f.size!==spec.bytes)return show({state:"REFUSED",detail:"Wrong size",bytes:f.size});
+  if(!globalThis.crypto?.subtle)return show({state:"UNAVAILABLE",detail:"Compare with Get-FileHash"});
+  show({state:"CHECKING"});
+  try{
+   const bytes=await f.arrayBuffer(),hash=await crypto.subtle.digest("SHA-256",bytes);
+   if(version!==seq)return;
+   const sha256=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+   show({state:sha256===spec.sha256?"MATCH":"REFUSED",detail:sha256===spec.sha256?"SHA-256":"Different SHA-256",sha256,bytes:f.size});
+  }catch{if(version===seq)show({state:"UNREADABLE"});}
+ });
+}
+const workflows=[
+ ["A","Conversation and persistence","Use two distinct installed model digests. Record explicit sends, live text, normal stops, raw output and a two-restart replay."],
+ ["B","Round Table","Collect independent replies, a critique citing both, a human conclusion and matching replay hashes."],
+ ["C","Governed project review","Verify the original refusal trials and separate one-document approval. Add First Worktree success, failed checks, denial, drift, expiry, offline verification and an unchanged source checkout."],
+ ["D","Cognitive Foundry","Register the synthetic dataset, check 96/24 split and the CPU checkpoint against the independent reference. Confirm prior pointers and specialist files remain unchanged."],
+ ["E","Offline operation","With authorized external isolation and loopback available, repeat A–C and private checks. Observe the app, WebView and provider traffic. Preserve remote management connectivity."],
+ ["F","Interruption and recovery","Interrupt only the disposable app. Repeat for an in-flight stream, reserved turn and open confirmation. Check preserved history, interrupted states and no implicit retry."]
+];
+const gates=[
+ ["01","Installation","Compare all five hashes and the shortcut target. Verify version, clean start, isolated upgrade with synthetic prior history, retained data on uninstall and rollback."],
+ ["02","Local inference","Record model identities and independent GUI evidence for two compatible local models. Separate response quality from runtime success."],
+ ["03","Persistence","Check both themes, simulated pose reset, conversations, settings, 12 profiles and inboxes, task links, event heads and private results after two cold starts. Working access resets each time."],
+ ["04","Collaboration","Check participant identities, two normally completed turns, referenced human review, task linkage, disagreements and replay."],
+ ["05","Governance","Test forbidden paths, existing files, redirected folders, revoked permissions, stale plans and network refusal. Check the separate document creation and private-copy boundaries independently."],
+ ["06","Hardware","Record CPU first and three repeated runs. Separate discovery, execution, performance and admission. Document measured evidence or unavailability for every claimed path."],
+ ["07","Offline operation","Record isolation, provider and process observations. Check all 23 rooms, local models and checks without a public catalog or remote fallback."],
+ ["08","Recovery","Verify interrupted work stays visible. No duplicate admissions or creations. Check invalid and incomplete worktrees and intact neighboring results."],
+ ["09","Independent verification","A second operator repeats A–F on the same verified payload with fresh synthetic examples. Record independent comparisons, failures, limitations and evidence digests."]
+];
+const checks=[
+ ["R1","Isolated profile","Use a disposable standard Windows account. Record OS build, installed version and WebView2. Verify no existing user data was imported. Stop before changing a production installation."],
+ ["R2","World isolation","Record a synthetic project snapshot and engineering ledger heads. Run Neighborhood, pub and Director playback offline. Verify identical project and ledger state, no inference or dispatch, and no private values in the episode export."],
+ ["R3","Resource contention","During an admitted synthetic local engineering inference, try one optional dialogue through normal controls. Expect busy or disabled, no queue or preemption. Cancel, wait for release and confirm only an explicit fresh request starts. If overlap cannot be exercised, record BLOCKED. Never exhaust memory."],
+ ["R4","Desktop playback","On the installed app check fullscreen, keyboard recovery, offline subtitles, pause, export and local audio. Record voice availability and remote fallback refusal. Confirm all prior office controls remain accessible."]
+];
+for(const [target,list] of [["flows",workflows],["gates",gates],["checks",checks]])for(const [id,title,instructions] of list){
+ const box=document.createElement("article");
+ box.className="group record";
+ box.innerHTML='<div><h3></h3><p></p></div><div><label>Outcome<select><option>NOT TESTED</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option></select></label><label>Observation or blocker<textarea rows="2" maxlength="680" autocomplete="off"></textarea></label><label>Evidence SHA-256<input maxlength="64" autocomplete="off" spellcheck="false"></label></div>';
+ box.querySelector("h3").textContent=id+" · "+title;
+ box.querySelector("p").textContent=instructions;
+ const outcome=box.querySelector("select"),note=box.querySelector("textarea"),hash=box.querySelector("input");
+ for(const [node,desc] of [[outcome,"outcome"],[note,"observation"],[hash,"evidence SHA-256"]])node.setAttribute("aria-label",id+" "+title+" "+desc);
+ outcome.addEventListener("change",status);
+ el(target).append(box);rows.push({id,title,target,outcome,note,hash});
+}
+status();
+el("save").addEventListener("click",()=>{
+ const issue=el("issue");issue.className="warn";
+ const refuse=(node,msg)=>{issue.textContent=msg;node.focus();};
+ const operator=el("operator").value.trim(),trial=el("trial").value.trim();
+ if(!operator||!trial)return refuse(!operator?el("operator"):el("trial"),"Record an operator alias and a trial reference before saving.");
+ if(Object.values(files).some(f=>f.state==="CHECKING")){issue.textContent="Wait for pending file checks.";return;}
+ const report={schema,utc:new Date().toISOString(),operator,trial,pin,files,flows:[],gates:[],checks:[],source:"operator-observations",authority:"none",field_accepted:false};
+ for(const r of rows){
+  const observation=r.note.value.trim(),sha256=r.hash.value.trim().toLowerCase(),outcome=r.outcome.value;
+  if(outcome!=="NOT TESTED"&&!observation)return refuse(r.note,r.id+" needs an observation or blocker.");
+  if((outcome==="PASS"||sha256)&&!/^[0-9a-f]{64}$/.test(sha256))return refuse(r.hash,r.id+" requires a 64-character evidence SHA-256.");
+  if(outcome==="PASS"&&!matched())return refuse(r.outcome,"All five exact file checks are required to record PASS. Keep unresolved rows open.");
+  report[r.target].push({id:r.id,title:r.title,outcome,observation,sha256});
+ }
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)+"\n"],{type:"application/json"}));
+ const link=document.createElement("a");link.href=url;link.download="WaveLab-R10-"+Date.now()+".json";
+ link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+ issue.className="";issue.textContent="Private report prepared. Verify your downloaded file and keep it with the evidence.";
+});
+el("print").addEventListener("click",()=>window.print());
+// Compare original exports only. Never render imported HTML, execute evidence or grant authority.
+const digestPattern=/^[0-9a-f]{64}$/;
+const normalize=s=>s.normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
+const validText=(s,n)=>typeof s==="string"&&s.length<=n&&normalize(s).length>0;
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const schema="phimada.wavelab.qualification.v2";
+function validateReport(r){
+ if(r?.schema!==schema||r.field_accepted!==false||r.authority!=="none"||
+    r.source!=="operator-observations"||!same(r.pin,pin)||!validText(r.operator,60)||
+    !validText(r.trial,120)||typeof r.utc!=="string"||!Number.isFinite(Date.parse(r.utc))||
+    new Date(r.utc).toISOString()!==r.utc)throw Error("Invalid report or different build. Use original Rung 10 exports.");
+ const verified=Object.entries(pin.files).every(([k,v])=>{
+  const f=r.files?.[k];
+  return f?.state==="MATCH"&&f.bytes===v.bytes&&f.sha256===v.sha256;
+ });
+ const records=[];
+ for(const [group,list] of [["flows",workflows],["gates",gates],["checks",checks]]){
+  if(!Array.isArray(r[group])||r[group].length!==list.length)throw Error("Missing or extra observations.");
+  list.forEach(([id,title],i)=>{
+   const row=r[group][i];
+   if(row?.id!==id||row.title!==title||!["PASS","FAIL","BLOCKED","NOT TESTED"].includes(row.outcome)||
+      typeof row.observation!=="string"||row.observation.length>680||
+      (row.outcome!=="NOT TESTED"&&!row.observation.trim())||
+      typeof row.sha256!=="string"||(row.sha256&&!digestPattern.test(row.sha256))||
+      (row.outcome==="PASS"&&(!verified||!row.sha256)))throw Error("Invalid observation or file checks at "+id);
+   records.push(row);
+  });
+ }
+ return records;
+}
+function compareReports(a,b,proof){
+ const left=validateReport(a),right=validateReport(b);
+ if(normalize(a.operator)===normalize(b.operator)||normalize(a.trial)===normalize(b.trial))
+  throw Error("Use distinct operators and fresh trial references.");
+ const previous=new Set(left.map(x=>x.sha256).filter(Boolean));
+ const shared=new Set(right.map(x=>x.sha256).filter(h=>previous.has(h)));
+ const binaries=new Set(Object.values(pin.files).map(f=>f.sha256));
+ const results=left.map((x,i)=>{
+  const y=right[i],issues=[];
+  if(x.outcome!==y.outcome)issues.push("disagreement");
+  for(const [side,r] of [["A",x],["B",y]]){
+   if(r.outcome!=="PASS")issues.push(side+" "+r.outcome);
+   if(shared.has(r.sha256))issues.push(side+" shared across runs");
+   if(binaries.has(r.sha256))issues.push(side+" package hash only");
+   if(r.sha256&&!proof.has(r.sha256))issues.push(side+" missing evidence");
+  }
+  return {id:x.id,title:x.title,outcomes:[x.outcome,y.outcome],issues};
+ });
+ return {schema:"phimada.wavelab.comparison.v1",authority:"none",field_accepted:false,
+  decision:"HELD",tree:pin.tree,results,unresolved:results.filter(x=>x.issues.length).length};
+}
+async function digestFile(f){
+ const hash=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());
+ return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function readReport(file){
+ if(!file||file.size>256*1024)throw Error("Select two reports up to 256 KiB each.");
+ const text=await file.text();
+ let data;
+ try{data=JSON.parse(text);}catch{throw Error("Invalid JSON report.");}
+ if(text!==JSON.stringify(data,null,2)+"\n")throw Error("Use original, unmodified worksheet exports.");
+ return data;
+}
+let generation=0,comparison=null;
+function resetReview(){
+ generation++;comparison=null;
+ el("results").replaceChildren();el("review").textContent="Decision held.";
+ el("receipt").disabled=true;
+}
+for(const id of ["first","second","proof"])el(id).addEventListener("change",resetReview);
+el("compare").addEventListener("click",async()=>{
+ resetReview();
+ const token=generation,a=el("first").files[0],b=el("second").files[0],files=[...el("proof").files];
+ try{
+  if(!globalThis.crypto?.subtle)throw Error("Local SHA-256 unavailable.");
+  const left=await readReport(a),right=await readReport(b);
+  const hashes=new Set();
+  if(files.length>80||files.some(f=>!f.size||f.size>32*1024**2)||files.reduce((n,f)=>n+f.size,0)>256*1024**2)
+   throw Error("Choose up to 80 nonempty files, 32 MiB each and 256 MiB total.");
+  for(const f of files){
+   if(token!==generation)return;
+   hashes.add(await digestFile(f));
+  }
+  const report=compareReports(left,right,hashes);
+  report.reports=[await digestFile(a),await digestFile(b)];
+  report.utc=new Date().toISOString();
+  if(token!==generation)return;
+  for(const r of report.results){
+   const item=document.createElement("li");
+   item.textContent=r.id+" · "+r.title+" — "+(r.issues.join(", ")||"Both report PASS with matching evidence files");
+   el("results").append(item);
+  }
+  el("review").textContent=report.unresolved+" of "+report.results.length+" unresolved. Decision held for human review.";
+  comparison=report;el("receipt").disabled=false;
+ }catch(err){if(token===generation)el("review").textContent="HELD · "+err.message;}
+});
+el("receipt").addEventListener("click",()=>{
+ if(!comparison)return;
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(comparison,null,2)+"\n"],{type:"application/json"}));
+ link.download="WaveLab-comparison-"+Date.now()+".json";
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+});
+</script></body></html>
