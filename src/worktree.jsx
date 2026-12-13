@@ -1,6 +1,31 @@
+import {followup} from "./implementation.mjs";
+import {Save} from "./mission.jsx";
 import React,{useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import "./worktree.css";
+function Followup({row,context}){
+  const [desk,choose]=useState(0);
+  const [head,setHead]=useState(null);
+  const {inbox,profiles,task}=context;
+  const plan=followup(row,task);
+  if(!plan)return null;
+  const options=profiles.map((p,i)=>({p,n:i+1})).filter(({n})=>plan.repair||n!==task.desk);
+  const selected=options.find(x=>x.n===desk);
+  return <section className="wt-next" aria-label="Implementation follow-up">
+    <h4>{plan.repair?"Request a repair":"Request peer verification"}</h4>
+    <p>{plan.repair?"Choose a desk to investigate the failed checks.":"Choose another desk. Check model independence separately."} Only the brief below will be shared.</p>
+    <label>Destination desk <select value={desk} disabled={inbox.busy} onChange={e=>{
+      choose(Number(e.target.value));setHead(inbox.board?.head);
+    }}>
+      <option value={0}>Select a desk…</option>
+      {options.map(({n,p})=><option key={n} value={n}>{n} · {p.name} · {p.role}</option>)}
+    </select></label>
+    {selected&&<><pre>{plan.brief}</pre>
+      {head!==inbox.board?.head?<p role="alert">Inbox changed. Recheck saved worktrees.</p>:
+        <Save key={desk} inbox={inbox} profile={selected.p} desk={desk} brief={plan.brief}/>}
+    </>}
+  </section>;
+}
 
 function scoped(p){
   return /^[a-f0-9]{64}$/.test(p?.digest)&&p.manifest?.schema==="phimada.first-worktree.v1"&&
@@ -9,7 +34,7 @@ function scoped(p){
     p.manifest.maxFiles===1&&p.manifest.maxFileBytes===65536&&p.manifest.maxRuns===32&&p.manifest.budgetMs===5000&&
     ["network","credentials","shell","checkoutWrite","projectTests"].every(k=>p.manifest[k]===false);
 }
-function Receipt({row}){
+function Receipt({row,context}){
   const {digest,manifest:m,report:r}=row;
   const titles={improved:"Proposal passed · original failed",already_passed:"Both versions passed",failed:"Proposal failed"};
   if(row.state!=="verified"||!scoped(row)||r?.manifestSha!==digest||r.authority!=="none"||!Object.hasOwn(titles,r.outcome))
@@ -37,10 +62,11 @@ function Receipt({row}){
       <p>Approved {new Date(r.approvedMs).toLocaleString()}</p>
       <p>Task <code>{m.taskId}</code></p>
     </details>
+    {context&&<Followup row={row} context={context}/>}
   </article>;
 }
 
-export function RunHistory({taskId}){
+export function RunHistory({taskId,context}){
   const [rows,setRows]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
   async function read(e){
     if(!e.nativeEvent.isTrusted||busy)return;
@@ -56,7 +82,7 @@ export function RunHistory({taskId}){
     {rows&&<button type="button" onClick={()=>setRows(null)}>Hide results</button>}
     {error&&<p role="alert">{error}</p>}
     {rows?.length===0&&<p role="status">No saved worktrees{taskId?" for this task":""}.</p>}
-    {rows?.map(row=><Receipt key={row.digest} row={row}/>)}
+    {rows?.map(row=><Receipt context={context} key={row.digest} row={row}/>)}
   </section>;
 }
 
