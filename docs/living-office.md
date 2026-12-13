@@ -1,6 +1,6 @@
 # Living Office · 0.6.0
 
-In Directory choose **Living Office** on either theme. Select a worker and choose a destination below the map. Select **Main office** to return. The number on a vehicle or sprite matches the worker card. Rooms count reservations from departure. Arrows indicate travel. Seat buttons select occupants.
+In Directory choose **Living Office** on either theme. Click a desk, sprite or vehicle to open its profile. To travel, select a worker and choose a destination below the map. Select **Main office** to return. The number on a vehicle or sprite matches the worker card. Rooms count reservations from departure. Arrows indicate travel. Seat buttons select occupants.
 
 ![Living Office with two simulated conference seats and a full private stall](living-office.jpg)
 

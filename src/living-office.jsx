@@ -48,6 +48,13 @@ export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,z
   function choose(i){
     select(i);inspect(state.people[i].room);say("");
   }
+  function profileTarget(i,x,y,w,h,kind){
+    const title=kind+" "+number(i)+" · "+profiles[i].name;
+    return <button type="button" className="hq-target" key={kind+i}
+      title={title} aria-label={title}
+      style={{left:x/11+"%",top:y/5.52+"%",width:w/11+"%",height:h/5.52+"%"}}
+      onClick={()=>{choose(i);onProfile(i);}}/>;
+  }
   function visit(id){
     inspect(id);say("");
     if(active.room===id)return;
@@ -81,6 +88,12 @@ export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,z
     <div className="hq-scroll" tabIndex={0} role="region" aria-label="Scrollable headquarters map">
       <div className="hq-stage" style={{width:zoom+"%",minWidth:880*zoom/100}}>
         <Headquarters state={state} selected={index} signals={signals}/>
+        {ROOMS[0].seats.map(([x,y],i)=>profileTarget(i,x-31,y-62,64,73,"Desk"))}
+        {state.people.map(({room,path,pos:[x,y]},i)=>{
+          if(!path.length&&(room==="office"||room==="bath"))return null;
+          return x<440&&y>=404?profileTarget(i,x-32,y-44,64,80,"Vehicle")
+            :profileTarget(i,x-20,y-55,40,64,"Worker");
+        })}
         {ROOMS.map(r=><button type="button" key={r.id} aria-pressed={view===r.id}
           style={{left:(r.x+6)/11+"%",top:(r.y+5)/5.52+"%",width:(r.width-12)/11+"%"}}
           onClick={()=>visit(r.id)}>

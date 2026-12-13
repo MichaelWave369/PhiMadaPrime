@@ -35,6 +35,9 @@ try{
   const office=page.locator(".hq"),pose=page.locator(".hq-picker strong");
   await page.goto(url);
   await button("Living Office").click();
+  await button("Desk 01 · Agent 01").press("Enter");
+  await page.getByLabel("Worker name",{exact:true}).waitFor();
+  await page.keyboard.press("Escape");
   await button("Outdoor patio").click();
   await button("Pause walks").click();
   const snapshot=await page.locator(".hq-map").innerHTML();
@@ -48,6 +51,10 @@ try{
     await worker.selectOption(String(i+1));
     await button(room).click();
   }
+  await button("Worker 02 · Agent 02").click();
+  await page.getByLabel("Worker name",{exact:true}).waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await office.locator('[aria-label^="Worker 09"]').count(),0);
   await worker.selectOption("11");
   await button("Bathroom").click();
   await page.getByText(/Room full/).waitFor();

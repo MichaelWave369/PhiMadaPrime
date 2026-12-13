@@ -28,3 +28,6 @@
 @keyframes hq-signal{to{filter:drop-shadow(0 0 5px #ffdc78)}}
 @media(prefers-reduced-motion:reduce){.hq-glow{animation:none}}
 @media(max-width:600px){.hq-picker label,.hq-picker div{flex:1 1 65%}.hq-picker select{display:block;margin:5px 0 0}.hq{padding:8px}}
+
+.hq-stage button.hq-target{padding:0;background:transparent;border:0;min-height:0;min-width:0;box-shadow:none}
+.hq-stage button.hq-target:is(:hover,:focus-visible){outline:2px solid #ffe394;outline-offset:-2px;background:#fff6bb20}
