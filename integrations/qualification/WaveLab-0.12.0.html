@@ -60,6 +60,18 @@ hr{border:0;border-top:1px solid var(--edge);margin:28px 0 16px}
 <p class="lead">This worksheet checks files you select and records your observations. It runs offline. It never executes the installer, sends files or awards an acceptance gate.</p>
 <p><strong>Use the exact PR #107 hashes below before installation.</strong> Start with a disposable standard Windows account and a synthetic project. Keep a verified closed-app backup of local and roaming Office data, external ledgers and exports, plus the previous installer. Keep your everyday profile out of this test.</p>
 </div>
+<section aria-labelledby="resume-title">
+<div class="eyebrow">OPTIONAL &nbsp; / &nbsp; SAME TRIAL</div>
+<h2 id="resume-title">Resume a private report</h2>
+<p>Start with a blank page. Choose your original Rung 10 JSON export before checking files. Verify the displayed SHA-256 against your own copy. No report authenticates an operator.</p>
+<div class="group">
+<label>Previous report<input type="file" id="prior" accept=".json"></label>
+<button id="resume" type="button">Resume same trial</button>
+<p id="resumeStatus" role="status">No report loaded.</p>
+<code id="parentHash"></code>
+</div>
+<p>Notes, evidence digests, failures and blockers carry forward. Prior passes reopen as NOT TESTED. Check all five files again and review each observation before marking PASS. Keep the original report. For a new attempt or a different operator, open a blank worksheet.</p>
+</section>
 <section aria-labelledby="package"><div class="eyebrow">01 &nbsp; / &nbsp; PACKAGE</div>
 <h2 id="package">Verify the exact download</h2>
 <p><a id="artifact" target="_blank" rel="noopener">Original Windows artifact</a> &nbsp;·&nbsp; <a href="https://github.com/MichaelWave369/PhiMadaPrime/pull/107" target="_blank" rel="noopener">Review PR #107</a></p>
@@ -149,7 +161,7 @@ for(const [label,key] of [["Reviewed PR head","head"],["CI checkout","checkout"]
 }
 const files={},rows=[];
 const matched=()=>Object.keys(files).length===5&&Object.values(files).every(f=>f.state==="MATCH");
-function status(){
+function refreshTrial(){
  const n=Object.values(files).filter(f=>f.state==="MATCH").length;
  el("summary").textContent=n+" of 5 file hashes match. "+(matched()?"Installation and field behavior still require independent observations.":"Keep the remaining checks open.");
  el("count").textContent=rows.filter(r=>r.outcome.value!=="NOT TESTED").length+" / 19 RECORDED";
@@ -167,7 +179,7 @@ for(const [key,target,label,name] of [
  el(target).append(block);
  let seq=0;
  function show(result){
-  files[key]=result;out.dataset.state=result.state;out.textContent=result.state.replaceAll("_"," ")+(result.detail?" · "+result.detail:"");status();
+  files[key]=result;out.dataset.state=result.state;out.textContent=result.state.replaceAll("_"," ")+(result.detail?" · "+result.detail:"");refreshTrial();
  }
  show({state:"NOT_CHECKED"});
  input.addEventListener("change",async()=>{
@@ -216,17 +228,19 @@ for(const [target,list] of [["flows",workflows],["gates",gates],["checks",checks
  box.querySelector("p").textContent=instructions;
  const outcome=box.querySelector("select"),note=box.querySelector("textarea"),hash=box.querySelector("input");
  for(const [node,desc] of [[outcome,"outcome"],[note,"observation"],[hash,"evidence SHA-256"]])node.setAttribute("aria-label",id+" "+title+" "+desc);
- outcome.addEventListener("change",status);
- el(target).append(box);rows.push({id,title,target,outcome,note,hash});
+ outcome.addEventListener("change",refreshTrial);
+ el(target).append(box);rows.push({id,title,target,outcome,note,hash,box});
 }
-status();
+refreshTrial();
 el("save").addEventListener("click",()=>{
  const issue=el("issue");issue.className="warn";
  const refuse=(node,msg)=>{issue.textContent=msg;node.focus();};
  const operator=el("operator").value.trim(),trial=el("trial").value.trim();
  if(!operator||!trial)return refuse(!operator?el("operator"):el("trial"),"Record an operator alias and a trial reference before saving.");
  if(Object.values(files).some(f=>f.state==="CHECKING")){issue.textContent="Wait for pending file checks.";return;}
+ if(restoring){issue.textContent="Wait for the report to finish loading.";return;}
  const report={schema,utc:new Date().toISOString(),operator,trial,pin,files,flows:[],gates:[],checks:[],source:"operator-observations",authority:"none",field_accepted:false};
+ if(parentHash)report.prior_reports=historyHashes;
  for(const r of rows){
   const observation=r.note.value.trim(),sha256=r.hash.value.trim().toLowerCase(),outcome=r.outcome.value;
   if(outcome!=="NOT TESTED"&&!observation)return refuse(r.note,r.id+" needs an observation or blocker.");
@@ -247,6 +261,11 @@ const validText=(s,n)=>typeof s==="string"&&s.length<=n&&normalize(s).length>0;
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const schema="phimada.wavelab.qualification.v2";
 function validateReport(r){
+ if(r && Object.hasOwn(r,"prior_reports") &&
+    (!Array.isArray(r.prior_reports)||!r.prior_reports.length||r.prior_reports.length>128||
+     r.prior_reports.some(h=>typeof h!=="string"||!digestPattern.test(h))||
+     new Set(r.prior_reports).size!==r.prior_reports.length))
+  throw Error("Invalid prior report fingerprints.");
  if(r?.schema!==schema||r.field_accepted!==false||r.authority!=="none"||
     r.source!=="operator-observations"||!same(r.pin,pin)||!validText(r.operator,60)||
     !validText(r.trial,120)||typeof r.utc!=="string"||!Number.isFinite(Date.parse(r.utc))||
@@ -274,6 +293,8 @@ function compareReports(a,b,proof){
  const left=validateReport(a),right=validateReport(b);
  if(normalize(a.operator)===normalize(b.operator)||normalize(a.trial)===normalize(b.trial))
   throw Error("Use distinct operators and fresh trial references.");
+ if(a.prior_reports?.some(h=>b.prior_reports?.includes(h)))
+  throw Error("Reports share the same prior trial.");
  const previous=new Set(left.map(x=>x.sha256).filter(Boolean));
  const shared=new Set(right.map(x=>x.sha256).filter(h=>previous.has(h)));
  const binaries=new Set(Object.values(pin.files).map(f=>f.sha256));
@@ -303,6 +324,48 @@ async function readReport(file){
  if(text!==JSON.stringify(data,null,2)+"\n")throw Error("Use original, unmodified worksheet exports.");
  return data;
 }
+let parentHash=null,restoring=false,historyHashes=[];
+function blankTrial(){
+ return !parentHash&&!el("operator").value&&!el("trial").value&&
+  rows.every(r=>r.outcome.value==="NOT TESTED"&&!r.note.value&&!r.hash.value)&&
+  Object.values(files).every(f=>f.state==="NOT_CHECKED");
+}
+el("resume").addEventListener("click",async()=>{
+ if(restoring)return;
+ const input=el("prior"),file=input.files[0],status=el("resumeStatus");
+ if(!blankTrial()){status.textContent="Existing entries preserved. Open a blank worksheet to resume.";return;}
+ if(!file||file.size>256*1024){status.textContent="Choose a report up to 256 KiB.";return;}
+ restoring=true;
+ el("resume").disabled=true;
+ try{
+  const data=await readReport(file),records=validateReport(data);
+  if([data.operator,data.trial].some(s=>/[\r\n]/.test(s))||records.some(r=>r.observation.includes("\r")))
+   throw Error("Unsupported line breaks in report.");
+  const digest=await digestFile(file);
+  if(file!==input.files[0]||!blankTrial())throw Error("Selection or entries changed. Nothing imported.");
+  if(data.prior_reports?.length>=128)throw Error("128 restarts recorded. Retain the original and start a new trial.");
+  historyHashes=[...(data.prior_reports||[]),digest];
+  parentHash=digest;
+  el("parentHash").textContent=digest;
+  for(const key of ["operator","trial"]){
+   el(key).value=data[key];el(key).readOnly=true;
+  }
+  rows.forEach((r,i)=>{
+   const old=records[i];
+   r.note.value=old.observation;
+   r.hash.value=old.sha256;
+   r.outcome.value=old.outcome==="PASS"?"NOT TESTED":old.outcome;
+   const prior=document.createElement("p");
+   prior.className="tip";
+   prior.textContent="Previous outcome · "+old.outcome;
+   r.box.firstElementChild.append(prior);
+  });
+  input.disabled=true;
+  status.textContent="Resumed "+data.utc+". All five file checks remain open. Prior PASS rows require review.";
+  refreshTrial();
+ }catch(err){status.textContent="Resume refused · "+err.message;}
+ finally{restoring=false;el("resume").disabled=!!parentHash;}
+});
 let generation=0,comparison=null;
 function resetReview(){
  generation++;comparison=null;
@@ -325,6 +388,8 @@ el("compare").addEventListener("click",async()=>{
   }
   const report=compareReports(left,right,hashes);
   report.reports=[await digestFile(a),await digestFile(b)];
+  if([left,right].some(r=>r.prior_reports?.some(h=>report.reports.includes(h))))
+   throw Error("A resumed report cannot serve as its own independent repeat.");
   report.utc=new Date().toISOString();
   if(token!==generation)return;
   for(const r of report.results){

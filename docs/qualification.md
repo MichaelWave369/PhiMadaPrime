@@ -18,11 +18,19 @@
 
 ## Independent review
 
-Have another operator repeat A–F with the same verified payload and fresh synthetic inputs, separate logs and a distinct trial ID. After joint review of both runs, record the final gate 09 observation in each worksheet before final export. If a worksheet was closed, retain the original report and re-enter only evidenced observations in a new one. Never overwrite earlier records.
+Have another operator repeat A–F with the same verified payload and fresh synthetic inputs, separate logs and a distinct trial ID. After joint review of both runs, record the final gate 09 observation in each worksheet before final export. If a worksheet was closed, use the same-trial resume procedure below. Never overwrite earlier records.
 
 Use section 06 to select the two original Rung 10 JSON exports and all referenced evidence files. Older worksheet exports lack the new checks. Different outcomes, non-passing rows, missing files, package hashes used as observations, or evidence shared between runs stay unresolved. The comparison export contains the two report hashes and row outcomes without private notes or aliases.
 
 This checks consistency only. It cannot authenticate operators, prove machine identity, validate the meaning of an observation or authorize acceptance. A human must verify original evidence, review every unresolved row and record a separate decision.
+
+## Resume after closing or restarting
+
+Save the private JSON before closing. On a fresh page, choose the last original Rung 10 export under **Resume a private report** and select **Resume same trial** before choosing package files. Check the displayed SHA-256 against a separately recorded hash. If it differs, discard the page and investigate. No unsaved entries can be recovered.
+
+The operator and trial are locked to the imported values. Notes and evidence hashes return. FAIL and BLOCKED remain visible. Prior PASS rows return to NOT TESTED. Compare all five files again and review the original evidence before recording another PASS. If you run a new experiment, use a fresh page with a new trial reference.
+
+Keep every export. Each resumed report records the SHA-256 chain of previous files, up to 128 restarts. The comparison rejects a report paired with an ancestor or another report sharing a recorded ancestor. These are unsigned records. Deleting history or fabricating records cannot be ruled out by this check. Verify the chain and operators independently. Use the updated worksheet for both operators and the comparison.
 
 ## Reproduce
 
