@@ -1,6 +1,6 @@
 # ΦMada Prime
 
-[Working Office 0.5.0 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
+[Living Office walkthrough](docs/living-office.md) · [Working Office 0.6.0 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
 
 **[Operation First Civilization](docs/first-civilization.md)** restores the original Foundry floor alongside Silicon Valley 1995. Choose **Office theme** in Directory. Open **Personnel · 12** for the same twelve local profiles from either floor. Poses are fictional and never dispatch work.
 
