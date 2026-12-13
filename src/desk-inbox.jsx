@@ -1,3 +1,4 @@
+import {Mission,Handoff} from "./mission.jsx";
 import {ApprovedShift} from "./approved-shift.jsx";
 import {RunHistory} from "./worktree.jsx";
 import React,{useEffect,useLayoutEffect,useRef,useState} from "react";
@@ -91,7 +92,7 @@ function SavedReply({record,task,compare}){
   </div>;
 }
 
-function TaskDetail({task:t,inbox,onVisit}){
+function TaskDetail({task:t,inbox,onVisit,profiles}){
   const [objective,setObjective]=useState(bytes(t.brief)<=1200?t.brief:"");
   const [issue,setIssue]=useState(""),[opening,setOpening]=useState(false);
   const table=t.history.find(e=>e.change.kind==="convened")?.change;
@@ -140,14 +141,16 @@ function TaskDetail({task:t,inbox,onVisit}){
       <small>{stamp(at)}</small> {historyText(c)}
       {c.kind==="replied"&&<SavedReply record={c} task={t}
         compare={archived?null:source=>onVisit({...link,room:"project",source})}/>}
+      {!archived&&c.kind==="replied"&&<Handoff task={t} record={c} inbox={inbox} profiles={profiles}/>}
       {c.kind==="reviewed"&&<code>{c.roundHead}</code>}
     </div>)}
     <div className="task-event"><small>{stamp(t.created)}</small> Assigned · queued</div>
   </article>;
 }
 
-export function InboxDialog({inbox,onVisit}){
+export function InboxDialog({inbox,onVisit,profiles}){
   const dialog=useRef(null);
+  const [mission,preview]=useState(false);
   const [shift,showShift]=useState(false);
   const [desk,setDesk]=useState(inbox.panel.desk),[selected,setSelected]=useState(inbox.panel.id);
   const [archived,setArchived]=useState(false);
@@ -160,11 +163,12 @@ export function InboxDialog({inbox,onVisit}){
   const current=list.find(t=>t.id===selected)??list[0];
   return <dialog ref={dialog} className="inbox-dialog" aria-labelledby="inbox-heading" onCancel={e=>{e.preventDefault();inbox.close();}}>
     <header><div><small>Φ &nbsp; PRIVATE OFFICE &nbsp; / &nbsp; ON THIS PC</small><h2 id="inbox-heading">Task inbox</h2></div>
-      <button type="button" disabled={inbox.busy} onClick={clicked(()=>showShift(!shift))}>{shift?"Back to tasks":"Approved shift"}</button>
+      {!shift&&<button disabled={inbox.busy} onClick={()=>preview(!mission)}>{mission?"Back to tasks":"Mission prep"}</button>}
+      {!mission&&<button type="button" disabled={inbox.busy} onClick={clicked(()=>showShift(!shift))}>{shift?"Back to tasks":"Approved shift"}</button>}
       {!shift&&<button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>}
       <button type="button" aria-label="Close task inbox" onClick={inbox.close}>×</button></header>
     {inbox.error&&<p role="alert">{inbox.error}</p>}
-    {shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
+    {mission?<Mission inbox={inbox} profiles={profiles}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
       <section className="inbox-list" aria-label="Saved tasks">
         <select aria-label="Filter by desk" value={desk} onChange={e=>{setDesk(Number(e.target.value));setSelected(null);}}>
           {Array.from({length:13},(_,n)=><option value={n} key={n}>{n?"Desk "+number(n):"All desks"}</option>)}
@@ -177,7 +181,7 @@ export function InboxDialog({inbox,onVisit}){
             <strong>{t.brief}</strong><span>{stamp(t.created)} · {roleName(t.role)}</span></button>)}
         </div>
       </section>
-      {current?<TaskDetail task={current} key={current.id} inbox={inbox} onVisit={onVisit}/>:
+      {current?<TaskDetail profiles={profiles} task={current} key={current.id} inbox={inbox} onVisit={onVisit}/>:
         <div className="inbox-empty"><h3>{inbox.busy?"Loading…":inbox.error?"Inbox unavailable":archived?"No archived tasks":"No open tasks"}</h3>
           <p>Choose a worker on the office floor, type a brief and select <strong>Save to inbox</strong>.</p></div>}
     </div>

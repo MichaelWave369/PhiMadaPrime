@@ -12,7 +12,7 @@ import { RepoNervePanel } from "./reponerve.jsx";
 import { XiRoomDesk } from "./xi-room.jsx";
 import {useDeskInbox,InboxDialog} from "./desk-inbox.jsx";
 import {FoundryScene} from "./foundry-floor.jsx";
-import {TeamFloor} from "./team-desk.jsx";
+import {TeamFloor,readProfile} from "./team-desk.jsx";
 import {OfficeMode} from "./working-office.jsx";
 import {OfficeMonitor} from "./office-monitor.jsx";
 import { ThinkTank } from "./thinktank.jsx";
@@ -754,7 +754,7 @@ function App() {
                 onRetry={retryPublishedCoverage} />
               <ChiefOfStaff plan={plan} audit={audit} signals={signals} onJump={jumpToRepo} />
             </>}
-          {nativeOffice&&office.enabled&&inbox.panel&&<InboxDialog inbox={inbox} onVisit={visitDesk}/>}
+          {nativeOffice&&office.enabled&&inbox.panel&&<InboxDialog profiles={Array.from({length:12},(_,i)=>readProfile(i+1))} inbox={inbox} onVisit={visitDesk}/>}
           <footer className="main-footer">
             <span>12 STATIONS PER FLOOR · {(query ? filtered.length : rows.length)} RECORDS SHOWN</span>
             <span data-testid="phimada-deployed-revision"
