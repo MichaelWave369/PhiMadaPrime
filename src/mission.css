@@ -1,0 +1,13 @@
+.inbox-dialog .mission{overflow:auto;padding:20px 24px;background:linear-gradient(135deg,#132737,#251a29);flex:1}
+.mission h2{font:normal 34px Georgia;margin:6px 0;color:#ffdc97}
+.mission p,.handoff p{color:#e1e4ec}
+.mission small,.mission [role=status]{color:#86dfd0}
+.mission nav,.mission-team{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.mission nav button{flex:1}
+.mission-team button{display:flex;flex:1;min-width:190px;text-align:left;gap:12px;align-items:center}
+.mission-team .agent-figure{width:44px;height:90px;flex:none}
+.mission-team strong{display:block;margin:6px 0;font-size:15px}
+.inbox-dialog .mission button[aria-pressed=true]{border-color:#ffcc85;background:#54394c}
+.inbox-dialog :is(.mission,.handoff) pre{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;background:#101520;color:#f2e9d8;border-radius:8px;font:14px/1.55 system-ui}
+.handoff textarea,.handoff select{display:block;box-sizing:border-box;width:100%;margin:10px 0}
+.handoff{margin-top:10px}
