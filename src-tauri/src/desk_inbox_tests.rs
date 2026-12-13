@@ -279,3 +279,43 @@ fn redirected_inbox_is_not_followed() {
     assert!(inbox(&f.office, &f.root, None).is_err());
     assert_eq!(fs::read_dir(dir).unwrap().count(), 0);
 }
+
+#[test]
+fn shift_uses_saved_brief_and_never_retries_an_interrupted_session() {
+    let f = Fixture::new();
+    let b = f.assign();
+    let attempt = |job, head: &str| reserve_shift(&f.office, &f.root, job, head, ID, "test".into(), "a".repeat(64));
+    assert!(attempt(JOB, &"0".repeat(64)).is_err());
+    f.office.set_enabled(false).unwrap();
+    assert!(attempt(JOB, &b.head).is_err());
+    f.office.set_enabled(true).unwrap();
+    let r = attempt(JOB, &b.head).unwrap();
+    assert_eq!(r.idea, "Compare two designs.");
+    assert_eq!(r.role, "gaia");
+    assert_eq!(r.output_tokens, 2048);
+    assert!(r.settings.unwrap().prior.is_empty());
+    assert!(attempt("00000002-0000-4000-8000-000000000009", &b.head).is_err());
+    assert_eq!(dream_history::list(&f.root, None).unwrap().len(), 1);
+}
+
+#[test]
+fn held_shift_cannot_reserve_history() {
+    let f = Fixture::new();
+    let b = f.apply(&f.assign().head,json!({"kind":"move","stage":"held"})).unwrap();
+    assert!(reserve_shift(&f.office,&f.root,JOB,&b.head,ID,"test".into(),"a".repeat(64)).is_err());
+    assert!(dream_history::list(&f.root,None).unwrap().is_empty());
+}
+
+#[cfg(unix)]
+#[test]
+fn inbox_transaction_unlocks_even_with_a_duplicate_descriptor() {
+    let f = Fixture::new();
+    let guard = lock_inbox(&f.root).unwrap();
+    let duplicate = guard.0.try_clone().unwrap();
+    assert!(lock_inbox(&f.root).is_err());
+    drop(guard);
+    let next = lock_inbox(&f.root).unwrap();
+    drop(duplicate);
+    assert!(lock_inbox(&f.root).is_err());
+    drop(next);
+}

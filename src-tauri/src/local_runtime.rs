@@ -385,15 +385,33 @@ pub fn run(
     request: Request,
     emit: impl FnMut(String),
 ) -> Result<Value, String> {
+    run_reserved(root, admission, job_id, || {
+        dream_history::reserve(root, job_id, request.clone())?;
+        Ok(request)
+    }, || false, emit)
+}
+
+pub(crate) fn run_reserved(
+    root: &Path,
+    admission: &crate::office_admission::OfficeAdmission,
+    job_id: &str,
+    reserve: impl FnOnce() -> Result<Request, String>,
+    revoked: impl Fn() -> bool,
+    emit: impl FnMut(String),
+) -> Result<Value, String> {
     use crate::office_admission::{Lane, Outcome};
     let job = admission.begin(root, Lane::Ollama, job_id)?;
-    if let Err(e) = dream_history::reserve(root, job_id, request.clone()) {
+    let request = match reserve() {
+      Ok(r) => r,
+      Err(e) => {
         let receipt = job.finish(Outcome::Failed)?;
         return Ok(json!({"result":null,"job_receipt":receipt,"error":e}));
-    }
-    let result = generate(root, &request, &|| job.cancel_requested(), emit);
+      }
+    };
+    let result = generate(root, &request, &|| job.cancel_requested() || revoked(), emit);
     let outcome = match &result {
         Ok(_) if job.cancel_requested() => Outcome::CanceledProviderUnconfirmed,
+        Ok(_) if revoked() => Outcome::Failed,
         Err(e) if job.cancel_requested() && e.provider_request_attempted => {
             Outcome::CanceledProviderUnconfirmed
         }

@@ -418,7 +418,16 @@ fn bind(root: &Path, t: &Task, action: Action) -> Res<Change> {
     }
 }
 
-pub(crate) fn lock_inbox(root: &Path) -> Res<fs::File> {
+// Release the lock at the end of this transaction even if a concurrent
+// fork temporarily retains another descriptor for the open file.
+pub(crate) struct InboxGuard(fs::File);
+impl Drop for InboxGuard {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
+    }
+}
+
+pub(crate) fn lock_inbox(root: &Path) -> Res<InboxGuard> {
     let lock = root.join("desk-inbox-v1.lock");
     match safe_meta(&lock) {
         Ok(m) if m.is_file() => {}
@@ -435,7 +444,7 @@ pub(crate) fn lock_inbox(root: &Path) -> Res<fs::File> {
     guard
         .try_lock()
         .map_err(|_| "Another Office is updating the inbox. Reload.")?;
-    Ok(guard)
+    Ok(InboxGuard(guard))
 }
 
 pub fn inbox(office: &WorkingOffice, root: &Path, request: Option<Request>) -> Res<Board> {
@@ -506,3 +515,44 @@ pub fn inbox(office: &WorkingOffice, root: &Path, request: Option<Request>) -> R
 #[cfg(test)]
 #[path = "desk_inbox_tests.rs"]
 mod tests;
+
+// The shared admission slot is held before checking history. The UI supplies
+// identifiers only. Read the role and brief from the exact saved assignment.
+pub fn shift_plan(
+    office: &WorkingOffice, root: &Path, admission: &crate::office_admission::OfficeAdmission,
+    job: &str, head: &str, id: &str, model: String, digest: String,
+) -> Res<serde_json::Value> {
+    let epoch = office.working_epoch()?;
+    crate::local_runtime::run_reserved(root, admission, job,
+        || reserve_shift(office, root, job, head, id, model, digest),
+        || office.working_epoch().ok() != Some(epoch), |_| {})
+}
+
+fn reserve_shift(
+    office: &WorkingOffice, root: &Path, job: &str, head: &str, id: &str,
+    model: String, digest: String,
+) -> Res<dream_history::Request> {
+    office.while_enabled(|| {
+        let _guard = lock_inbox(root)?;
+        let board = load(&root.join(DIR))?;
+        let t = board.tasks.iter().find(|t| t.id == id).ok_or("Missing shift task.")?;
+        if board.head != head || board.count >= MAX || t.stage != Stage::Queued ||
+            t.brief.len() > 4096 || t.history.iter().any(|e| !matches!(e.change, Change::Moved { .. })) {
+            return Err("The task changed or is no longer eligible for this shift.".into());
+        }
+        if dream_history::list(root, None)?.iter().any(|s| s.session_id == id) {
+            return Err("This task already has a Dream Desk attempt. Review its history.".into());
+        }
+        let settings = crate::local_runtime::Settings {
+            digest, context: 8192, temperature_tenths: 3, conversation: false,
+            instructions: String::new(), prior: vec![],
+        };
+        settings.validate(2048)?;
+        let request = dream_history::Request {
+            session_id: t.id.clone(), role: t.role.clone(), idea: t.brief.clone(),
+            model, mode: crate::DeviceMode::Automatic, output_tokens: 2048, settings: Some(settings),
+        };
+        dream_history::reserve(root, job, request.clone())?;
+        Ok(request)
+    })
+}
