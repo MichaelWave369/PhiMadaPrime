@@ -116,3 +116,7 @@ Both images are Chromium captures with synthetic desktop responses. The name “
 ## Rung 09 · Director Mode
 
 [Television controls and independent playback checks](director.md). This fictional channel is isolated from the work ledger. Rung 10 requires independent WaveLab evidence.
+
+## Rung 10 · Independent qualification
+
+[Two-operator field procedure](qualification.md) and [offline worksheet](../integrations/qualification/WaveLab-0.12.0.html). Field evidence pending.
