@@ -2,6 +2,7 @@
 pub mod xi_roundtable;
 pub mod model_registry;
 pub mod foundry;
+pub mod research;
 pub mod office_registry;
 pub mod office_admission;
 pub mod office_telemetry;

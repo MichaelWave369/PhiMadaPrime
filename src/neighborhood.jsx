@@ -1,3 +1,4 @@
+import {Research} from "./research.jsx";
 import {Pub} from "./pub.jsx";
 import {pub} from "./pub.mjs";
 import React,{useEffect,useRef,useState} from "react";
@@ -6,12 +7,15 @@ import {AgentFigure} from "./office-team.jsx";
 import {key,decode,fresh,advance,edit,homesAt,clock,colors,hobbies,locate,publicPlaces,point,ids} from "./neighborhood.mjs";
 import "./neighborhood.css";
 
-export function WorldHub({children,working}){
+export function WorldHub({children,working,onReview}){
   const [town,set]=useState(false);
+  const [lab,open]=useState(false);
   return <><div className="town-nav">
-    <button aria-pressed={!town} onClick={()=>set(false)}>Trust Gauntlet</button>
-    <button aria-pressed={town} onClick={()=>set(true)}>Neighborhood</button>
-  </div>{town?<Town working={working}/>:children}</>;
+    <button aria-pressed={!town&&!lab} onClick={()=>{open(false);set(false);}}>Trust Gauntlet</button>
+    <button aria-pressed={town&&!lab} onClick={()=>{open(false);set(true);}}>Neighborhood</button>
+    <button aria-pressed={lab} onClick={()=>open(true)}>ΦFoundry</button>
+  </div>{lab?(working?<Research profiles={ids.map((_,i)=>readProfile(i+1))} onReview={onReview}/>:
+    <p>Enable Working Office in the Windows desktop app to review and authorize local ΦFoundry experiments.</p>):town?<Town working={working}/>:children}</>;
 }
 
 function read(){

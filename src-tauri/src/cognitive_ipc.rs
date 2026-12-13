@@ -55,3 +55,44 @@ pub async fn native_sampling_lab(
     .await
     .map_err(|_| "Sampling interrupted. Reopen to verify any saved records.")?
 }
+
+#[tauri::command]
+pub async fn native_research_pair(
+    app: tauri::AppHandle,
+    state: tauri::State<'_,super::OfficeState>,
+    job_id: String,
+    plan: phimadaprime::research::Plan,
+)->Result<serde_json::Value,String>{
+    #[cfg(windows)]
+    {
+        use std::sync::atomic::Ordering;
+        use tauri::Manager;
+        plan.validate()?;
+        if option_env!("PHIMA_FOUNDRY_NATIVE_SHA256") != Some(plan.engine.as_str())
+            || option_env!("PHIMA_FOUNDRY_WORKER_SHA256") != Some(plan.worker.as_str()) {
+            return Err("Build fingerprints differ. Reload the catalog.".into());
+        }
+        let office=state.working.clone();
+        let epoch=office.working_epoch()?;
+        let admission=state.admission.clone();
+        if state.picker.compare_exchange(false,true,Ordering::AcqRel,Ordering::Acquire).is_err(){
+            return Err("Another confirmation or picker is open.".into());
+        }
+        let guard=super::Reset(state.picker.clone());
+        tauri::async_runtime::spawn_blocking(move||{
+            let message=format!("Desk {} · {}\nOne catalog check and two Rust CPU runs on the bundled example only. No training, uploads, project access or promotion.\n\nCheckpoint {}\nEvaluator {}\nWorker {}\n\nRun this pair now?",plan.desk,plan.specialist,plan.checkpoint,plan.engine,plan.worker);
+            let approve=rfd::MessageDialog::new().set_title("ΦFoundry · Authorize repeatability test")
+                .set_description(message).set_buttons(rfd::MessageButtons::YesNo)
+                .show()==rfd::MessageDialogResult::Yes;
+            drop(guard);
+            if !approve{return Err("Benchmark declined. No trials started.".into())}
+            let worker=app.path().resource_dir().map_err(|_|"Foundry resources unavailable.")?.join("foundry-worker.exe");
+            phimadaprime::research::run(&root(&app)?,&worker,&office,epoch,&admission,&job_id,plan)
+        }).await.map_err(|_|"Benchmark interrupted. No result accepted.")?
+    }
+    #[cfg(not(windows))]
+    {
+        let _=(app,state,job_id,plan);
+        Err("Benchmark requires Windows Working Office.".into())
+    }
+}
