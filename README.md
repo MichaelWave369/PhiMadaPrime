@@ -2,6 +2,8 @@
 
 [Working Office 0.5.0 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
 
+**[Operation First Civilization](docs/first-civilization.md)** restores the original Foundry floor alongside Silicon Valley 1995. Choose **Office theme** in Directory. Open **Personnel · 12** for the same twelve local profiles from either floor. Poses are fictional and never dispatch work.
+
 **Operation First Worktree** lets a queued or active desk task [check one proposed file in a private Git snapshot](docs/first-worktree.md). After a separate Windows confirmation, the office compares both versions against your checks and saves the evidence locally. Your original checkout stays untouched. This step runs no project scripts.
 
 **Operation First Employee** adds [persistent desk inboxes, linked Dream Desk replies, multi-role Round Table reviews and in-memory source comparisons](docs/working-office.md#operation-first-employee). Tasks stay on this PC. Status changes never dispatch work.

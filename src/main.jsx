@@ -10,6 +10,7 @@ import { MissionBoard } from "./mission-board.jsx";
 import { RepoNervePanel } from "./reponerve.jsx";
 import { XiRoomDesk } from "./xi-room.jsx";
 import {useDeskInbox,InboxDialog} from "./desk-inbox.jsx";
+import {FoundryScene} from "./foundry-floor.jsx";
 import {TeamFloor} from "./team-desk.jsx";
 import {OfficeMode} from "./working-office.jsx";
 import {OfficeMonitor} from "./office-monitor.jsx";
@@ -57,7 +58,7 @@ function deriveState(repo, report, cohort) {
   return { label: "UNVERIFIED", kind: "unknown" };
 }
 
-function Desk({ repo, position, evidence, signal, cohort, onSelect }) {
+function Desk({ foundry, repo, position, evidence, signal, cohort, onSelect }) {
   const state = deriveState(repo, evidence, cohort);
   const fresh = signalsFresh(signal);
   const ciGreen = fresh && signal?.ci?.state === "OBSERVED_GREEN_AT_HEAD";
@@ -74,6 +75,7 @@ function Desk({ repo, position, evidence, signal, cohort, onSelect }) {
       onClick={() => onSelect(repo.id)}>
       <span className="sr-only">Inspect repository: </span>
       <span className="desk-label"><i className="status-light" />{displayName(repo.name)}</span>
+      {foundry&&<FoundryScene position={position} ciGreen={ciGreen} ciFailed={ciFailed}/>}
       <span className="desk-status">{ciGreen ? "OBSERVED CI GREEN" :
         ciFailed ? "OBSERVED CI ISSUE" : state.label}</span>
     </button>
@@ -731,7 +733,8 @@ function App() {
               <TeamFloor inbox={inbox} stations={stations} working={office.enabled} floor={activeFloor} signals={signals}
                 onRoom={room=>{setActiveTab(room);setBoardOpen(false);}}
                 onBrief={visitDesk}
-                renderProject={(repo,i)=><Desk repo={repo} position={i+1} evidence={evidence[repo?.name]}
+                wing={currentFloor.wing} hasPlan={Boolean(plan)}
+                renderProject={(repo,i,foundry=false)=><Desk foundry={foundry} repo={repo} position={i+1} evidence={evidence[repo?.name]}
                   signal={signals[repo?.id]} cohort={coverage?.byRepo[repo?.name]} onSelect={selectDesk}/>}/>
               {banner}
               <WingRibbon current={currentFloor} floors={tower}

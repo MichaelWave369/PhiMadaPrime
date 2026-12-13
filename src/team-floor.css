@@ -88,3 +88,23 @@
 .desk-handoff{color:var(--tt-green)}
 @media(max-width:1050px){.team-open .elevator-bar{flex-wrap:wrap}.team-open .banner-status{flex-wrap:wrap}.team-open .top-metrics{display:none}.team-open .sidebar{max-height:calc(100dvh - 64px)}}
 @media(max-width:680px){.team-open .sidebar{max-height:none}.team-open .main-area{padding:8px}.team-open .mission-top-actions{flex-wrap:wrap}.worker-card-inner{grid-template-columns:1fr}.worker-print{height:155px;padding:8px}.worker-print .agent-figure{height:139px}.worker-form{padding:15px}}
+
+/* Theme and identity controls stay outside the scrollable artwork. */
+.office-tools,.office-tools label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.office-tools{margin:6px 0 10px;color:#dbccc1;font-size:13px}
+.office-tools label:last-child{margin-left:auto}
+.office-tools select,.office-tools button,.citizen-state select{border:1px solid #79596a;background:#2d2135;color:#ffe4ae;border-radius:6px;padding:7px 10px;font:600 13px "Trebuchet MS",sans-serif;cursor:pointer}
+.office-tools button[aria-expanded=true],.office-tools button:hover{background:#543349;border-color:#f5ca7e}
+.office-tools select:focus-visible,.citizen-state select:focus-visible{outline:3px solid #ffe79d}
+.citizens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:0 0 14px}
+.citizens button{display:flex;align-items:center;text-align:left;gap:12px;border:1px solid #63465a;background:linear-gradient(110deg,#453042,#211e30);color:#f8ebd9;border-radius:7px;padding:8px 12px;overflow-wrap:anywhere}
+.citizens button:hover{border-color:#f8ca81;background:#3c3146}
+.citizens .agent-figure{height:82px;width:36px;flex:none}
+.citizens strong,.citizens small,.citizens span span{display:block;line-height:1.55}
+.citizens strong{color:#ffda96}
+.citizens small,.citizen-ref{color:#a2ded2;font-size:12px}
+.worker-form .citizen-state{display:flex;align-items:center;gap:10px;margin:8px 0;color:#ffdc99}
+.sim-pose{position:absolute;left:-75%;bottom:1%;color:#102135;background:#acebde;white-space:nowrap;font:bold 1.15cqw monospace;border-radius:4px;padding:.35cqw;pointer-events:none}
+.worker-button[data-pose="Reading"] .agent-figure{transform:rotate(4deg);transform-origin:bottom}
+.worker-button[data-pose="Coffee break"] .agent-figure{transform:translateX(-12%) rotate(-4deg);transform-origin:bottom}
+@media(prefers-reduced-motion:reduce){.team-office .agent-figure{transition:none;transform:none!important}}
