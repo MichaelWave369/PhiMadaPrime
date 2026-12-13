@@ -1,0 +1,30 @@
+.hq{border:1px solid #73576b;border-radius:12px;padding:12px;background:linear-gradient(125deg,#2e2234,#1a1727 58%);color:#f7eadc;font-size:14px;overflow-wrap:anywhere}
+.hq header,.hq-picker,.hq-actions,.hq-seats{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.hq header,.hq-picker{justify-content:space-between}
+.hq h3,.hq h4{margin:4px 0;color:#ffdfa4;font:700 23px Georgia,serif}
+.hq h4{font-size:19px}
+.hq small{color:#a5dfd6;font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.06em}
+.hq p{line-height:1.42;margin:9px 0;color:#decfda}
+.hq button,.hq select{padding:8px 10px;border:1px solid #846477;border-radius:6px;color:#ffedcf;background:#382b3f;font:600 13px "Trebuchet MS",sans-serif;cursor:pointer;max-width:100%}
+.hq button:hover,.hq button[aria-pressed=true],.hq .hq-link{background:#ffe0a4;color:#302139;border-color:#ffce7f}
+.hq :focus-visible{outline:3px solid #7dfff0;outline-offset:1px}
+.hq-picker{margin-top:12px;padding:7px 12px;border-block:1px solid #614255;background:#151424}
+.hq-picker .agent-figure{height:58px;width:34px;flex:none}
+.hq-picker label{min-width:0;max-width:100%}
+.hq-picker select{margin-left:6px;max-width:min(230px,100%)}
+.hq-picker strong{display:block;margin-top:3px}
+.hq-scroll{overflow-x:auto;overscroll-behavior:contain;scrollbar-color:#b79069 #211923}
+.hq-stage{position:relative;container-type:inline-size;isolation:isolate}
+.hq-map{display:block;width:100%;height:auto}
+.hq-stage button{position:absolute;height:5.1%;display:flex;align-items:center;justify-content:space-between;padding:0 .8cqw;letter-spacing:.025em;border:1px solid #271827;font:bold 1.3cqw/1 "Trebuchet MS",sans-serif;border-radius:.35cqw;background:#35273c}
+.hq-stage button span{font:600 1.05cqw monospace;opacity:.86}
+.hq-stage button:focus-visible{z-index:1}
+.hq-panels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));margin-top:12px}
+.hq-panels article{background:#1c1b2d;border:1px solid #58465d;padding:14px;border-radius:8px}
+.hq-panels .hq-record{background:#142432;border-color:#436373}
+.hq .hq-seats{gap:5px;margin:10px 0}
+.hq-seats button{padding:6px 8px;font-family:monospace}
+.hq-glow{animation:hq-signal 1.6s ease-in-out infinite alternate}
+@keyframes hq-signal{to{filter:drop-shadow(0 0 5px #ffdc78)}}
+@media(prefers-reduced-motion:reduce){.hq-glow{animation:none}}
+@media(max-width:600px){.hq-picker label,.hq-picker div{flex:1 1 65%}.hq-picker select{display:block;margin:5px 0 0}.hq{padding:8px}}
