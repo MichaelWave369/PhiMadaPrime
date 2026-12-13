@@ -11,3 +11,8 @@
 .inbox-dialog :is(.mission,.handoff) pre{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;background:#101520;color:#f2e9d8;border-radius:8px;font:14px/1.55 system-ui}
 .handoff textarea,.handoff select{display:block;box-sizing:border-box;width:100%;margin:10px 0}
 .handoff{margin-top:10px}
+.inbox-dialog .peer-check{background:#15212f;padding:16px;border:1px solid #61848c;border-radius:10px;color:#e6eff0;overflow-wrap:anywhere}
+.peer-check>div{border-top:1px solid #47525e;margin:12px 0;padding-top:12px}
+.peer-check strong{color:#ffdc97}
+.peer-check summary{cursor:pointer;color:#86dfd0}
+.peer-check button{margin:4px 0}
