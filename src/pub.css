@@ -1,0 +1,16 @@
+.pub{border:1px solid #956045;border-radius:14px;overflow:hidden;background:#221922;color:#ffeecf;overflow-wrap:anywhere}
+.pub header{padding:18px;text-align:center;background:radial-gradient(ellipse at top,#9d492866,transparent 75%),repeating-linear-gradient(0deg,#351e24 0 23px,#27161e 23px 25px)}
+.pub header h3{font:bold clamp(26px,4vw,48px) Georgia,serif;color:#ffda91;text-shadow:0 2px #6a2828,0 0 15px #ff884469;margin:6px auto}
+.pub header p{margin:6px auto}
+.pub-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));padding:14px;gap:14px}
+.pub-body button,.pub-body select{margin:3px 0;white-space:normal;overflow-wrap:anywhere}
+.pub-body button{display:block;width:100%;text-align:left}
+.pub-body label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px}
+.pub-body fieldset{border:1px solid #855e4e;min-width:0}
+.pub-log{max-height:540px;overflow:auto;scrollbar-color:#996950 #2e1d2a}
+.pub-log article{padding:12px;margin-bottom:8px;border-radius:9px;background:#17141e;border-left:3px solid #da9568}
+.pub-line{display:flex;align-items:center;gap:14px;margin-top:10px}
+.pub-line>div{flex:0 0 38px;height:66px}
+.pub-line svg{width:100%;height:100%}
+.pub-line p{margin:0;min-width:0}
+.pub-line strong{color:#8fdfc6}

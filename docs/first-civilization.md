@@ -100,3 +100,7 @@ Both images are Chromium captures with synthetic desktop responses. The name “
 ## Rung 05 · Persistent World
 
 [Neighborhood map and WaveLab checks](neighborhood.md). Φ World retains Trust Gauntlet as its default. The twelve residents share profile identities with Directory. Their fictional geography and replay remain independent of engineering state.
+
+## Rung 06 · Social Civilization
+
+[The Stack Overflow, fictional relationships and acceptance steps](social-civilization.md). Scripted table conversations have zero model budget. Living Intelligence remains a future rung.

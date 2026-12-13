@@ -2491,7 +2491,7 @@ dependencies = [
 
 [[package]]
 name = "phimadaprime"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "flate2",
  "reqwest 0.12.28",
