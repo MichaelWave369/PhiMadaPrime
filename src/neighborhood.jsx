@@ -1,3 +1,4 @@
+import {Director} from "./director.jsx";
 import {Research} from "./research.jsx";
 import {Pub} from "./pub.jsx";
 import {pub} from "./pub.mjs";
@@ -10,11 +11,13 @@ import "./neighborhood.css";
 export function WorldHub({children,working,onReview}){
   const [town,set]=useState(false);
   const [lab,open]=useState(false);
+  const [tv,tune]=useState(false);
   return <><div className="town-nav">
-    <button aria-pressed={!town&&!lab} onClick={()=>{open(false);set(false);}}>Trust Gauntlet</button>
-    <button aria-pressed={town&&!lab} onClick={()=>{open(false);set(true);}}>Neighborhood</button>
-    <button aria-pressed={lab} onClick={()=>open(true)}>ΦFoundry</button>
-  </div>{lab?(working?<Research profiles={ids.map((_,i)=>readProfile(i+1))} onReview={onReview}/>:
+    <button aria-pressed={!tv&&!town&&!lab} onClick={()=>{tune(false);open(false);set(false);}}>Trust Gauntlet</button>
+    <button aria-pressed={!tv&&town&&!lab} onClick={()=>{tune(false);open(false);set(true);}}>Neighborhood</button>
+    <button aria-pressed={!tv&&lab} onClick={()=>{tune(false);open(true);}}>ΦFoundry</button>
+    <button aria-pressed={tv} onClick={()=>tune(true)}>Director Mode</button>
+  </div>{tv?<Director read={read}/>:lab?(working?<Research profiles={ids.map((_,i)=>readProfile(i+1))} onReview={onReview}/>:
     <p>Enable Working Office in the Windows desktop app to review and authorize local ΦFoundry experiments.</p>):town?<Town working={working}/>:children}</>;
 }
 
