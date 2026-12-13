@@ -1,3 +1,4 @@
+import {LivingIntelligence} from "./living-intelligence.jsx";
 import React,{useState} from "react";
 import {socialView,voices} from "./pub.mjs";
 import {clock,advance} from "./neighborhood.mjs";
@@ -5,7 +6,7 @@ import {AgentFigure} from "./office-team.jsx";
 import "./pub.css";
 
 const bond=n=>n>=3?"Friends":n===2?"Regulars":"Acquaintances";
-export function Pub({world,set,minute,index,choose,profiles,replay,run}){
+export function Pub({working,world,set,minute,index,choose,profiles,replay,run}){
   const {club,seed}=world,s=club.settings;
   const [forget,ask]=useState(false);
   const {counts,talks}=socialView(club,minute,index,seed);
@@ -29,9 +30,10 @@ export function Pub({world,set,minute,index,choose,profiles,replay,run}){
     <header>
       <small>Φ WORLD  /  FICTIONAL SOCIAL MEMORY</small>
       <h3>The Stack Overflow</h3>
-      <p>Six tables · 19:15 / 19:40 / 20:05 · Scripted dialogue only</p>
+      <p>Six tables · 19:15 / 19:40 / 20:05 · Scripted history</p>
       <button disabled={replay} onClick={visit}>Next pub night</button>
     </header>
+    {working&&!replay?<LivingIntelligence key={index} index={index} profile={profiles[index]} settings={s}/>:<p>Local voices require desktop Working Office outside replay.</p>}
     <div className="pub-body">
       <div>
         <label>Resident <select value={index} onChange={e=>choose(+e.target.value)}>
@@ -56,7 +58,7 @@ export function Pub({world,set,minute,index,choose,profiles,replay,run}){
           <label>Words per table <select value={s.words} onChange={e=>patch({words:+e.target.value})}>
             {[32,64,96].map(n=><option key={n}>{n}</option>)}
           </select></label>
-          <p>0 inference tokens. No model, task or approval access.</p>
+          <p>Scripted rounds use zero inference tokens.</p>
           <button onClick={()=>{run(false);ask(true);}}>Forget social history</button>
           {forget&&<div>Erase all tables and friendships, including replay?
             <button onClick={()=>{set(w=>({...w,club:{...w.club,history:[]}}));ask(false);}}>Confirm forget</button>

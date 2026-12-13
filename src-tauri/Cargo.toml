@@ -1,6 +1,6 @@
 [package]
 name = "phimadaprime"
-version = "0.9.0"
+version = "0.10.0"
 edition = "2021"
 
 [features]
@@ -27,4 +27,4 @@ required-features = ["desktop"]
 
 [target.'cfg(windows)'.dependencies]
 rfd = { version = "=0.15.4", optional = true, default-features = false }
-windows-sys = { version = "0.59", optional = true, features = ["Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.59", optional = true, features = ["Win32_Storage_FileSystem", "Win32_System_SystemInformation"] }

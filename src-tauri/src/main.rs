@@ -11,6 +11,7 @@ mod round_ipc;
 mod workforce_ipc;
 mod worktree_ipc;
 mod cognitive_ipc;
+mod social_ipc;
 
 #[tauri::command]
 async fn episteme_ft0() -> Result<phimadaprime::episteme::Receipt, String> {
@@ -391,6 +392,7 @@ fn main() {
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
         .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_local_models,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
+            social_ipc::native_social_capacity,social_ipc::native_social_turn,
             native_job_cancel,native_residents,native_project_snapshot,native_set_working_office,native_create_document,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,

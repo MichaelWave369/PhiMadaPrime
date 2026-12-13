@@ -626,3 +626,6 @@ pub fn residents() -> Result<Vec<crate::ResidentModel>, String> {
     }
     Ok(seen.models)
 }
+
+#[path = "social_runtime.rs"]
+pub mod social;

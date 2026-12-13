@@ -90,6 +90,11 @@ fn pin_directories(dir: &Path) -> Res<Vec<fs::File>> {
 }
 
 impl WorkingOffice {
+    pub fn social_epoch(&self) -> Res<u64> {
+        let session = self.lock()?;
+        if !session.enabled { return Err("Working Office is required for local dialogue.".into()); }
+        Ok(session.generation)
+    }
     // Serialize local task updates with switching the office back to read only.
     pub(crate) fn while_enabled<T>(&self, f: impl FnOnce() -> Res<T>) -> Res<T> {
         let session = self.lock()?;
