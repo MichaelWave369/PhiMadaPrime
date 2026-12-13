@@ -204,6 +204,7 @@ function DetailPanel({ repo, evidence, plan, audit, signal, cohort,
 
 function App() {
   const [office,setOffice] = useState({enabled:false,revision:0});
+  const [radio,setRadio]=useState({online:false,humor:false,log:[]});
   const inbox=useDeskInbox(nativeOffice&&office.enabled);
   const [rows, setRows] = useState(KNOWN_EXAMPLES);
   const [catalogState, setCatalogState] = useState(nativeOffice ? "local" : "loading");
@@ -730,7 +731,7 @@ function App() {
               onVisit={jumpToRepo}
               onClose={() => { setBoardOpen(false); setActiveTab("Directory"); }} /> :
             <>
-              <TeamFloor onTable={()=>{
+              <TeamFloor radio={radio} setRadio={setRadio} onTable={()=>{
                 if(!nativeOffice)return;
                 setDeskBrief({room:"round-table",visit:crypto.randomUUID()});
                 setActiveTab("ThinkTank");setBoardOpen(false);

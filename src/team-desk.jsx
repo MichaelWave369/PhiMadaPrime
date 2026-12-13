@@ -1,3 +1,5 @@
+import {Tinkerer} from "./tinkerer.jsx";
+import {forDesk} from "./tinkerer.mjs";
 import React,{useLayoutEffect,useRef,useState} from "react";
 import {DeskAssignment} from "./desk-inbox.jsx";
 import {AgentFigure} from "./office-team.jsx";
@@ -26,7 +28,7 @@ function readProfile(n){
   return fallback;
 }
 
-function WorkerCard({scene,onScene,inbox,index,worker,repo,working,onSave,onBrief,onClose}){
+function WorkerCard({mail,scene,onScene,inbox,index,worker,repo,working,onSave,onBrief,onClose}){
   const dialog=useRef(null);
   const [name,setName]=useState(worker.name),[role,setRole]=useState(worker.role);
   const [brief,setBrief]=useState(""),[notice,setNotice]=useState("");
@@ -56,6 +58,7 @@ function WorkerCard({scene,onScene,inbox,index,worker,repo,working,onSave,onBrie
           <button type="button" aria-label="Close worker card" onClick={onClose}>×</button>
         </div>
         <h2 id="worker-name">{worker.name}</h2>
+        {!!mail.length&&<details className="card-radio"><summary>Local transmissions · {mail.length}</summary>{mail.map((m,i)=><p key={i}>{m.text}</p>)}</details>}
         <div className="citizen-ref">
           <code>{PERSONNEL[index].id}</code> · Flagship reference · {displayName(PERSONNEL[index].flagship)}
         </div>
@@ -110,12 +113,13 @@ function Personnel({profiles,scenes,onOpen,working,inbox}){
   </div>;
 }
 
-export function TeamFloor({onTable,wing,hasPlan,inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
+export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
   const [profiles,setProfiles]=useState(()=>Array.from({length:12},(_,i)=>readProfile(i+1)));
   const [active,setActive]=useState(null);
   const [theme,setTheme]=useState(initialTheme);
   const [warning,setWarning]=useState("");
   const [living,setLiving]=useState(false);
+  const [terminal,show]=useState(false);
   const [roster,setRoster]=useState(false);
   const [scenes,setScenes]=useState(()=>PERSONNEL.map(()=>poses[0]));
   const [zoom,setZoom]=useState(100);
@@ -141,6 +145,7 @@ export function TeamFloor({onTable,wing,hasPlan,inbox,stations,working,floor,sig
       </label>
       <button type="button" aria-expanded={roster} aria-controls="personnel"
         onClick={()=>setRoster(v=>!v)}>Personnel · 12</button>
+      <button type="button" aria-expanded={terminal} onClick={()=>show(!terminal)}>▣ Tinkerer CRT · {radio.online?"Online":"Offline"}</button>
       <button type="button" aria-pressed={living} onClick={()=>setLiving(v=>!v)}>{living?"Back to desks":"Living Office"}</button>
       <label>Zoom
         <select aria-label="Zoom" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>
@@ -149,6 +154,7 @@ export function TeamFloor({onTable,wing,hasPlan,inbox,stations,working,floor,sig
       </label>
     </div>
     {warning&&<p role="status">{warning}</p>}
+    <div hidden={!terminal}><Tinkerer {...{radio,setRadio,profiles,working,inbox,onBrief,onTable,desktop:nativeOffice}}/></div>
     <div id="personnel" hidden={!roster}>
       {roster&&<Personnel profiles={profiles} scenes={scenes} onOpen={setActive} working={working} inbox={inbox}/>}
     </div>
@@ -201,7 +207,7 @@ export function TeamFloor({onTable,wing,hasPlan,inbox,stations,working,floor,sig
       </div>}
     </div>
     </>}
-    {active!==null&&<WorkerCard scene={scenes[active]}
+    {active!==null&&<WorkerCard mail={forDesk(radio.log,active+1)} scene={scenes[active]}
       onScene={value=>setScenes(current=>current.map((p,i)=>i===active&&poses.includes(value)?value:p))}
       inbox={inbox} index={active} worker={profiles[active]} repo={stations[active]} working={working}
       onClose={()=>setActive(null)} onBrief={onBrief}
