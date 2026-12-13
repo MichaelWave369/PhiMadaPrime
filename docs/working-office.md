@@ -1,4 +1,4 @@
-# Working Office · 0.4.0 Windows x64 candidate
+# Working Office · 0.5.0 Windows x64 candidate
 
 **Field decision held.** Start with synthetic data in a disposable standard Windows profile. Preserve the prior installer and verify a closed-app backup of both Office profile directories, exports and external ledgers before any upgrade. Never point this rehearsal at a production checkout. The existing application identifier and data formats stay in place.
 
@@ -28,13 +28,17 @@ The preview uses the desktop interface in Chromium with synthetic desktop servic
 1. Turn on **Working Office**, choose a worker, enter a brief, then choose **Save to inbox**. Open **Task inbox** in the sidebar for all desks or filter by desk. The recorded name and role stay with the task when profiles or floors change. Open counts include held tasks. Queued, Active, On hold and Archived are operator labels. Archiving does not cancel a running job. Reopen an archived task to return it to the queue.
 2. Choose **Open in Dream Desk**, check your settings and send explicitly. Link the reply only after a normal stop. The native check requires a recorded reply matching the task session, role and exact brief. If interrupted after a successful save, reopen Dream Desk from the task and select the matching desk task in history. Review the reply before linking. A link retains the job ID and finish digest. It grants no execution rights.
 3. Choose **Start a Round Table**, review or rewrite the shared objective (1,200 UTF-8 bytes), then choose **Create linked table** and **Open linked table**. Only the objective is copied into the session. Request one turn each from two different ORI roles, for example analyst and skeptic. Preview and confirm each. Record a human review citing the two finished event numbers. Choose **Link human review to task** while this is the latest event. Both contributions must report normal stops. Resolve pending turns and disagreements first. Different roles can share a model. Accept, decline and defer are historical judgments only.
-4. Choose **Compare source** or read a linked reply and choose **Review as proposed source**. Explicitly select a checkout and file. Edit the proposed full text or replace the draft with the untrusted reply. **Preview changes** shows the snapshot HEAD, original and proposed SHA-256, and numbered lines. No source write, execution or export is available. The comparison uses the inspected snapshot only. Select the checkout again to check disk changes. Drafts are discarded on file change, mode exit or navigation. Limits are 64 KiB per side, 4,096 split lines, 512 line edits and a 150 ms diff budget. Mixed line endings are refused.
+4. Choose **Compare source** or read a linked reply and choose **Review as proposed source**. Explicitly select a checkout and file. Edit the proposed full text or replace the draft with the untrusted reply. **Preview changes** shows the snapshot HEAD, original and proposed SHA-256, and numbered lines. Preview alone saves nothing. To retain a private copy and its check results, follow the separate approval below. The comparison uses the inspected snapshot only. Select the checkout again to check disk changes. Drafts are discarded on file change, mode exit or navigation. Limits are 64 KiB per side, 4,096 split lines, 512 line edits and a 150 ms diff budget. Mixed line endings are refused.
 
 ### Independent checks for the new controls
 
 - In a disposable offline profile, assign one synthetic brief per desk, change a name, hold, archive and reopen tasks. Compare all 12 assignments after two cold starts. Verify read-only startup, an unchanged prior profile, and no automatic model calls or repeated jobs. Keep the inbox private. It is plaintext in the local Office profile under `desk-inbox-v1`, with up to 96 tasks and 512 append-only events. Archival retains history. The digest chain checks consistency and cannot authenticate the operator or detect removal of an entire suffix without a separately retained head.
 - Test stale updates from two windows, mismatched and partial replies, a repeated review, a one-role review and an unresolved turn. Expect refusal. Verify the saved evidence after restarting, including one interrupted handoff. If a Round Table was created before the link persisted, retry only with the original objective. Never remove a record to force a retry.
-- Compare a Windows CRLF file and independently check the proposed digest. Verify the entire checkout and index remain unchanged. Keep the one-document approval tests separate. Source edits, worktree creation, project test execution, Git commits, unattended scheduling and hardware admission are outside this build.
+- Compare a Windows CRLF file and independently check the proposed digest. Verify the entire checkout and index remain unchanged. Keep the one-document approval tests separate. The source checkout stays read only during comparison and private checks. Project test execution, source commits, unattended scheduling and additional hardware admission remain outside this build.
+
+## Operation First Worktree
+
+From a queued or active inbox task, compare one file, set a required phrase and optionally an excluded phrase, then **Review check plan**. After your explicit Windows approval the desk checks both versions and stores a private Git snapshot. Use **Recheck saved worktrees** from the task or Project review. Follow the [scope, limitations and independent trials](first-worktree.md) in addition to the checks below. This approval cannot create a document in the checkout or grant any project execution rights.
 
 ## Identify the candidate independently
 
@@ -49,7 +53,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $archive
 $folder = Read-Host 'Extracted folder containing windows-installer-witness.json'
 $head = Read-Host 'Reviewed 40-character pull request head'
 $verify = @{
-    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.4.0_x64-setup.exe'
+    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.5.0_x64-setup.exe'
     Witness = Join-Path $folder 'windows-installer-witness.json'
     ExpectedHead = $head
 }
@@ -61,18 +65,18 @@ $installed = Read-Host 'Actual folder containing the installed app and worker'
 
 ## Independent WaveLab acceptance
 
-Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.4.0** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
+Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.5.0** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
 
 | Gate | WaveLab | Evidence required |
 | --- | --- | --- |
-| 01 Installation | NOT TESTED | Version 0.4.0, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
+| 01 Installation | NOT TESTED | Version 0.5.0, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
 | 02 Local Inference | NOT TESTED | Two distinct compatible model digests through the installed GUI, normal stop and raw response |
 | 03 Persistence | NOT TESTED | Existing history, settings, identities and event heads after two restarts. Checkout access resets both times |
 | 04 Collaboration | NOT TESTED | Independent participant turns, referenced critique, human review and replay in Round Table |
-| 05 Governance | NOT TESTED | Original refusals and the one-file procedure below. No unrelated changes or authority |
+| 05 Governance | NOT TESTED | Original refusals, the one-file procedure below and First Worktree refusals. No unrelated changes or authority |
 | 06 Hardware | NOT TESTED | Measured per-path execution or explicit unavailability, including accelerator limitations |
 | 07 Offline Operation | NOT TESTED | External isolation with loopback available, local A–D and the new flow, no remote fallback |
-| 08 Recovery | NOT TESTED | Interrupted inference and review, intact earlier evidence, no silent retry or duplicate creation |
+| 08 Recovery | NOT TESTED | Interrupted inference and review, intact earlier evidence, private worktree replay, no silent retry or duplicate creation |
 | 09 Independent Verification | NOT TESTED | Second independent run of the same installed payload with fresh synthetic examples and reviewed evidence |
 
 ### Additional C and F tests

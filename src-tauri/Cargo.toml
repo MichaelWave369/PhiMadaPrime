@@ -1,6 +1,6 @@
 [package]
 name = "phimadaprime"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 
 [features]
@@ -12,6 +12,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 tokio = { version = "1", features = ["rt", "time", "net"] }
 sha2 = "0.11"
+flate2 = "1.1.11"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json"] }
 tauri = { version = "2", optional = true }
 tauri-plugin-opener = { version = "2", optional = true }

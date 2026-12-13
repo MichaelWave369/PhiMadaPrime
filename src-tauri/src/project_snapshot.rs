@@ -11,7 +11,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const SOURCES: [&str; 8] = [
+pub(crate) const SOURCES: [&str; 8] = [
     "README.md",
     "Cargo.toml",
     "package.json",

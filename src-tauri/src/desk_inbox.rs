@@ -132,7 +132,7 @@ pub struct Board {
     count: usize,
     tasks: Vec<Task>,
 }
-fn id_ok(id: &str) -> bool {
+pub(crate) fn id_ok(id: &str) -> bool {
     id.len() == 36
         && id.bytes().enumerate().all(|(i, b)| {
             if matches!(i, 8 | 13 | 18 | 23) {
@@ -260,6 +260,21 @@ impl Board {
         Ok(())
     }
 }
+/// Snapshot identity only. Caller holds the Working Office session lock.
+/// No worker name or private brief is copied into worktree receipts.
+pub(crate) fn worktree_task(root: &Path, id: &str) -> Res<(u8, String)> {
+    let board = load(&root.join(DIR))?;
+    let task = board
+        .tasks
+        .iter()
+        .find(|t| t.id == id)
+        .ok_or("Select a saved desk task.")?;
+    if !matches!(task.stage, Stage::Queued | Stage::Active) {
+        return Err("Choose a queued or active task for this check.".into());
+    }
+    Ok((task.desk, sha(&encode(task)?)))
+}
+
 fn load(dir: &Path) -> Res<Board> {
     let mut b = Board {
         count: 0,
@@ -403,6 +418,26 @@ fn bind(root: &Path, t: &Task, action: Action) -> Res<Change> {
     }
 }
 
+pub(crate) fn lock_inbox(root: &Path) -> Res<fs::File> {
+    let lock = root.join("desk-inbox-v1.lock");
+    match safe_meta(&lock) {
+        Ok(m) if m.is_file() => {}
+        Err(e) if e.kind() == ErrorKind::NotFound => {}
+        _ => return Err(STORAGE.into()),
+    }
+    let guard = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(lock)
+        .map_err(|_| STORAGE)?;
+    guard
+        .try_lock()
+        .map_err(|_| "Another Office is updating the inbox. Reload.")?;
+    Ok(guard)
+}
+
 pub fn inbox(office: &WorkingOffice, root: &Path, request: Option<Request>) -> Res<Board> {
     office.while_enabled(|| {
         if !safe_meta(root).is_ok_and(|m| m.is_dir()) {
@@ -412,22 +447,7 @@ pub fn inbox(office: &WorkingOffice, root: &Path, request: Option<Request>) -> R
         let Some(Request { head, id, action }) = request else {
             return load(&dir);
         };
-        let lock = root.join("desk-inbox-v1.lock");
-        match safe_meta(&lock) {
-            Ok(m) if m.is_file() => {}
-            Err(e) if e.kind() == ErrorKind::NotFound => {}
-            _ => return Err(STORAGE.into()),
-        }
-        let guard = fs::OpenOptions::new()
-            .create(true)
-            .truncate(false)
-            .read(true)
-            .write(true)
-            .open(lock)
-            .map_err(|_| STORAGE)?;
-        guard
-            .try_lock()
-            .map_err(|_| "Another Office is updating the inbox. Reload.")?;
+        let _guard = lock_inbox(root)?;
         let mut b = load(&dir)?;
         if head != b.head {
             return Err("The inbox changed. Reload before trying again.".into());

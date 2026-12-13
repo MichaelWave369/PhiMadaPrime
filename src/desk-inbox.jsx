@@ -1,3 +1,4 @@
+import {RunHistory} from "./worktree.jsx";
 import React,{useEffect,useLayoutEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {AgentFigure} from "./office-team.jsx";
@@ -132,6 +133,7 @@ function TaskDetail({task:t,inbox,onVisit}){
       <button type="button" disabled={busy||!objective.trim()||bytes(objective)>1200}
         onClick={clicked(()=>inbox.update(t.id,{kind:"convene",objective}))}>Create linked table</button>
     </details>}
+    <RunHistory taskId={t.id}/>
     <h4>Activity</h4>
     {[...t.history].reverse().map(({at,change:c},index)=><div className="task-event" key={t.history.length-index}>
       <small>{stamp(at)}</small> {historyText(c)}

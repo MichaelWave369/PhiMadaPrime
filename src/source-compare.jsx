@@ -1,7 +1,8 @@
 import React,{useRef,useState} from "react";
 import {compareSource} from "./source-compare.mjs";
+import {WorktreeCheck} from "./worktree.jsx";
 
-function Draft({file,head,source}){
+function Draft({file,head,source,task,selectionId}){
   const [draft,setDraft]=useState(()=>file.text.replaceAll("\r\n","\n"));
   const [review,setReview]=useState(null),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   const token=useRef(0);
@@ -39,6 +40,8 @@ function Draft({file,head,source}){
         </div>)}
       </div>
     </section>}
+    {review&&task?.id&&<WorktreeCheck key={task.id} selectionId={selectionId} task={task} review={review} draft={draft}/>}
+    {review&&!task?.id&&<p>To check a private copy, open a queued or active inbox task and choose Compare source.</p>}
   </>;
 }
 
@@ -48,10 +51,10 @@ export function SourceCompare({project,assignment}){
   if(!file)return null;
   return <details className="source-compare" open={assignment?.room==="project"?true:undefined}>
     <summary>Compare a proposed source change</summary>
-    <p>Edit one snapshot in memory. No apply, export, model call or test run. The comparison covers selected bytes only. Re-select the checkout if files change. Switching files or leaving clears the draft.</p>
+    <p>Edit one snapshot in memory. Previewing runs no checks and saves no files. The comparison covers selected bytes only. Re-select the checkout if files change. Switching files or leaving clears the draft.</p>
     <label>Snapshot file<select value={index} onChange={e=>setIndex(Number(e.target.value))}>
       {project.files.map((f,i)=><option key={f.name} value={i}>{f.name}</option>)}
     </select></label>
-    <Draft key={file.name} file={file} head={project.head} source={assignment?.source}/>
+    <Draft key={file.name} file={file} head={project.head} source={assignment?.source} task={assignment} selectionId={project.selectionId}/>
   </details>;
 }

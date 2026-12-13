@@ -116,6 +116,7 @@ try{
     globalThis.isTauri=true;
     globalThis.officeCalls=[];
     let pending=null,working=false,selection=0,mission=null,confirmed=false;
+    let check=null,decline=true;
     const raw="## Synthetic plan\n\n|Task|Evidence|\n|---|---|\n|A|B|\n\n" + String.fromCharCode(96).repeat(3) +
       "\nexample()\n" + String.fromCharCode(96).repeat(3) + "\n<img src='https://bad.invalid/' alt='unsafe preview'>";
     const saved={role:"brainc",model:"synthetic:1",response:raw,completion:"STOP_REPORTED",
@@ -152,6 +153,26 @@ try{
           return Promise.resolve({id:t.id,title:"Desk 08 · task "+t.id.slice(0,8),objective,head:"a".repeat(64),
             rows:[{seq:1,head:"a".repeat(64),event:{kind:"created",objective}}],remaining:12,people:[]});
         }
+        case "native_prepare_worktree":{
+          const q=args.proposal;
+          if(!working||q.selectionId!==String(selection))return Promise.reject("Expired");
+          check={digest:"3".repeat(64),manifest:{...q,desk:8,repo:"MichaelWave369/Example",schema:"phimada.first-worktree.v1",
+            policy:"one_file_private_copy_no_execution",approval:"operator_checkbox_and_native_confirmation",
+            outputRoot:"worktrees-v1",maxFiles:1,maxFileBytes:65536,maxRuns:32,budgetMs:5000,expiresMs:Date.now()+600000,
+            network:false,credentials:false,shell:false,checkoutWrite:false,projectTests:false}};
+          return Promise.resolve(check);
+        }
+        case "native_run_worktree":{
+          const plan=check;check=null;
+          if(!working||plan?.digest!==args.digest)return Promise.reject("Expired");
+          if(decline){decline=false;return Promise.resolve(null);}
+          const row={...plan,state:"verified",report:{manifestSha:plan.digest,approvedMs:Date.now(),gitHead:"6".repeat(64),authority:"none",
+            outcome:"improved",before:{required:false,forbiddenAbsent:false,jsonObject:null},
+            after:{required:true,forbiddenAbsent:true,jsonObject:null}}};
+          sessionStorage.setItem("worktrees",JSON.stringify([row]));
+          return Promise.resolve(row);
+        }
+        case "native_worktree_history":return Promise.resolve(JSON.parse(sessionStorage.getItem("worktrees")||"[]"));
         case "native_create_document":{
           if(!working||args.approval.selectionId!==String(selection)||args.approval.ledgerHead!==mission.head)
             return Promise.reject("Stale confirmation");
@@ -434,6 +455,7 @@ try{
   await native.getByRole("region",{name:"Source comparison"}).waitFor();
   assert.equal(await native.locator(".source-lines [data-op='+'] code").textContent(),"<img src='https://bad.invalid'> ⏎ No final newline");
   assert.equal(await native.locator(".source-lines img").count(),0);
+  assert.equal(await button("Review check plan").count(),0);
   await proposed.fill("Another draft");
   assert.equal(await native.locator(".source-lines").count(),0);
   assert.equal((await callsTo("native_create_document")).length,0);
@@ -488,7 +510,54 @@ try{
   assert.equal((await callsTo("native_create_document")).length,0);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
-  console.log("PASS: original artwork, twelve desks, local profiles and briefs, persistent tasks, table link, inert source diff, reviewed document, cancel, reselect, reload, public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
+  await mode.click();
+  await inboxButton.click();
+  await button("Compare source").click();
+  await button("Choose local checkout").click();
+  await proposed.fill("First line\nA gold test notebook.");
+  await button("Preview changes").click();
+  const reviewPlan=button("Review check plan"),confirmRun=button("Confirm checks in Windows");
+  assert.ok(await reviewPlan.isDisabled());
+  await native.getByLabel("Must contain").fill("gold");
+  await reviewPlan.click();
+  assert.ok(await confirmRun.isDisabled());
+  await native.getByLabel("Must exclude (optional)").fill("blue");
+  assert.equal(await confirmRun.count(),0);
+  assert.equal((await callsTo("native_run_worktree")).length,0);
+  for(let i=0;i<2;i++){
+    await reviewPlan.click();
+    const approveCopy=native.getByLabel(/I reviewed the diff/);
+    assert.equal(await approveCopy.isChecked(),false);
+    await approveCopy.check();
+    await confirmRun.evaluate(el=>el.click());
+    assert.equal((await callsTo("native_run_worktree")).length,i);
+    await confirmRun.click();
+    if(!i)await native.getByText("Cancelled. No worktree created.").waitFor();
+  }
+  const receipt=native.getByRole("article",{name:"Private worktree result"});
+  await receipt.getByText("Proposal passed · original failed").waitFor();
+  assert.deepEqual(await receipt.locator("td").allTextContents(),["Fail","Pass","Fail","Pass"]);
+  assert.deepEqual((await callsTo("native_run_worktree")).at(-1).args,{digest:"3".repeat(64)});
+  assert.equal((await callsTo("native_prepare_worktree")).at(-1).args.proposal.draft,"First line\nA gold test notebook.");
+  assert.equal((await callsTo("native_worktree_history")).length,0);
+  if(process.env.WORKTREE_SHOT){
+    const panel=native.locator(".wt-panel");
+    await panel.evaluate(el=>el.scrollIntoView({block:"center"}));
+    await panel.screenshot({path:process.env.WORKTREE_SHOT,animations:"disabled"});
+  }
+  await native.reload();
+  await workers.first().waitFor();
+  assert.equal(await button("Recheck saved worktrees").count(),0);
+  assert.equal(await native.evaluate(()=>officeCalls.length),0);
+  await mode.click();
+  await inboxButton.click();
+  await button("Recheck saved worktrees").click();
+  await tasks.getByText("Proposal passed · original failed").waitFor();
+  assert.equal((await callsTo("native_run_worktree")).length,0);
+  assert.equal((await callsTo("native_create_document")).length,0);
+  assert.deepEqual(external,[]);
+  assert.deepEqual(errors,[]);
+  console.log("PASS: private worktree preview, decline, confirmation and task replay, original artwork, twelve desks, local profiles and briefs, persistent tasks, table link, inert source diff, reviewed document, cancel, reselect, reload, public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
 }finally{
   await browser?.close();
   await new Promise(ok=>server.close(ok));
