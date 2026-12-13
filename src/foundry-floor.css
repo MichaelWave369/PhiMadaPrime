@@ -1,0 +1,151 @@
+/* Pixel office from 27f6709a, isolated from the illustrated floor. */
+.foundry-view .office{border:7px solid #33232f;border-radius:8px;box-shadow:0 0 0 2px #7e5263,0 24px 65px #000b;overflow:hidden;background:#392427}
+.foundry-view .office-wall{height:155px;position:relative;display:flex;justify-content:space-around;align-items:center;gap:22px;padding:26px 20px 12px;background-color:#774638;background-image:repeating-linear-gradient(0deg,transparent 0 24px,#412d30 24px 27px),repeating-linear-gradient(90deg,transparent 0 65px,#59372d 66px 69px);border-bottom:12px solid #503426;box-shadow:inset 0 4px 35px #2b111b88}
+.foundry-view .light-string{position:absolute;top:3px;left:8px;right:8px;display:flex;justify-content:space-between;border-top:2px solid #4e2c29}
+.foundry-view .light-string span{width:8px;height:14px;display:block;background:#ffe59b;border:2px solid #a46b36;box-shadow:0 0 12px #ffd766;animation:glimmer 3s ease-in-out infinite alternate}
+.foundry-view .wall-brand{font:70px Georgia,serif;color:#f5b746;text-shadow:3px 3px #4e2441,0 0 20px #e38d41;background:#4e2341;border:6px solid #c27a46;box-shadow:6px 6px #392125;padding:0 12px}
+.foundry-view .priority-board{max-width:630px;min-height:84px;flex:1;background:#f4e2bd;color:#4d302c;border:7px solid #8e5439;box-shadow:6px 6px #3c2424,0 0 15px #ffcc7661;text-align:center;padding:10px 14px}
+.foundry-view .board-title{font:bold 16px "Courier New",monospace;letter-spacing:.06em}
+.foundry-view .board-message{font:12px/1.45 "Courier New",monospace;margin-top:5px}
+.foundry-view .wall-framed{background:#3a2741;border:5px solid #b27645;color:#e5b168;box-shadow:4px 4px #4a2929;text-align:center;padding:4px 10px}
+.foundry-view .wall-framed span{display:block;font:bold 35px Georgia}
+.foundry-view .wall-framed small{display:block;font:bold 8px monospace;white-space:nowrap}
+.foundry-view .office-floor{padding:11px 15px 14px;position:relative;background-color:#76503d;background-image:repeating-linear-gradient(0deg,transparent 0 35px,#4f372d 36px 38px),repeating-linear-gradient(90deg,transparent 0 90px,#634332 90px 93px);box-shadow:inset 0 12px 28px #2917229e}
+.foundry-view .deck-caption{display:flex;justify-content:space-between;align-items:center;font:bold 10px monospace;letter-spacing:.08em;color:#ffe0af;margin:0 5px 6px;text-shadow:2px 2px #442c22}
+.foundry-view .desk-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 12px;position:relative;z-index:1}
+.foundry-view .desk-slot{min-width:0;display:flex;align-items:center;flex-direction:column;position:relative;overflow:hidden;border:0;background:transparent;padding:0 0 3px;color:inherit;min-height:167px}
+.foundry-view .desk-label{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:28px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;background:linear-gradient(#3f2724,#281b24);border:2px solid #ae7451;border-radius:4px;box-shadow:0 3px #321d22;font:bold 11px monospace;color:#fff0d2;padding:4px 6px}
+.foundry-view .status-light{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7aa7df;box-shadow:0 0 8px #7aa7df;flex:none}
+.foundry-view .desk-review .status-light{background:#edc16a;box-shadow:0 0 8px #f5c66f}
+.foundry-view .desk-archived .status-light{background:#8c8692;box-shadow:none}
+.foundry-view .desk-example .status-light{background:#b188c9;box-shadow:none}
+.foundry-view .desk-scene{display:block;position:relative;width:100%;height:104px;flex:none}
+.foundry-view .desk-monitor{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:58px;height:40px;background:#0d222b;border:5px solid #342b2e;box-shadow:3px 4px #271d20,inset 0 0 0 2px #20444c;z-index:2}
+.foundry-view .desk-monitor:after{content:"";position:absolute;width:15px;height:7px;background:#373439;left:calc(50% - 7px);bottom:-12px}
+.foundry-view .screen-lines{position:absolute;top:5px;left:5px;right:5px;display:grid;gap:3px}
+.foundry-view .screen-lines i{display:block;height:3px;background:#55d5a4;box-shadow:0 0 4px #268d72}
+.foundry-view .screen-lines i:nth-child(2){width:58%}
+.foundry-view .screen-lines i:nth-child(3){background:#dbbb6d;width:85%}
+.foundry-view .screen-lines i:nth-child(4){width:40%}
+.foundry-view .screen-small{position:absolute;right:1px;bottom:0;font:bold 10px Georgia;color:#e9b75a}
+.foundry-view .desk-table{position:absolute;top:47px;width:87%;height:35px;left:6.5%;background:#ae7146;border:4px solid #d69b64;box-shadow:0 5px #4b302a,inset 0 -4px #8b523b}
+.foundry-view .desk-table:before,.foundry-view .desk-table:after{content:"";position:absolute;top:31px;width:7px;height:23px;background:#66402e}
+.foundry-view .desk-table:before{left:8px}
+.foundry-view .desk-table:after{right:8px}
+.foundry-view .desk-drawer{position:absolute;right:6px;top:9px;width:12px;height:11px;background:#825038;border:2px solid #dfa770}
+.foundry-view .desk-lamp{position:absolute;left:9px;top:-12px;width:9px;height:9px;background:#f6e4a2;box-shadow:0 0 10px #f9d879}
+.foundry-view .desk-avatar{position:absolute;top:72px;left:calc(50% - 16px);width:32px;height:32px;z-index:4;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(2px 3px 0 #2c2626)}
+.foundry-view .avatar-head{width:20px;height:16px;background:#f5cf9f;border-top:5px solid #69452d;position:relative;box-shadow:inset 3px 0 #d2a775}
+.foundry-view .avatar-eyes{position:absolute;top:6px;left:7px;height:3px;width:3px;background:#2c3542;box-shadow:7px 0 #2c3542}
+.foundry-view .avatar-shirt{width:30px;height:17px;background:#71bde8;border:4px solid #4581ab}
+.foundry-view .desk-avatar.gold .avatar-shirt{background:#e5bf59;border-color:#9f762f}
+.foundry-view .desk-avatar.violet .avatar-shirt{background:#bd8de3;border-color:#6f4fa0}
+.foundry-view .desk-avatar.mint .avatar-shirt{background:#74d1a5;border-color:#3c8c69}
+.foundry-view .desk-avatar.peach .avatar-shirt{background:#e9957b;border-color:#aa604d}
+.foundry-view .desk-avatar.blue .avatar-shirt{background:#608ee3;border-color:#33599d}
+.foundry-view .desk-status{display:block;background:#2c2126;border:1px solid #7b5b57;border-radius:4px;padding:3px 5px;font:bold 9px monospace;color:#afc0d1;max-width:100%;white-space:nowrap}
+.foundry-view .desk-review .desk-status{color:#f4d395}
+.foundry-view .desk-archived .desk-status{color:#aaa}
+.foundry-view .desk-example .desk-status{color:#d7b5f6}
+.foundry-view .desk-filled:hover .desk-label,.foundry-view .desk-filled:focus-visible .desk-label{background:#654338;border-color:#ffd68f}
+.foundry-view .desk-filled:hover .desk-monitor{box-shadow:0 0 17px #f2ca76,3px 4px #271d20}
+.foundry-view .desk-vacant{opacity:.45}
+.foundry-view .desk-vacant .desk-label{background:#493d37}
+.foundry-view .vacant-monitor{opacity:.4;text-align:center;padding:3px;font-size:22px;color:#d3d5d0}
+.foundry-view .vacant-table{background:#775139}
+.foundry-view .middle-bay{min-height:166px;margin:4px 0 10px;display:grid;grid-template-columns:1fr 2.1fr 1fr;align-items:center;gap:13px}
+.foundry-view .lounge-zone,.foundry-view .coffee-zone{position:relative;min-height:135px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.foundry-view .lounge-label,.foundry-view .coffee-label{font:bold 10px monospace;color:#f2d6a2;background:#44312f;padding:3px 6px;border:1px solid #9d6d4e;white-space:nowrap}
+.foundry-view .couch-back{width:110px;height:48px;background:#b46939;border:6px solid #6a392b;border-radius:15px 15px 5px 5px;text-align:left;font:30px Georgia;color:#f7c572;padding:3px 12px;position:relative}
+.foundry-view .couch-pillow{position:absolute;right:7px;top:7px;background:#7e4c83;width:26px;height:24px;border:3px solid #a877a8}
+.foundry-view .couch-bottom{width:127px;height:17px;background:#9b5a37;border:5px solid #663c2a;border-radius:4px}
+.foundry-view .coffee-table{background:#986746;border:5px solid #633e2e;border-radius:4px;width:62px;height:25px;text-align:center;font-size:16px;line-height:18px;margin-top:3px}
+.foundry-view .command-center{height:160px;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;background:repeating-linear-gradient(45deg,#864546 0 8px,#823f44 8px 16px);border:8px solid #bd7650;box-shadow:0 0 0 4px #4d2c32,inset 0 0 20px #3b20277a;border-radius:12px}
+.foundry-view .command-screens{display:flex;gap:8px;justify-content:center;align-items:end;margin-top:0;position:absolute;top:8px}
+.foundry-view .command-screen{width:68px;height:45px;background:#112b2d;border:5px solid #4b3030;box-shadow:3px 3px #352429;padding:5px;color:#88e5b0;font:9px monospace}
+.foundry-view .command-screen i{display:block;width:75%;height:3px;margin-top:4px;background:#57dfac}
+.foundry-view .command-screen i:nth-of-type(2){width:95%}
+.foundry-view .command-screen i:nth-of-type(3){width:50%}
+.foundry-view .command-screen.main-screen{width:75px;height:60px;background:#35213c;text-align:center;font:42px Georgia;color:#f3bb68;text-shadow:0 0 10px #e49945}
+.foundry-view .chief-avatar{position:absolute;bottom:48px;width:30px;height:33px;background:#314568;border:4px solid #1b2d3d;z-index:3}
+.foundry-view .chief-avatar i{position:absolute;top:-17px;left:3px;width:18px;height:17px;background:#e0b782;border-top:7px solid #2a1d23}
+.foundry-view .chief-avatar b{position:absolute;top:-4px;left:4px;width:18px;height:4px;background:#151c24}
+.foundry-view .control-counter{position:absolute;bottom:4px;width:90%;height:42px;background:#3c2532;border:5px solid #a76546;text-align:center;padding:3px 0;color:#e9bb70;font:bold 14px "Courier New",monospace;letter-spacing:.08em}
+.foundry-view .control-counter small{display:block;color:#e5d3b5;font:bold 9px monospace;letter-spacing:.1em}
+.foundry-view .coffee-zone{overflow:hidden}
+.foundry-view .arcade-roof{height:24px;min-width:91px;background:#60344d;color:#ffd67d;border:5px solid #b3774b;text-align:center;font:bold 10px monospace;padding-top:2px}
+.foundry-view .arcade-screen{height:61px;min-width:77px;background:#312b65;border:7px solid #5b3c52;color:#e5d27d;text-align:center;font-size:30px;text-shadow:0 0 8px #ffeab1}
+.foundry-view .arcade-screen i{font-size:14px;color:#a9a5ff}
+.foundry-view .arcade-bottom{width:77px;height:19px;background:#60344d;border:5px solid #8f5c52;text-align:center;color:#e8c073;font-size:11px}
+.foundry-view .potted-plant{position:absolute;right:0;bottom:0;font:37px Georgia;color:#84b96c;text-shadow:2px 2px #285b35}
+.foundry-view .office-rug{height:35px;width:43%;margin:6px auto 0;border:6px double #e3ab60;background:#782f45;display:flex;align-items:center;justify-content:center;color:#d2a65e;font:27px Georgia,serif;box-shadow:4px 5px #3d272c}
+.foundry-view .office{--wing-glow:#dca05f;--wing-wall:#704635;--wing-rug:#863c4b}
+.foundry-view .office-wing-vr{--wing-glow:#9de7f8;--wing-wall:#38576c;--wing-rug:#35576e}
+.foundry-view .office-wing-games{--wing-glow:#ffa3d1;--wing-wall:#633c65;--wing-rug:#744079}
+.foundry-view .office-wing-research{--wing-glow:#a3f7d1;--wing-wall:#386c5c;--wing-rug:#396a62}
+.foundry-view .office-wing-creative{--wing-glow:#efbdff;--wing-wall:#705070;--wing-rug:#864e76}
+.foundry-view .office-wing-infrastructure{--wing-glow:#86d5ff;--wing-wall:#375471;--wing-rug:#435d80}
+.foundry-view .office-wing-core{--wing-glow:#ffe79e;--wing-wall:#80604d;--wing-rug:#806349}
+.foundry-view .office-wing-tools{--wing-glow:#f8c484;--wing-wall:#7f5943;--wing-rug:#765d45}
+.foundry-view .office-wing-community{--wing-glow:#e0e6a7;--wing-wall:#5c6649;--wing-rug:#586448}
+.foundry-view .office-wing-other,.foundry-view .office-wing-search{--wing-glow:#f8c59b;--wing-wall:#65505a;--wing-rug:#765069}
+.foundry-view .office .office-wall{background-color:var(--wing-wall);background-image:linear-gradient(#201d2a26,#1b161322),repeating-linear-gradient(0deg,transparent 0 24px,#29242c88 24px 27px),repeating-linear-gradient(90deg,transparent 0 65px,#2d293180 66px 69px)}
+.foundry-view .office .wall-brand{color:var(--wing-glow);text-shadow:0 0 17px var(--wing-glow)}
+.foundry-view .office .office-rug{background:var(--wing-rug);color:var(--wing-glow);box-shadow:4px 5px #3d272c,0 0 20px #382028}
+.foundry-view .office .command-center{border-color:var(--wing-glow)}
+.foundry-view .office .command-screen.main-screen{color:var(--wing-glow)}
+.foundry-view .office .control-counter{color:var(--wing-glow)}
+.foundry-view .office .desk-filled:hover .desk-monitor{box-shadow:0 0 15px var(--wing-glow),3px 4px #271d20}
+.foundry-view .office .desk-slot{min-height:190px}
+.foundry-view .office .desk-label{height:36px;font-size:clamp(10px,.75vw,12px);border-width:2px;white-space:normal;overflow-wrap:anywhere;padding:2px 4px;line-height:1.15}
+.foundry-view .office .desk-scene{height:128px}
+.foundry-view .office .desk-monitor{top:21px;width:70px;height:46px;border-width:5px}
+.foundry-view .office .desk-table{top:62px;height:39px;width:90%;left:5%;box-shadow:0 5px #4b302a,inset 0 -4px #8b523b}
+.foundry-view .office .desk-avatar{top:86px;width:40px;height:41px;left:calc(50% - 20px);animation:worker-idle 2.9s ease-in-out infinite alternate;animation-delay:-1s}
+.foundry-view .office .avatar-head{width:25px;height:21px;border-top-width:6px}
+.foundry-view .office .avatar-eyes{top:8px;left:7px;width:3px;height:4px;box-shadow:9px 0 #2c3542}
+.foundry-view .office .avatar-shirt{width:38px;height:20px;border-width:4px}
+.foundry-view .office .desk-status{font-size:10px;padding:3px 6px}
+.foundry-view .office .desk-filled:nth-child(3n) .desk-avatar{animation-delay:-.7s;animation-duration:3.5s}
+.foundry-view .office .desk-filled:nth-child(4n) .desk-avatar{animation-delay:-1.7s;animation-duration:4s}
+.foundry-view .office .desk-ci-observed .desk-avatar{animation:worker-cheer .75s ease-in-out infinite alternate}
+.foundry-view .office .desk-ci-observed .status-light{background:#58eaa9;box-shadow:0 0 12px #65ffc7}
+.foundry-view .office .desk-ci-failed .status-light{background:#ed7171;box-shadow:0 0 12px #ff8e8e}
+.foundry-view .office .desk-ci-observed .desk-status{color:#a5f3c2}
+.foundry-view .office .desk-ci-failed .desk-status{color:#ffb6b6}
+.foundry-view .observed-speech{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:8;font:bold 9px monospace;color:#1e3325;background:#bdf4ce;border:2px solid #608b71;border-radius:7px;white-space:nowrap;padding:3px 5px;box-shadow:3px 3px #2d332b}
+.foundry-view .observed-speech.observed-fail{background:#ffd1c7;color:#712a2a;border-color:#af6b64}
+.foundry-view .office .middle-bay{min-height:175px}
+.foundry-view .office .command-center{min-height:175px;animation:control-glow 6s ease-in-out infinite alternate}
+.foundry-view .office .lounge-zone{transform:scale(1.04)}
+.foundry-view .office .coffee-zone{transform:scale(1.04)}
+.foundry-view .office .potted-plant{animation:plant-sway 4.7s ease-in-out infinite alternate;transform-origin:bottom}
+.foundry-view .office .light-string span{animation-duration:3.8s}
+.foundry-view .office .desk-observed .status-light{background:#92d7ef;box-shadow:0 0 9px #69b7d3}
+.foundry-view .office .desk-observed .desk-status{color:#b6e8fa}
+.foundry-view .office .desk-stale .status-light{background:#e4ad72;box-shadow:0 0 9px #d89c57}
+.foundry-view .office .desk-stale .desk-status{color:#e5cba9}
+.foundry-view .office .desk-limited .status-light{background:#c6a97e;box-shadow:0 0 9px #c0aa83}
+.foundry-view .office .desk-limited .desk-status{color:#f1ce9b}
+@keyframes glimmer{from{opacity:.8}to{opacity:1;box-shadow:0 0 20px #ffcd64}}
+@keyframes worker-idle{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes worker-cheer{0%{transform:translateY(0) rotate(-5deg)}100%{transform:translateY(-10px) rotate(5deg)}}
+@keyframes plant-sway{0%{transform:rotate(-2deg)}100%{transform:rotate(3deg)}}
+@keyframes control-glow{from{box-shadow:0 0 0 4px #4d2c32,inset 0 0 20px #3b20277a}to{box-shadow:0 0 0 4px #4d2c32,0 0 16px #ffda9855,inset 0 0 24px #a5705d55}}
+/* The courier appears only when a fresh explicit GitHub read found open PRs.
+   Motion is decorative, not a running agent or PR execution. */
+.foundry-view .office .middle-bay{position:relative}
+.observed-courier{position:absolute;bottom:4px;left:18%;height:49px;width:112px;
+  z-index:5;pointer-events:none;display:flex;align-items:center;gap:3px;
+  animation:courier-walk 8s linear infinite alternate}
+.observed-courier .desk-avatar{position:relative!important;top:auto!important;left:auto!important;
+  flex:none;animation:worker-idle .65s ease-in-out infinite alternate}
+.courier-label{background:#293d3a;color:#b5f4d9;border:1px solid #76cfaa;
+  padding:3px 5px;border-radius:4px;font:bold 8px monospace;white-space:nowrap}
+@keyframes courier-walk{from{transform:translateX(-20px)}to{transform:translateX(175px)}}
+.foundry-view{min-width:780px;padding:4px}
+.foundry-view button.command-center,.foundry-view button.coffee-zone{color:inherit;font:inherit;padding:0}
+.foundry-view button.coffee-zone{background:transparent;border:0}
+.foundry-view button.command-center .command-screens{display:flex}
+.foundry-view button:is(.coffee-zone,.command-center):hover{outline:2px solid #ffd986}
+@media(prefers-reduced-motion:reduce){.foundry-view *{animation:none!important;transition:none!important}}

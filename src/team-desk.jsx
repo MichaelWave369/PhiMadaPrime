@@ -4,10 +4,13 @@ import {AgentFigure} from "./office-team.jsx";
 import {signalsFresh} from "./signals.mjs";
 import {OPERATORS} from "./thinktank-model.mjs";
 import {nativeOffice} from "./native-planning.jsx";
+import {FoundryFloor} from "./foundry-floor.jsx";
+import {initialTheme,PERSONNEL,THEMES,THEME_KEY} from "./office-themes.mjs";
+import {displayName} from "./fleet.mjs";
 import floorArt from "./assets/office/floor.jpg";
 
 const serial=n=>String(n).padStart(2,"0");
-const key=n=>"phimada.desk-worker.v1."+n;
+const key=n=>PERSONNEL[n-1].profileKey;
 const safeName=value=>typeof value==="string"&&value.trim().length>0&&value.length<=24&&
   !/[\p{Cc}\p{Cf}]/u.test(value);
 
@@ -22,7 +25,7 @@ function readProfile(n){
   return fallback;
 }
 
-function WorkerCard({inbox,index,worker,repo,working,onSave,onBrief,onClose}){
+function WorkerCard({scene,onScene,inbox,index,worker,repo,working,onSave,onBrief,onClose}){
   const dialog=useRef(null);
   const [name,setName]=useState(worker.name),[role,setRole]=useState(worker.role);
   const [brief,setBrief]=useState(""),[notice,setNotice]=useState("");
@@ -52,7 +55,16 @@ function WorkerCard({inbox,index,worker,repo,working,onSave,onBrief,onClose}){
           <button type="button" aria-label="Close worker card" onClick={onClose}>×</button>
         </div>
         <h2 id="worker-name">{worker.name}</h2>
+        <div className="citizen-ref">
+          <code>{PERSONNEL[index].id}</code> · Flagship reference · {displayName(PERSONNEL[index].flagship)}
+        </div>
         <p>{repo?(repo.exampleOnly?"Example project · ":"Project · ")+repo.name:"No project assigned on this floor"}</p>
+        <label className="citizen-state">Simulated pose
+          <select value={scene} onChange={e=>onScene(e.target.value)}>
+            {poses.map(p=><option key={p}>{p}</option>)}
+          </select>
+        </label>
+        <p className="worker-note">Visual only for this visit. No job or model status.</p>
         {nativeOffice?<><div className="worker-settings">
           <label>Worker name<input value={name} maxLength={24} autoComplete="off"
             onChange={e=>{setName(e.target.value);setNotice("");}}/></label>
@@ -79,16 +91,70 @@ function WorkerCard({inbox,index,worker,repo,working,onSave,onBrief,onClose}){
   </dialog>;
 }
 
-export function TeamFloor({inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
+const poses=["Idle","Reading","Coffee break"];
+
+function Personnel({profiles,scenes,onOpen,working,inbox}){
+  return <div className="citizens" aria-label="Personnel directory" role="group">
+    {PERSONNEL.map(({id,slot,flagship},i)=>{
+      const worker=profiles[i];
+      return <button type="button" key={id} onClick={()=>onOpen(i)} data-citizen={id}>
+        <AgentFigure index={i}/>
+        <span><strong>{serial(slot)} · {worker.name}</strong>
+          <span>{displayName(flagship)}</span>
+          <small>{OPERATORS.find(p=>p.id===worker.role)?.name} · {scenes[i]} (sim)</small>
+          {working&&inbox.count(slot)>0&&<small>{inbox.count(slot)} open tasks</small>}
+        </span>
+      </button>;
+    })}
+  </div>;
+}
+
+export function TeamFloor({wing,hasPlan,inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
   const [profiles,setProfiles]=useState(()=>Array.from({length:12},(_,i)=>readProfile(i+1)));
   const [active,setActive]=useState(null);
+  const [theme,setTheme]=useState(initialTheme);
+  const [warning,setWarning]=useState("");
+  const [roster,setRoster]=useState(false);
+  const [scenes,setScenes]=useState(()=>PERSONNEL.map(()=>poses[0]));
+  const [zoom,setZoom]=useState(100);
+  const foundry=theme==="foundry";
+  function changeTheme(e){
+    const id=e.target.value;
+    if(!THEMES.some(t=>t.id===id))return;
+    setTheme(id);setWarning("");
+    try{localStorage.setItem(THEME_KEY,id);}
+    catch{setWarning("Theme changed for this visit only. Storage unavailable.");}
+  }
   const [people,setPeople]=useState(nativeOffice);
   const observed=stations.reduce((total,repo)=>{
     const signal=signals[repo?.id];
     return total+(signalsFresh(signal)?signal.openPrs?.length||0:0);
   },0);
   return <section aria-label={"Virtual fleet office, floor "+floor} className="team-office">
-    <div className="floor-scroll">
+    <div className="office-tools">
+      <label>Office theme
+        <select aria-label="Office theme" value={theme} onChange={changeTheme}>
+          {THEMES.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+      </label>
+      <button type="button" aria-expanded={roster} aria-controls="personnel"
+        onClick={()=>setRoster(v=>!v)}>Personnel · 12</button>
+      <label>Zoom
+        <select aria-label="Zoom" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>
+          {[100,125,150].map(n=><option key={n} value={n}>{n}%</option>)}
+        </select>
+      </label>
+    </div>
+    {warning&&<p role="status">{warning}</p>}
+    <div id="personnel" hidden={!roster}>
+      {roster&&<Personnel profiles={profiles} scenes={scenes} onOpen={setActive} working={working} inbox={inbox}/>}
+    </div>
+    <div className="floor-scroll" key={theme}>
+      <div style={{width:zoom+"%",minWidth:(foundry?780:700)*zoom/100}}>
+      {foundry?<div className="foundry-view">
+        <FoundryFloor stations={stations} floor={floor} wing={wing} working={working} hasPlan={hasPlan}
+          observedPrs={observed} onRoom={onRoom} renderProject={renderProject}/>
+      </div>:
       <div className={"team-stage"+(people?" worker-labels":"")}>
         <img className="floor-art" src={floorArt} alt="" width="1152" height="864" draggable="false"/>
         <div className="wall-seal" aria-hidden="true">Φ</div>
@@ -106,28 +172,32 @@ export function TeamFloor({inbox,stations,working,floor,signals,onBrief,onRoom,r
             const index=start+i,repo=stations[index];
             return <div className="team-station" key={index}>
               {renderProject(repo,index)}
-              <button type="button" className="worker-button" aria-label={"Meet "+profile.name+", desk "+serial(index+1)}
+              <button type="button" className="worker-button" data-citizen={PERSONNEL[index].id} data-pose={scenes[index]} aria-label={"Meet "+profile.name+", desk "+serial(index+1)}
                 title={profile.name+" · Desk "+serial(index+1)} onClick={()=>setActive(index)}>
                 <AgentFigure index={index}/>
                 {working&&inbox.count(index+1)>0&&<span className="task-count" aria-hidden="true">{inbox.count(index+1)}</span>}
+                {scenes[index]!=="Idle"&&<span className="sim-pose">Sim · {scenes[index]}</span>}
                 <span className="worker-label">{profile.name}</span>
               </button>
             </div>;
           })}
         </div>)}
         <div className="floor-plate">{working?"Working Office":"Read only"} &nbsp; · &nbsp; 12 desks</div>
+      </div>}
       </div>
     </div>
     <div className="team-key">
-      <span>Choose a worker to meet them or a computer to inspect its project.
+      <span>{foundry?"Choose Personnel to meet the team or a computer to inspect its project. Pixel motion is decorative.":"Choose a worker to meet them or a computer to inspect its project."}
         {observed>0&&<strong> · {observed} open PRs observed on this floor</strong>}
       </span>
-      <div role="group" aria-label="Desk labels">
+      {!foundry&&<div role="group" aria-label="Desk labels">
         <button type="button" aria-pressed={people} onClick={()=>setPeople(true)}>Workers</button>
         <button type="button" aria-pressed={!people} onClick={()=>setPeople(false)}>Projects</button>
-      </div>
+      </div>}
     </div>
-    {active!==null&&<WorkerCard inbox={inbox} index={active} worker={profiles[active]} repo={stations[active]} working={working}
+    {active!==null&&<WorkerCard scene={scenes[active]}
+      onScene={value=>setScenes(current=>current.map((p,i)=>i===active&&poses.includes(value)?value:p))}
+      inbox={inbox} index={active} worker={profiles[active]} repo={stations[active]} working={working}
       onClose={()=>setActive(null)} onBrief={onBrief}
       onSave={value=>setProfiles(current=>current.map((p,i)=>i===active?value:p))}/>}
   </section>;
