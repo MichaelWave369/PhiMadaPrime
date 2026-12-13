@@ -90,7 +90,7 @@ pub fn run(
     available: impl FnOnce() -> Option<u64>,
 ) -> Result<Value, String> {
     let body = payload_for(&t)?;
-    let active = || office.social_epoch().ok() == Some(epoch);
+    let active = || office.working_epoch().ok() == Some(epoch);
     if !active() {
         return Err("Office session changed.".into());
     }
@@ -206,11 +206,11 @@ mod tests {
     #[test]
     fn mode_revokes() {
         let office = WorkingOffice::default();
-        assert!(office.social_epoch().is_err());
+        assert!(office.working_epoch().is_err());
         office.set_enabled(true).unwrap();
-        let old = office.social_epoch().unwrap();
+        let old = office.working_epoch().unwrap();
         office.set_enabled(false).unwrap();
         office.set_enabled(true).unwrap();
-        assert_ne!(old, office.social_epoch().unwrap());
+        assert_ne!(old, office.working_epoch().unwrap());
     }
 }

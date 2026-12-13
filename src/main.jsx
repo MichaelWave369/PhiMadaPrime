@@ -704,7 +704,11 @@ function App() {
           </div>
           {(!floorVisible||boardOpen)&&banner}
           {activeTab === "Xi-Room" ? <XiRoomDesk /> : activeTab === "RepoNerve" ? <RepoNervePanel catalog={rows} catalogState={catalogState} /> :
-            activeTab === "Φ World" ? <WorldHub working={nativeOffice&&office.enabled}><TrustWorldLab /></WorldHub> : activeTab === "ThinkTank" ?
+            activeTab === "Φ World" ? <WorldHub onReview={()=>{
+              if(!nativeOffice||!office.enabled)return;
+              setDeskBrief({room:"cognitive-foundry",visit:crypto.randomUUID()});
+              setActiveTab("ThinkTank");setBoardOpen(false);
+            }} working={nativeOffice&&office.enabled}><TrustWorldLab /></WorldHub> : activeTab === "ThinkTank" ?
             <ThinkTank key={deskBrief?.visit} office={office} initialBrief={deskBrief}
               inbox={office.enabled&&deskBrief?.revision===office.revision?inbox:null} rows={rows} catalogState={catalogState} signals={signals}
               signalsBusy={signalsBusy} missions={missions} reviewedJobs={reviewedJobs}

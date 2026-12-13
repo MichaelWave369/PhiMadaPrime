@@ -67,7 +67,7 @@ fn synthetic_pub_turn() {
             &root,
             &admission,
             &office,
-            office.social_epoch().unwrap(),
+            office.working_epoch().unwrap(),
             id,
             request(),
             || Some(8 << 30),

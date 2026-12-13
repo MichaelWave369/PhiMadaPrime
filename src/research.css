@@ -1,0 +1,24 @@
+.research{max-width:1150px;background:#121c2c;border:1px solid #526478;border-radius:14px;overflow:hidden;color:#e3eaf0;font:14px/1.5 system-ui;overflow-wrap:anywhere}
+.research header{padding:20px;background:linear-gradient(120deg,#153f47,#1b243d)}
+.research small,.research h3,.research summary{color:#94ead8}
+.research h2{font:700 32px Georgia,serif;color:#ffdb99;margin:5px 0}
+.research header p{margin:0}
+.research-status{display:flex;align-items:center;gap:16px;padding:10px 22px;background:#101725}
+.research-status>div{width:38px;flex:none;height:76px}
+.research-status svg{width:100%;height:100%}
+.research-status strong{color:#ffdb99}
+.research-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px;padding:12px}
+.research article{border:1px solid #344359;border-radius:10px;padding:16px;min-width:0;background:#1a2639}
+.research h3{margin:8px 0 12px}
+.research fieldset{padding:0;min-width:0;border:none;margin:0}
+.research label{display:block;margin:10px 0}
+.research select,.research button{background:#152235;border:1px solid #62798c;border-radius:6px;color:inherit;padding:9px;max-width:100%;margin:4px 5px 4px 0;white-space:normal;font:inherit}
+.research button,.research summary{cursor:pointer}
+.research button:enabled:hover,.research-review button:last-child:enabled{background:#ffdc95;color:#151929}
+.research button:disabled{opacity:.5;cursor:default}
+.research-review{margin-top:12px;padding:12px;background:#111d2b;border-left:3px solid #ffdc95}
+.research pre{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.research details{margin:10px 0}
+.research-bar{display:grid;grid-template-columns:5em 1fr auto;gap:8px;align-items:center;padding:6px 0}
+.research meter{width:100%;height:16px;min-width:0}
+.research meter::-webkit-meter-optimum-value{background:#47bfa9}

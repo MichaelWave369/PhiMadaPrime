@@ -107,4 +107,8 @@ Both images are Chromium captures with synthetic desktop responses. The name “
 
 ## Rung 07 · Living Intelligence
 
-[Worker model selection, runtime limits and WaveLab trials](living-intelligence.md). One operator-requested fictional reply uses the existing Ollama admission slot. Scheduled meetings remain scripted. Rung 08 research integration is pending.
+[Worker model selection, runtime limits and WaveLab trials](living-intelligence.md). One operator-requested fictional reply uses the existing Ollama admission slot. Scheduled meetings remain scripted.
+
+## Rung 08 · ΦFoundry
+
+[Research proposals, repeatability trials and WaveLab checks](phi-foundry.md). The lab reuses the pinned PhiBot evaluator and Cognitive Foundry archive. Training and admission remain separate decisions.

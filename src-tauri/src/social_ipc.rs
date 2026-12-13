@@ -35,7 +35,7 @@ pub async fn native_social_turn(
 ) -> Result<Value, String> {
     let office = state.working.clone();
     let admission = state.admission.clone();
-    let epoch = office.social_epoch()?;
+    let epoch = office.working_epoch()?;
     tauri::async_runtime::spawn_blocking(move || {
         social::run(
             &crate::ori_ipc::root(&app)?,
