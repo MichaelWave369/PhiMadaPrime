@@ -1,4 +1,4 @@
-import {Mission,Handoff} from "./mission.jsx";
+import {Mission,Handoff,PeerReview} from "./mission.jsx";
 import {ApprovedShift} from "./approved-shift.jsx";
 import {RunHistory} from "./worktree.jsx";
 import React,{useEffect,useLayoutEffect,useRef,useState} from "react";
@@ -142,6 +142,7 @@ function TaskDetail({task:t,inbox,onVisit,profiles}){
       {c.kind==="replied"&&<SavedReply record={c} task={t}
         compare={archived?null:source=>onVisit({...link,room:"project",source})}/>}
       {!archived&&c.kind==="replied"&&<Handoff task={t} record={c} inbox={inbox} profiles={profiles}/>}
+      {!archived&&c.kind==="replied"&&<PeerReview task={t} record={c} inbox={inbox} profiles={profiles}/>}
       {c.kind==="reviewed"&&<code>{c.roundHead}</code>}
     </div>)}
     <div className="task-event"><small>{stamp(t.created)}</small> Assigned · queued</div>

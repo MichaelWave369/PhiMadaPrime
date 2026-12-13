@@ -1,3 +1,4 @@
+import {kind,trace,correction} from "./peer-review.mjs";
 import React,{useState,useRef} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {AgentFigure} from "./office-team.jsx";
@@ -80,4 +81,59 @@ export function Handoff({task,record,inbox,profiles}){
         <button onClick={trusted(review)}>Preview handoff</button></>}
     {error&&<p role="alert">{error}</p>}
   </div>;
+}
+
+export function PeerReview({task,record,inbox,profiles}){
+  const [chain,set]=useState(null),[error,warn]=useState(""),[busy,lock]=useState(false);
+  const [excerpt,quote]=useState(""),[question,ask]=useState(""),[draft,stage]=useState("");
+  const box=useRef(null);
+  if(!kind(task)||task.stage==="held")return null;
+  async function open(){
+    lock(true);warn("");set(null);stage("");ask("");quote("");
+    try{
+      const board=await inbox.reload();
+      if(!board)throw Error("Refresh the inbox.");
+      const fresh=board.tasks.find(t=>t.id===task.id);
+      if(!fresh||fresh.brief!==task.brief)throw Error("Task changed.");
+      const result=await trace(board.tasks,fresh,record,jobId=>invoke("dream_recover",{jobId}));
+      set({...result,head:board.head});
+    }catch{warn("Could not verify the review chain. Check task status and fingerprints. Review and revision replies require fresh sessions without custom instructions.");}
+    finally{lock(false);}
+  }
+  function preview(){
+    warn("");
+    try{stage(correction(chain,excerpt,question));}catch(e){warn(String(e));}
+  }
+  if(!chain||chain.head!==inbox.board?.head)return <div className="handoff">
+    <button disabled={busy||inbox.busy} onClick={trusted(open)}>{busy?"Checking records…":kind(task)==="review"?"Inspect peer review":"Compare revision"}</button>
+    {chain&&<p role="status">Inbox changed. Check the records again.</p>}
+    {error&&<p role="alert">{error}</p>}
+  </div>;
+  const {source,reviewer,revised}=chain;
+  const profile=profiles[source.task.desk-1];
+  return <section className="handoff peer-check" aria-label="Review chain">
+    <button onClick={()=>set(null)}>Close comparison</button>
+    <h3>{revised?"Revision comparison":"Peer review"}</h3>
+    <p>{source.digest===reviewer.digest?"Same model fingerprint · separate desks":"Different model fingerprints"} · Fresh reviewer context. Independence and accuracy require human review.</p>
+    {[source,reviewer,revised].filter(Boolean).map((item,i)=><div key={item.record.jobId}>
+      <strong>{["Original passage","Reviewer","Revision"][i]} · Desk {item.task.desk} · {item.task.worker}</strong>
+      <details><summary>{item.model} · evidence</summary>
+        <p>Model {item.digest}</p><p>Job {item.record.jobId}</p><p>Receipt {item.record.digest}</p>
+      </details>
+      {i===1&&<p>Review question · {chain.question}</p>}
+      {i===2&&<p>Correction request · {chain.instruction}</p>}
+      {i===1&&!revised?<textarea ref={box} aria-label="Reviewer reply" readOnly rows={5} value={item.text}/>:
+        <pre>{i===0?chain.quote:i===1?chain.critique:item.text}</pre>}
+    </div>)}
+    {revised?<p>No decision recorded. Compare the claims and tests before accepting any change.</p>:draft?
+      <><h4>Exact brief for the original desk</h4><pre>{draft}</pre>
+        <Save inbox={inbox} desk={source.task.desk} profile={profile} brief={draft}/>
+        <button onClick={()=>stage("")}>Edit request</button></>:
+      <><button onClick={()=>{const b=box.current;quote(reviewer.text.slice(b.selectionStart,b.selectionEnd));warn("");}}>Use highlighted critique</button>
+        {excerpt&&<pre>{excerpt}</pre>}
+        <p>Return to desk {source.task.desk} · {profile.name} · {profile.role}. Only the original passage, selected critique, references and your question will be included.</p>
+        <textarea aria-label="Correction request" placeholder="What should the original desk reconsider?" maxLength={600} value={question} onChange={e=>ask(e.target.value)}/>
+        <button onClick={trusted(preview)}>Preview correction</button></>}
+    {error&&<p role="alert">{error}</p>}
+  </section>;
 }
