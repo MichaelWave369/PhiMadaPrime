@@ -1,12 +1,13 @@
+import {pub,startClub,decodeClub,tickClub} from "./pub.mjs";
 import {PERSONNEL} from "./office-themes.mjs";
 
 export const key="phimada.fiction.neighborhood.v1";
 export const colors=["#db7558","#6698b8","#6ea681","#a584bb","#d5a34f"];
 export const hobbies=["Records","Books","Garden"];
-export const publicPlaces=["Office","Patio","Park","Arcade"];
+export const publicPlaces=["Office","Patio","Park","Arcade",pub];
 export const ids=PERSONNEL.map(p=>p.id);
 const places=[...ids,...publicPlaces];
-export const fresh=()=>({version:1,minute:360,seed:369,homes:ids.map((id,i)=>({
+export const fresh=()=>({version:1,minute:360,club:startClub(360),seed:369,homes:ids.map((id,i)=>({
   id,roof:i%colors.length,hobby:i%3,shift:0
 })),events:[]});
 
@@ -29,7 +30,7 @@ export function decode(raw){
     last=e.at;
     return {...clean(e),at:last};
   });
-  return {version:1,minute:s.minute,seed:s.seed,homes:s.homes.map(clean),events};
+  return {version:1,minute:s.minute,club:decodeClub(s.club,s.minute),seed:s.seed,homes:s.homes.map(clean),events};
 }
 export function homesAt(s,minute){
   const homes=s.homes.slice();
@@ -43,13 +44,13 @@ export function edit(s,home){
 export function advance(s,minutes){
   if(!Number.isInteger(minutes)||minutes<=0||s.minute+minutes>1e9)return s;
   const minute=s.minute+minutes,cut=minute-1440;
-  return {...s,minute,homes:homesAt(s,cut),events:s.events.filter(e=>e.at>cut)};
+  return {...s,minute,club:tickClub(s.club,s.minute,minute),homes:homesAt(s,cut),events:s.events.filter(e=>e.at>cut)};
 }
 export const clock=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 export const point=name=>{
   const i=ids.indexOf(name);
   if(i>=0)return [80+160*(i%6),i<6?100:340];
-  return [240+160*publicPlaces.indexOf(name),220];
+  return [160+160*publicPlaces.indexOf(name),220];
 };
 // Residential lanes join a single boulevard. Every trip uses the same junctions.
 export function route(from,to){
@@ -68,13 +69,14 @@ function along(path,f){
   }
   return path.at(-1);
 }
-export function locate(home,minute,seed){
+export function locate(home,minute,seed,since=Infinity){
   const {id,shift,hobby}=home,i=ids.indexOf(id),day=Math.floor(minute/1440),t=minute%1440;
   const mix=Math.imul(day+1,2654435761)^Math.imul(seed+i,2246822519);
   const offset=(mix>>>0)%16;
   const plan=[[0,id,"Rest"],[360,id,"Breakfast"],[420+shift+offset,"Office","Morning shift"],
     [720,i%2?"Patio":"Park","Lunch"],[780,"Office","Afternoon shift"],
     [1020+shift+offset,id,"Home"],[1080+offset,hobby===2?"Park":"Arcade","Evening outing"],
+    ...(day*1440+1140>=since?[[1140,pub,"Pub night"],[1230,hobby===2?"Park":"Arcade","Evening walk"]]:[]),
     [1260+offset,id,hobbies[hobby]],[1320,id,"Rest"]];
   const k=plan.findLastIndex(([at])=>t>=at),[at,to,activity]=plan[k],from=plan[k-1]?.[1]??id;
   const moving=from!==to&&t-at<15,path=route(from,to);

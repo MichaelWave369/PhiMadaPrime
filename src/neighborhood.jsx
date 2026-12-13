@@ -1,3 +1,5 @@
+import {Pub} from "./pub.jsx";
+import {pub} from "./pub.mjs";
 import React,{useEffect,useRef,useState} from "react";
 import {readProfile} from "./team-desk.jsx";
 import {AgentFigure} from "./office-team.jsx";
@@ -49,7 +51,7 @@ function MapView({homes,people,index,choose,night,place,visit}){
       {people.map((p,i)=><button key={p.id} aria-pressed={index===i} onClick={()=>choose(i)}
         style={{left:(i%6+.5)*100/6+"%",top:i<6?"24%":"66%"}}>Home {i+1} · {p.moving?"→":p.to===p.id?"In":"Out"}</button>)}
       {publicPlaces.map(stop=><button key={stop} aria-pressed={place===stop} onClick={()=>visit(place===stop?null:stop)}
-        style={{left:point(stop)[0]/9.6+"%",top:"36%"}}>{stop} · {people.filter(p=>!p.moving&&p.to===stop).length}</button>)}
+        style={{left:point(stop)[0]/9.6+"%",top:"36%"}}>{stop===pub?"Pub":stop} · {people.filter(p=>!p.moving&&p.to===stop).length}</button>)}
       <svg className="traffic" viewBox="0 0 960 440" aria-hidden="true">
         {people.map((p,i)=>p.moving&&<g key={p.id} transform={`translate(${p.pos[0]} ${p.pos[1]+(i%2?9:-9)})`}>
           <rect x="-15" y="-10" width="30" height="20" rx="6" stroke="#201f32" strokeWidth="2" fill={index===i?"#ffd167":"#f0d5bd"}/>
@@ -66,7 +68,7 @@ function Town(){
   const [place,visit]=useState(null);
   const [index,choose]=useState(0),[confirm,ask]=useState(false),[seed,input]=useState(String(world.seed));
   const replay=cursor!==null,minute=cursor??world.minute,homes=homesAt(world,minute);
-  const people=homes.map(h=>locate(h,minute,world.seed)),p=people[index],home=homes[index];
+  const people=homes.map(h=>locate(h,minute,world.seed,world.club.start)),p=people[index],home=homes[index];
   const visitors=people.map((x,i)=>({...x,i})).filter(x=>x.to===place);
   const [profiles]=useState(()=>ids.map((_,i)=>readProfile(i+1)));
   useEffect(()=>{
@@ -102,6 +104,7 @@ function Town(){
     </div>
     {replay&&<label>Last 24 simulated hours <input aria-label="Replay minute" type="range" min={earliest} max={world.minute} value={minute} onChange={e=>{run(false);seek(+e.target.value);}}/></label>}
     {error?<p role="alert">{error}</p>:<p>Local autosave · seed {world.seed}. Leaving pauses time. No model calls or real task changes.</p>}
+    <button aria-expanded={place===pub} onClick={()=>visit(place===pub?null:pub)}>The Stack Overflow</button>
     <MapView {...{homes,people,index,choose,place,visit}} night={minute%1440<360||minute%1440>=1080}/>
     <div className="town-nav">
       {place&&<div className="town-stop"><strong>{place}</strong>
@@ -124,6 +127,7 @@ function Town(){
           <option value="-30">Early</option><option value="0">Standard</option><option value="30">Late</option></select></label>
       </fieldset>
     </div>
+    {place===pub&&<Pub {...{world,set,minute,index,choose,profiles,replay,run}}/>}
     {world.events.length>=96&&<p>96 edits retained. Advance time to free older edits.</p>}
     <details><summary>Scenario settings</summary>
       <label>New seed <input type="number" min="1" max="999999" value={seed} onChange={e=>input(e.target.value)}/></label>
