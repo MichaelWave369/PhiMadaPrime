@@ -58,3 +58,33 @@ a028bca61ffecf1b403e8345d2f707b1b0c2893e82688bcb6fd522495ddbbcb4  src/assets/off
 ## Continuity
 
 Current work starts with the theme registry and worker identities. Keep Rungs 03–10 separate. Require isolated WaveLab verification, all nine gates and the six workflows in [Working Office](working-office.md). No merge, installer promotion or automatic profile migration.
+
+## Operator walkthrough · Rung 01 and early Rung 02
+
+In Directory, choose **Office theme**. Silicon Valley 1995 stays the default. Foundry restores the earlier pixel-art floor, bulletin, control counter and arcade. Its computers open the current inspector. Fleet Control opens ThinkTank, and the arcade opens the existing Trust Gauntlet. The normal tabs and separate project approval flow remain available. Use **Zoom** for 100%, 125% or 150%. Narrow windows scroll horizontally inside the floor.
+
+![Restored Foundry floor](civilization-foundry.jpg)
+
+Open **Personnel · 12** from either theme. Choose an illustrated worker to open the existing card. The flagship reference is the original desk association. The current project changes as you search and ride the elevator. The desktop retains the worker's saved name and role under the original profile key. Simulated poses last only for the current floor component's lifetime. They never indicate inference, assignment completion or permission. The Foundry pixel figures are decorative. The supplied portraits remain accessible in Personnel.
+
+![Personnel with an example saved profile and a fictional reading pose](civilization-personnel.jpg)
+
+Both images are Chromium captures with synthetic desktop responses. The name “Local eight” is test data.
+
+### Verification and recovery
+
+1. Start offline in a disposable profile. Check the twelve default workers, change desk 08's name and role, then filter out every project. Verify that all twelve identities and their flagship references remain available.
+2. Switch themes, try all twelve inspectors, open Fleet Control and visit the arcade. Set a fictional pose and check the inbox and receipt counts independently. No work should be admitted. Opening ThinkTank may read existing local model and session lists.
+3. Restart twice. Expect the last saved theme, original worker IDs, saved profile, reset poses and read-only mode. With unusable local preferences, the default theme must still load. A failed preference write leaves the change in memory and shows a warning. Reverting to the earlier build leaves the new theme key unused. Do not reset or delete live profiles.
+4. Check 390px through desktop widths, keyboard focus, 150% zoom, reduced motion and actual WebView DPI. Preserve failed and unobserved cases as such. Re-run the Gauntlet at the same seed and compare events and outcomes before considering any new world module.
+
+### Implementation ledger · 2026-12-13 UTC
+
+- Branch [codex/first-civilization](https://github.com/MichaelWave369/PhiMadaPrime/tree/codex/first-civilization) · [PR #100](https://github.com/MichaelWave369/PhiMadaPrime/pull/100). No automatic merge.
+- Rung 00 survey commit `0d3f3e817443f4d1a0c96df62d517af06df4a701`. Rung 01 and early 02 implementation commit `7943b73b8e2f27e7fbf646ae87f7b3c700aa853b`. This evidence-only follow-up adds the walkthrough, ledger and captures. The PR records its own final head and workflow runs.
+- Changes cover README.md, docs/first-civilization.md and the two linked images, src/main.jsx, src/office-themes.mjs, src/foundry-floor.jsx and CSS, src/team-desk.jsx, src/team-floor.css, tests/office-themes.test.mjs and scripts/office-native-ui-smoke.mjs. No native or Gauntlet code changes.
+- Run `npm ci --ignore-scripts`, `npm test`, `npm run build` and `node scripts/office-native-ui-smoke.mjs` with Playwright Chromium available. Optional screenshot paths use FOUNDRY_SHOT and PERSONNEL_SHOT. Local production build and 646 JavaScript tests passed, including all seven trust-world tests. The unchanged native baseline passed 102 with 10 ignored via `cargo test --locked --manifest-path src-tauri/Cargo.toml --no-default-features --lib`.
+- Browser checks passed for office-native-ui-smoke, first-office-native-preview, round-table-smoke, workforce-desk-smoke, ori-desk-smoke, cognitive-foundry-smoke and wavelab-review-smoke in scripts/*.mjs. Desktop services were simulated. No Windows, physical hardware or model qualification follows from these results.
+- CI artifacts belong to the exact PR head under the Windows workflow. The application version stays at the base value for this source increment. Do not use #99's hashes for a newer build.
+- Remaining Rung 01 work includes dedicated camera controls, furniture occlusion and native high-DPI qualification. Early 02 includes stable IDs, existing persistent slots, illustrated personnel and session-only fictional poses. Model bindings, world history, persistent routines, relationships, residences and per-worker budgets are pending. No Rung 03–10 completion is claimed.
+- Next step is to validate both themes on WaveLab, then specify versioned worker records and migration tests before implementing persistent fictional state. Leave task authority and research identities separate.
