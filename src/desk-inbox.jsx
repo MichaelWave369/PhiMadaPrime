@@ -1,3 +1,4 @@
+import {ApprovedShift} from "./approved-shift.jsx";
 import {RunHistory} from "./worktree.jsx";
 import React,{useEffect,useLayoutEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
@@ -147,6 +148,7 @@ function TaskDetail({task:t,inbox,onVisit}){
 
 export function InboxDialog({inbox,onVisit}){
   const dialog=useRef(null);
+  const [shift,showShift]=useState(false);
   const [desk,setDesk]=useState(inbox.panel.desk),[selected,setSelected]=useState(inbox.panel.id);
   const [archived,setArchived]=useState(false);
   useLayoutEffect(()=>{
@@ -158,10 +160,11 @@ export function InboxDialog({inbox,onVisit}){
   const current=list.find(t=>t.id===selected)??list[0];
   return <dialog ref={dialog} className="inbox-dialog" aria-labelledby="inbox-heading" onCancel={e=>{e.preventDefault();inbox.close();}}>
     <header><div><small>Φ &nbsp; PRIVATE OFFICE &nbsp; / &nbsp; ON THIS PC</small><h2 id="inbox-heading">Task inbox</h2></div>
-      <button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>
+      <button type="button" disabled={inbox.busy} onClick={clicked(()=>showShift(!shift))}>{shift?"Back to tasks":"Approved shift"}</button>
+      {!shift&&<button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>}
       <button type="button" aria-label="Close task inbox" onClick={inbox.close}>×</button></header>
     {inbox.error&&<p role="alert">{inbox.error}</p>}
-    <div className="inbox-body">
+    {shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
       <section className="inbox-list" aria-label="Saved tasks">
         <select aria-label="Filter by desk" value={desk} onChange={e=>{setDesk(Number(e.target.value));setSelected(null);}}>
           {Array.from({length:13},(_,n)=><option value={n} key={n}>{n?"Desk "+number(n):"All desks"}</option>)}
@@ -178,6 +181,7 @@ export function InboxDialog({inbox,onVisit}){
         <div className="inbox-empty"><h3>{inbox.busy?"Loading…":inbox.error?"Inbox unavailable":archived?"No archived tasks":"No open tasks"}</h3>
           <p>Choose a worker on the office floor, type a brief and select <strong>Save to inbox</strong>.</p></div>}
     </div>
+    }
     <footer><span>{inbox.board?inbox.tasks.length+"/96 tasks · "+inbox.board.count+"/512 events":"No local snapshot"}</span>
       {inbox.board&&<span title={inbox.board.head}>History · {inbox.board.head.slice(0,12)}</span>}</footer>
   </dialog>;

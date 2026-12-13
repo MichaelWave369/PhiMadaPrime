@@ -52,7 +52,7 @@ struct Record<T> {
 #[derive(Serialize)]
 pub struct Summary {
     job_id: String,
-    session_id: String,
+    pub(crate) session_id: String,
     requested_unix_ms: u64,
     role: String,
     model: String,
