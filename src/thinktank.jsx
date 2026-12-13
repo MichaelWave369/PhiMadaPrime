@@ -81,10 +81,10 @@ function MissionRows({missions,reviewed,pinned,onReview,onPin,onCopy}){
       </div>
     </article>)}</div>;
 }
-export function ThinkTank({office,initialBrief,rows=[],catalogState="loading",signals={},signalsBusy={},
+export function ThinkTank({office,initialBrief,inbox,rows=[],catalogState="loading",signals={},signalsBusy={},
   missions=[],reviewedJobs={},pinnedJobs={},plan=null,onInspectRepo=()=>{},
   onVisit=()=>{},onReview=()=>{},onPin=()=>{},onClose=()=>{},onOpenMissionBoard=()=>{}}){
-  const [page,setPage]=useState(nativeOffice?"native":"overview");
+  const [page,setPage]=useState(nativeOffice?(initialBrief?.room??"native"):"overview");
   const working=nativeOffice&&office?.enabled===true;
   const [brief,setBrief]=useState(""),[handoff,setHandoff]=useState(initialBrief??null);
   const [showFleet,setShowFleet]=useState(()=>{
@@ -138,9 +138,9 @@ export function ThinkTank({office,initialBrief,rows=[],catalogState="loading",si
       <button type="button" key={id} className={page===id?"active":""}
         aria-current={page===id?"page":undefined} onClick={()=>open(id)}>
         <span aria-hidden="true">{glyph}</span>{label}</button>)}</nav>
-    {page==="native"&&nativeOffice&&<NativePlanning assignment={handoff}
+    {page==="native"&&nativeOffice&&<NativePlanning assignment={handoff} inbox={inbox}
       onDraft={working?text=>open("project",{text}):null}/>}
-    {page==="project"&&nativeOffice&&<ProjectStudy office={office} initialBody={handoff?.text}/>}
+    {page==="project"&&nativeOffice&&<ProjectStudy office={office} initialBody={handoff?.text} assignment={inbox?handoff:null}/>}
     {page==="foundry"&&nativeOffice&&<FoundryLab/>}
     {page==="registry"&&nativeOffice&&<OfficeRegistry/>}
     {page==="monday"&&nativeOffice&&<MondayDesk/>}
@@ -150,7 +150,7 @@ export function ThinkTank({office,initialBrief,rows=[],catalogState="loading",si
       <PersonalityLab/>
     </>}
     {page==="ori-memory"&&nativeOffice&&<OriDesk focusExperiments={oriFocus} onOpenPersonality={()=>open("mpfb")}/>}
-    {page==="round-table"&&nativeOffice&&<RoundTable/>}
+    {page==="round-table"&&nativeOffice&&<RoundTable assignment={handoff} inbox={inbox}/>}
     {page==="episteme"&&nativeOffice&&<EpistemeDesk/>}
     {page==="cognitive-foundry"&&nativeOffice&&<CognitiveFoundry onOpenPersonality={()=>open("mpfb")}
       onOpenIntegrity={()=>{open("ori-memory");setOriFocus(true);}}/>}

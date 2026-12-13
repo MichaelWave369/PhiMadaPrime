@@ -1,4 +1,5 @@
 import React,{useLayoutEffect,useRef,useState} from "react";
+import {DeskAssignment} from "./desk-inbox.jsx";
 import {AgentFigure} from "./office-team.jsx";
 import {signalsFresh} from "./signals.mjs";
 import {OPERATORS} from "./thinktank-model.mjs";
@@ -21,7 +22,7 @@ function readProfile(n){
   return fallback;
 }
 
-function WorkerCard({index,worker,repo,working,onSave,onBrief,onClose}){
+function WorkerCard({inbox,index,worker,repo,working,onSave,onBrief,onClose}){
   const dialog=useRef(null);
   const [name,setName]=useState(worker.name),[role,setRole]=useState(worker.role);
   const [brief,setBrief]=useState(""),[notice,setNotice]=useState("");
@@ -64,8 +65,9 @@ function WorkerCard({index,worker,repo,working,onSave,onBrief,onClose}){
         <div role="status">{notice}</div>
         {working?<div className="worker-brief">
           <label>Local brief<textarea value={brief} rows={3} maxLength={8192}
-            onChange={e=>setBrief(e.target.value)} placeholder="What should we work on?"/></label>
-          <button type="button" className="worker-go" disabled={!brief.trim()||changed}
+            disabled={inbox.busy} onChange={e=>setBrief(e.target.value)} placeholder="What should we work on?"/></label>
+          <DeskAssignment inbox={inbox} number={n} worker={worker} brief={brief} changed={changed} onClose={onClose}/>
+          <button type="button" className="worker-go" disabled={!brief.trim()||changed||inbox.busy}
             onClick={e=>{if(e.nativeEvent.isTrusted)onBrief({role,idea:brief,desk:serial(n),worker:worker.name});}}>
             Open in Dream Desk
           </button>
@@ -77,7 +79,7 @@ function WorkerCard({index,worker,repo,working,onSave,onBrief,onClose}){
   </dialog>;
 }
 
-export function TeamFloor({stations,working,floor,signals,onBrief,onRoom,renderProject}){
+export function TeamFloor({inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
   const [profiles,setProfiles]=useState(()=>Array.from({length:12},(_,i)=>readProfile(i+1)));
   const [active,setActive]=useState(null);
   const [people,setPeople]=useState(nativeOffice);
@@ -107,6 +109,7 @@ export function TeamFloor({stations,working,floor,signals,onBrief,onRoom,renderP
               <button type="button" className="worker-button" aria-label={"Meet "+profile.name+", desk "+serial(index+1)}
                 title={profile.name+" · Desk "+serial(index+1)} onClick={()=>setActive(index)}>
                 <AgentFigure index={index}/>
+                {working&&inbox.count(index+1)>0&&<span className="task-count" aria-hidden="true">{inbox.count(index+1)}</span>}
                 <span className="worker-label">{profile.name}</span>
               </button>
             </div>;
@@ -124,7 +127,7 @@ export function TeamFloor({stations,working,floor,signals,onBrief,onRoom,renderP
         <button type="button" aria-pressed={!people} onClick={()=>setPeople(false)}>Projects</button>
       </div>
     </div>
-    {active!==null&&<WorkerCard index={active} worker={profiles[active]} repo={stations[active]} working={working}
+    {active!==null&&<WorkerCard inbox={inbox} index={active} worker={profiles[active]} repo={stations[active]} working={working}
       onClose={()=>setActive(null)} onBrief={onBrief}
       onSave={value=>setProfiles(current=>current.map((p,i)=>i===active?value:p))}/>}
   </section>;

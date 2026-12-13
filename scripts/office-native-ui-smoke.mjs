@@ -129,6 +129,29 @@ try{
       officeCalls.push({cmd,args});
       switch(cmd){
         case "native_set_working_office":working=args.enabled;return Promise.resolve(working);
+        case "native_desk_inbox":{
+          if(!working)return Promise.reject("Working Office is off");
+          const board=JSON.parse(sessionStorage.getItem("tasks")||"null")??{tasks:[],head:"0".repeat(64),count:0};
+          if(!args.request)return Promise.resolve(board);
+          const {id,head,action}=args.request;
+          if(head!==board.head)return Promise.reject("Refresh task inbox.");
+          const row=board.tasks.find(t=>t.id===id);
+          const at=Date.now();
+          if(action.kind==="assign"&&!row)board.tasks.push({...action,id,created:at,stage:"queued",history:[]});
+          else if(action.kind==="move"&&row){
+            row.stage=action.stage;row.history.push({at,change:{kind:"moved",stage:action.stage}});
+          }else if(action.kind==="convene"&&row){
+            row.history.push({at,change:{kind:"convened",genesis:"a".repeat(64),objective:action.objective}});
+          }else return Promise.reject("Unexpected test action.");
+          board.head=(++board.count).toString(16).padStart(64,"0");
+          sessionStorage.setItem("tasks",JSON.stringify(board));return Promise.resolve(board);
+        }
+        case "native_round_open":{
+          const t=JSON.parse(sessionStorage.getItem("tasks")).tasks.find(t=>t.id===args.id);
+          const objective=t.history.find(e=>e.change.kind==="convened").change.objective;
+          return Promise.resolve({id:t.id,title:"Desk 08 · task "+t.id.slice(0,8),objective,head:"a".repeat(64),
+            rows:[{seq:1,head:"a".repeat(64),event:{kind:"created",objective}}],remaining:12,people:[]});
+        }
         case "native_create_document":{
           if(!working||args.approval.selectionId!==String(selection)||args.approval.ledgerHead!==mission.head)
             return Promise.reject("Stale confirmation");
@@ -137,7 +160,7 @@ try{
             sha256:args.approval.artifactSha,path:mission.manifest.path,bytes:mission.artifact.length});
         }
         case "native_project_snapshot":return Promise.resolve({selectionId:working?String(++selection):null,authority:"none",network:false,checkout_write:false,
-          name:"Example",head:"e".repeat(40),skipped:[],files:[{name:"README.md",text:"First line\nA blue test notebook.",sha256:"c".repeat(64)}]});
+          name:"Example",head:"e".repeat(40),skipped:[],files:[{name:"README.md",text:"First line\nA blue test notebook.",sha256:"0a64567eb26c1a752680055d65fbc9c55f5ff552ea53d2af3fc7ea28062e8d5e"}]});
         case "native_workforce_list":return Promise.resolve(mission?[mission]:[]);
         case "native_workforce_propose":{
           mission={id:"a".repeat(64),manifestSha:"a".repeat(64),state:"PROPOSED",expired:false,
@@ -239,6 +262,42 @@ try{
   await native.getByRole("switch",{name:"Working Office"}).click();
   await workers.nth(7).click();
   assert.equal(await native.getByLabel("Worker name").inputValue(),"Local eight");
+  const tasks=native.getByRole("dialog",{name:"Task inbox"});
+  const mode=native.getByRole("switch",{name:"Working Office"});
+  const inboxButton=native.locator(".inbox-launch");
+  const button=name=>native.getByRole("button",{name,exact:true});
+  await native.getByLabel("Local brief").fill("Inspect a synthetic notebook.");
+  await button("Save to inbox").click();
+  await tasks.waitFor();
+  await button("On hold").click();
+  await tasks.locator('button[aria-pressed="true"]').getByText("On hold").first().waitFor();
+  await native.keyboard.press("Escape");
+  assert.equal(await workers.nth(7).locator(".task-count").textContent(),"1");
+  await native.reload();
+  await workers.first().waitFor();
+  assert.equal(await inboxButton.count(),0);
+  assert.equal(await native.evaluate(()=>officeCalls.length),0);
+  await mode.click();
+  await inboxButton.click();
+  await tasks.getByRole("heading",{name:"Local eight"}).waitFor();
+  await button("Archived").click();
+  await tasks.getByText("No open tasks").waitFor();
+  await button("Archived · 1").click();
+  await button("Reopen task").click();
+  await button("Open · 1").click();
+  await tasks.getByText("Start a Round Table").click();
+  await tasks.getByLabel("Shared objective").fill("Only this objective.");
+  await button("Create linked table").click();
+  await button("Open linked table").click();
+  await native.getByText("Task session replayed.",{exact:false}).waitFor();
+  assert.equal(await native.getByText("Inspect a synthetic notebook.",{exact:true}).count(),0);
+  assert.ok(await button("Link human review to task").isDisabled());
+  await inboxButton.click();
+  await button("Open in Dream Desk").click();
+  assert.equal(await native.getByLabel("Idea or objective").inputValue(),"Inspect a synthetic notebook.");
+  assert.ok(await native.evaluate(()=>!officeCalls.some(c=>["native_plan","native_round_run","native_project_snapshot","native_create_document"].includes(c.cmd))));
+  await button("Directory").click();
+  await workers.nth(7).click();
   await native.getByLabel("Local brief").fill("Staged only");
   await native.getByRole("button",{name:"Open in Dream Desk"}).click();
   assert.equal(await native.getByLabel("Idea or objective").inputValue(),"Staged only");
@@ -350,7 +409,6 @@ try{
   await native.getByText(/Nothing was sent to Ollama/).waitFor();
   assert.equal(await native.evaluate(()=>officeCalls.filter(x=>x.cmd==="native_plan").length),0);
   const toggle=native.getByRole("switch",{name:"Working Office"});
-  const button=name=>native.getByRole("button",{name,exact:true});
   const callsTo=cmd=>native.evaluate(cmd=>officeCalls.filter(x=>x.cmd===cmd),cmd);
   assert.equal(await toggle.getAttribute("aria-checked"),"false");
   assert.equal(await button("Draft project document").count(),0);
@@ -369,6 +427,16 @@ try{
   await button("Draft project document").click();
   assert.equal((await callsTo("native_project_snapshot")).length,0);
   await button("Choose local checkout").click();
+  await native.getByText("Compare a proposed source change",{exact:true}).click();
+  const proposed=native.getByLabel("Proposed full file");
+  await proposed.fill("First line\n<img src='https://bad.invalid'>");
+  await button("Preview changes").click();
+  await native.getByRole("region",{name:"Source comparison"}).waitFor();
+  assert.equal(await native.locator(".source-lines [data-op='+'] code").textContent(),"<img src='https://bad.invalid'> ⏎ No final newline");
+  assert.equal(await native.locator(".source-lines img").count(),0);
+  await proposed.fill("Another draft");
+  assert.equal(await native.locator(".source-lines").count(),0);
+  assert.equal((await callsTo("native_create_document")).length,0);
   await button("Confirm repository for local review").click();
   await button("Open repository missions").click();
   assert.match(await native.getByLabel("Proposed Markdown body").inputValue(),/<img src=/);
@@ -420,7 +488,7 @@ try{
   assert.equal((await callsTo("native_create_document")).length,0);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
-  console.log("PASS: original artwork, twelve desks, local profiles and briefs, reviewed document, cancel, reselect, reload, public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
+  console.log("PASS: original artwork, twelve desks, local profiles and briefs, persistent tasks, table link, inert source diff, reviewed document, cancel, reselect, reload, public isolation, native registry and pathless picker, exact-job cancel, human-approved Monday round trip and blind review (mocked IPC).");
 }finally{
   await browser?.close();
   await new Promise(ok=>server.close(ok));

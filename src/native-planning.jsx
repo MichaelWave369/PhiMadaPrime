@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {Channel,invoke,isTauri} from "@tauri-apps/api/core";
+import {AttachEvidence} from "./desk-inbox.jsx";
 import {useOfficeJob} from "./office-jobs.jsx";
 import {DreamMarkdown} from "./dream-markdown.jsx";
 import {OPERATORS} from "./thinktank-model.mjs";
@@ -22,7 +23,7 @@ export function installNativeLinks() {
   });
 }
 
-export function NativePlanning({assignment,onDraft}) {
+export function NativePlanning({assignment,onDraft,inbox}) {
   const [defaults]=useState(readDefaults);
   const [originDesk,setOriginDesk]=useState(assignment?.desk?assignment:null);
   const [context,setContext]=useState(defaults?.context??8192);
@@ -38,7 +39,7 @@ export function NativePlanning({assignment,onDraft}) {
   const [idea,setIdea]=useState(assignment?.idea??"");
   const [outputTokens,setOutputTokens]=useState(defaults?.outputTokens??4096);
   const [mode,setMode]=useState(defaults?.mode??"cpu");
-  const [sessionId,setSessionId]=useState(()=>crypto.randomUUID());
+  const [sessionId,setSessionId]=useState(()=>assignment?.id??crypto.randomUUID());
   const [reviewObjective,setReviewObjective]=useState("");
   const [history,setHistory]=useState([]);
   const [historyError,setHistoryError]=useState("");
@@ -82,7 +83,9 @@ export function NativePlanning({assignment,onDraft}) {
     try{
       const record=await invoke("dream_recover",{jobId});
       const start=record.start.data;
-      setOriginDesk(null);setSessionId(start.request.session_id);
+      const sameTask=assignment?.id&&start.request.session_id===assignment.id&&
+        start.request.role===assignment.role&&start.request.idea===assignment.idea;
+      setOriginDesk(sameTask?assignment:null);setSessionId(start.request.session_id);
       setReviewObjective("");
       setIdea(start.request.idea);
       setRole(start.request.role);
@@ -153,9 +156,10 @@ export function NativePlanning({assignment,onDraft}) {
     finally{listening=false;setPartial("");await reloadHistory();setBusy(false);}
   }
   return <section className="tt-panel native-planning">
-    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · v0.3.1</small>
+    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · v0.4.0</small>
       <h3>Dream Desk</h3></header>
     {originDesk&&<p className="desk-handoff">From desk {originDesk.desk} · {originDesk.worker}. Review the role, model and brief before sending.</p>}
+    {originDesk?.id&&inbox&&<p className="desk-handoff">A normally stopped reply to the saved role and exact brief can be linked back to this task.</p>}
     <div className="sovereign-body">
     <div className="sovereign-status">
       <div><strong>Ollama · 127.0.0.1:11434</strong><p>{models.length} eligible tags · {history.length}/64 saved requests</p></div>
@@ -223,6 +227,10 @@ export function NativePlanning({assignment,onDraft}) {
       </p>}
       <p className="tt-quiet">Dispatch authority: NONE · Merge authority: NONE. Model digest advertised before this request: {receipt.observed_model_digest??"not reported"}.</p>
       {receipt.completion==="STOP_REPORTED"&&receipt.job_receipt&&<div>
+        {originDesk?.id&&inbox&&<AttachEvidence key={receipt.job_receipt.job_id} inbox={inbox} link={originDesk}
+          action={{kind:"reply",jobId:receipt.job_receipt.job_id}} disabled={busy||completedPrompt!==originDesk.idea||receipt.role!==originDesk.role}>
+          Link this reply to desk {originDesk.desk}
+        </AttachEvidence>}
         <button type="button" className="tt-primary" disabled={busy} onClick={()=>continueWith(receipt.job_receipt.job_id)}>Continue with this exchange</button>
         {onDraft&&typeof receipt.response==="string"&&<button type="button" disabled={busy} onClick={e=>{
           if(e.nativeEvent.isTrusted)onDraft(receipt.response);
@@ -242,7 +250,7 @@ export function NativePlanning({assignment,onDraft}) {
       {historyError&&<p role="alert">{historyError}</p>}
       {!history.length&&!historyError&&<p className="tt-quiet">No saved requests.</p>}
       {history.length>0&&<ul>{history.map(row=><li key={row.job_id}>
-        <button type="button" disabled={busy} onClick={()=>recover(row.job_id)}>{row.role} / {row.model} · {row.outcome.replaceAll("_"," ")} · {new Date(row.requested_unix_ms).toLocaleString()} · session {row.session_id.slice(0,8)}</button>
+        <button type="button" disabled={busy} onClick={()=>recover(row.job_id)}>{assignment?.id&&row.session_id===assignment.id?"Desk "+assignment.desk+" task · ":""}{row.role} / {row.model} · {row.outcome.replaceAll("_"," ")} · {new Date(row.requested_unix_ms).toLocaleString()} · session {row.session_id.slice(0,8)}</button>
       </li>)}</ul>}
     </section>
     </div>
