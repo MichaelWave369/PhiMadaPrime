@@ -112,3 +112,7 @@ Both images are Chromium captures with synthetic desktop responses. The name “
 ## Rung 08 · ΦFoundry
 
 [Research proposals, repeatability trials and WaveLab checks](phi-foundry.md). The lab reuses the pinned PhiBot evaluator and Cognitive Foundry archive. Training and admission remain separate decisions.
+
+## Rung 09 · Director Mode
+
+[Television controls and independent playback checks](director.md). This fictional channel is isolated from the work ledger. Rung 10 requires independent WaveLab evidence.
