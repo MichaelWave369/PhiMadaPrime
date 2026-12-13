@@ -17,7 +17,7 @@ const key=n=>PERSONNEL[n-1].profileKey;
 const safeName=value=>typeof value==="string"&&value.trim().length>0&&value.length<=24&&
   !/[\p{Cc}\p{Cf}]/u.test(value);
 
-function readProfile(n){
+export function readProfile(n){
   const fallback={name:"Agent "+serial(n),role:"brainc"};
   if(!nativeOffice)return fallback;
   try{
