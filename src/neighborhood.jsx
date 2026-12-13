@@ -6,12 +6,12 @@ import {AgentFigure} from "./office-team.jsx";
 import {key,decode,fresh,advance,edit,homesAt,clock,colors,hobbies,locate,publicPlaces,point,ids} from "./neighborhood.mjs";
 import "./neighborhood.css";
 
-export function WorldHub({children}){
+export function WorldHub({children,working}){
   const [town,set]=useState(false);
   return <><div className="town-nav">
     <button aria-pressed={!town} onClick={()=>set(false)}>Trust Gauntlet</button>
     <button aria-pressed={town} onClick={()=>set(true)}>Neighborhood</button>
-  </div>{town?<Town/>:children}</>;
+  </div>{town?<Town working={working}/>:children}</>;
 }
 
 function read(){
@@ -61,7 +61,7 @@ function MapView({homes,people,index,choose,night,place,visit}){
     </div>
   </div>;
 }
-function Town(){
+function Town({working}){
   const [initial]=useState(read),raw=useRef(initial.raw);
   const [world,set]=useState(initial.world),[error,warn]=useState(initial.error);
   const [speed,rate]=useState(1),[running,run]=useState(false),[cursor,seek]=useState(null);
@@ -127,7 +127,7 @@ function Town(){
           <option value="-30">Early</option><option value="0">Standard</option><option value="30">Late</option></select></label>
       </fieldset>
     </div>
-    {place===pub&&<Pub {...{world,set,minute,index,choose,profiles,replay,run}}/>}
+    {place===pub&&<Pub {...{working,world,set,minute,index,choose,profiles,replay,run}}/>}
     {world.events.length>=96&&<p>96 edits retained. Advance time to free older edits.</p>}
     <details><summary>Scenario settings</summary>
       <label>New seed <input type="number" min="1" max="999999" value={seed} onChange={e=>input(e.target.value)}/></label>
