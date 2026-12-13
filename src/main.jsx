@@ -1,3 +1,4 @@
+import {WorldHub} from "./neighborhood.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -593,8 +594,8 @@ function App() {
             <ContractDirectory contracts={contracts} rows={rows} onVisit={jumpToRepo} />
           </> : activeTab === "Φ World" ? <>
             <div className="signal-feed">
-              <h3>Φ World · Trust Lab</h3>
-              <p>10 fictional agents · 4 repeatable scenarios · independent policy gate.</p>
+              <h3>Φ World · Local simulations</h3>
+              <p>12 neighborhood residents · 10 separate Trust Lab agents.</p>
               <p>Explore forbidden operations, resource pressure, and audit evidence without live model calls.</p>
               <small>Isolated browser simulation. Nothing dispatched, authorized or merged.</small>
             </div>
@@ -703,7 +704,7 @@ function App() {
           </div>
           {(!floorVisible||boardOpen)&&banner}
           {activeTab === "Xi-Room" ? <XiRoomDesk /> : activeTab === "RepoNerve" ? <RepoNervePanel catalog={rows} catalogState={catalogState} /> :
-            activeTab === "Φ World" ? <TrustWorldLab /> : activeTab === "ThinkTank" ?
+            activeTab === "Φ World" ? <WorldHub><TrustWorldLab /></WorldHub> : activeTab === "ThinkTank" ?
             <ThinkTank key={deskBrief?.visit} office={office} initialBrief={deskBrief}
               inbox={office.enabled&&deskBrief?.revision===office.revision?inbox:null} rows={rows} catalogState={catalogState} signals={signals}
               signalsBusy={signalsBusy} missions={missions} reviewedJobs={reviewedJobs}

@@ -1,0 +1,23 @@
+.town{background:#1b192c;color:#f5e9d2;border:1px solid #70576e;border-radius:14px;padding:16px;max-width:1140px;font:14px/1.5 system-ui}
+.town small,.town h2{color:#ffdb92;letter-spacing:.04em;margin:0 auto 0 0}
+.town-nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.town-nav button,.town button,.town select,.town input{font:inherit;color:#fff4dd;background:#302940;padding:7px 10px;border:1px solid #84728a;border-radius:6px;max-width:100%}
+.town-nav button,.town button,.town summary{cursor:pointer}
+.town button:disabled{opacity:.5;cursor:default}
+.town-nav button[aria-pressed=true],.town button[aria-pressed=true],.town button:enabled:hover{background:#ffdb92;color:#292031}
+.town input[type=range]{width:100%;accent-color:#f8c77c}
+.town fieldset{min-width:0;margin-left:auto;border:1px solid #715e79;border-radius:8px}
+.town label{display:inline-block;margin:5px}
+.town label:has(input[type=range]){display:block}
+.town-person{width:58px;height:100px;overflow:hidden}
+.town-person svg{width:100%;height:100%}
+.borough-scroll{overflow-x:auto;border-radius:10px}
+.borough{position:relative;min-width:770px;container-type:inline-size;background:#91b582}
+.borough.night{background:#374967}
+.borough svg{display:block;width:100%;height:auto}
+.borough.night svg{filter:brightness(.84)}
+.borough button,.borough span{position:absolute;transform:translateX(-50%);font:bold 1.38cqw/1.2 monospace;padding:.56cqw .7cqw;white-space:nowrap;border-radius:.5cqw}
+.borough span{top:36%;background:#242338;color:#ffe6a4}
+.borough .traffic{position:absolute;inset:0;pointer-events:none}
+.borough button:is(:hover,:focus-visible){z-index:1}
+.town-stop{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
