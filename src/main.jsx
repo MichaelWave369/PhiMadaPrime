@@ -730,7 +730,11 @@ function App() {
               onVisit={jumpToRepo}
               onClose={() => { setBoardOpen(false); setActiveTab("Directory"); }} /> :
             <>
-              <TeamFloor inbox={inbox} stations={stations} working={office.enabled} floor={activeFloor} signals={signals}
+              <TeamFloor onTable={()=>{
+                if(!nativeOffice)return;
+                setDeskBrief({room:"round-table",visit:crypto.randomUUID()});
+                setActiveTab("ThinkTank");setBoardOpen(false);
+              }} inbox={inbox} stations={stations} working={office.enabled} floor={activeFloor} signals={signals}
                 onRoom={room=>{setActiveTab(room);setBoardOpen(false);}}
                 onBrief={visitDesk}
                 wing={currentFloor.wing} hasPlan={Boolean(plan)}

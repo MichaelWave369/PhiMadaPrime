@@ -88,3 +88,7 @@ Both images are Chromium captures with synthetic desktop responses. The name “
 - CI artifacts belong to the exact PR head under the Windows workflow. The application version stays at the base value for this source increment. Do not use #99's hashes for a newer build.
 - Remaining Rung 01 work includes dedicated camera controls, furniture occlusion and native high-DPI qualification. Early 02 includes stable IDs, existing persistent slots, illustrated personnel and session-only fictional poses. Model bindings, world history, persistent routines, relationships, residences and per-worker budgets are pending. No Rung 03–10 completion is claimed.
 - Next step is to validate both themes on WaveLab, then specify versioned worker records and migration tests before implementing persistent fictional state. Leave task authority and research identities separate.
+
+## Rung 03 · Living Office
+
+[Implementation, limitations, evidence and WaveLab procedure](living-office.md). Both floors share the same session-only simulation. Real activity comes from loaded desk records and explicitly requested monitoring.

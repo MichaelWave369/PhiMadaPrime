@@ -4,6 +4,7 @@ import {AgentFigure} from "./office-team.jsx";
 import {signalsFresh} from "./signals.mjs";
 import {OPERATORS} from "./thinktank-model.mjs";
 import {nativeOffice} from "./native-planning.jsx";
+import {LivingOffice} from "./living-office.jsx";
 import {FoundryFloor} from "./foundry-floor.jsx";
 import {initialTheme,PERSONNEL,THEMES,THEME_KEY} from "./office-themes.mjs";
 import {displayName} from "./fleet.mjs";
@@ -109,11 +110,12 @@ function Personnel({profiles,scenes,onOpen,working,inbox}){
   </div>;
 }
 
-export function TeamFloor({wing,hasPlan,inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
+export function TeamFloor({onTable,wing,hasPlan,inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
   const [profiles,setProfiles]=useState(()=>Array.from({length:12},(_,i)=>readProfile(i+1)));
   const [active,setActive]=useState(null);
   const [theme,setTheme]=useState(initialTheme);
   const [warning,setWarning]=useState("");
+  const [living,setLiving]=useState(false);
   const [roster,setRoster]=useState(false);
   const [scenes,setScenes]=useState(()=>PERSONNEL.map(()=>poses[0]));
   const [zoom,setZoom]=useState(100);
@@ -139,6 +141,7 @@ export function TeamFloor({wing,hasPlan,inbox,stations,working,floor,signals,onB
       </label>
       <button type="button" aria-expanded={roster} aria-controls="personnel"
         onClick={()=>setRoster(v=>!v)}>Personnel · 12</button>
+      <button type="button" aria-pressed={living} onClick={()=>setLiving(v=>!v)}>{living?"Back to desks":"Living Office"}</button>
       <label>Zoom
         <select aria-label="Zoom" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>
           {[100,125,150].map(n=><option key={n} value={n}>{n}%</option>)}
@@ -149,6 +152,8 @@ export function TeamFloor({wing,hasPlan,inbox,stations,working,floor,signals,onB
     <div id="personnel" hidden={!roster}>
       {roster&&<Personnel profiles={profiles} scenes={scenes} onOpen={setActive} working={working} inbox={inbox}/>}
     </div>
+    {living?<LivingOffice profiles={profiles} inbox={inbox} working={working} desktop={nativeOffice}
+      onProfile={setActive} onTable={onTable} zoom={zoom}/>:<>
     <div className="floor-scroll" key={theme}>
       <div style={{width:zoom+"%",minWidth:(foundry?780:700)*zoom/100}}>
       {foundry?<div className="foundry-view">
@@ -195,6 +200,7 @@ export function TeamFloor({wing,hasPlan,inbox,stations,working,floor,signals,onB
         <button type="button" aria-pressed={!people} onClick={()=>setPeople(false)}>Projects</button>
       </div>}
     </div>
+    </>}
     {active!==null&&<WorkerCard scene={scenes[active]}
       onScene={value=>setScenes(current=>current.map((p,i)=>i===active&&poses.includes(value)?value:p))}
       inbox={inbox} index={active} worker={profiles[active]} repo={stations[active]} working={working}
