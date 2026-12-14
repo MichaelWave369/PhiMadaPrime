@@ -1,4 +1,5 @@
-import React,{useEffect,useReducer,useState} from "react";
+import React,{useEffect,useId,useReducer,useState} from "react";
+import {CloseUp,ValleyHeadquarters} from "./valley-headquarters.jsx";
 import {Headquarters} from "./headquarters.jsx";
 import {byId,deskSignal,freeSeat,number,ROOMS,simulation,start} from "./living-office.mjs";
 import {AgentFigure} from "./office-team.jsx";
@@ -19,7 +20,8 @@ const descriptions={
 const status=p=>p.path.length?"Walking to "+byId(p.room).name:byId(p.room).pose;
 const position=p=>byId(p.room).name+" · "+(p.path.length?"In transit":byId(p.room).pose);
 
-export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,zoom}){
+export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,zoom,retro}){
+  const sceneId=useId();
   const [state,dispatch]=useReducer(simulation,null,start);
   const [index,select]=useState(0),[message,say]=useState("");
   const [paused,pause]=useState(false);
@@ -63,9 +65,9 @@ export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,z
     dispatch({type:"move",index,room:id,instant:reduce});
     if(paused&&!reduce)say("Route reserved. Resume to start walking.");
   }
-  return <section className="hq" aria-label="Living Office headquarters">
+  return <section className={retro?"hq valley-hq":"hq"} data-still={paused||hidden||reduce} aria-label="Living Office headquarters">
     <header>
-      <div><small>Φ · HEADQUARTERS &nbsp; / &nbsp; SIMULATION</small><h3>Living Office</h3></div>
+      <div><small>{retro?"SILICON VALLEY 1995":"FOUNDRY"} &nbsp; / &nbsp; SIMULATION</small><h3>Living Office</h3></div>
       <div className="hq-actions">
         {!reduce&&<>
           <button type="button" aria-pressed={state.rotation} onClick={()=>dispatch({type:"rotate"})}>Break rotation {state.rotation?"on":"off"}</button>
@@ -75,7 +77,7 @@ export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,z
       </div>
     </header>
     <div className="hq-picker">
-      <AgentFigure index={index}/>
+      {retro?<CloseUp p={active} sceneId={sceneId}/>:<AgentFigure index={index}/>}
       <label>Worker
         <select aria-label="Map worker" value={index} onChange={e=>choose(Number(e.target.value))}>
           {profiles.map((worker,i)=><option key={i} value={i}>{number(i)} · {worker.name}</option>)}
@@ -84,15 +86,16 @@ export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,z
       <div><small>FICTIONAL ACTIVITY</small><strong aria-live="polite">{position(active)}</strong></div>
       <button type="button" onClick={()=>onProfile(index)}>Worker card</button>
     </div>
-    <p>Choose a destination below. Walks, vehicles and seats are fictional. {reduce?"Reduced motion is on. Moves are instant.":"Break rotation sends one worker at a time and brings them back."}</p>
+    <p>Pick a worker, then choose a room. {reduce?"Reduced motion is on. Moves are instant.":"Break rotation sends one worker at a time and brings them back."}</p>
     <div className="hq-scroll" tabIndex={0} role="region" aria-label="Scrollable headquarters map">
       <div className="hq-stage" style={{width:zoom+"%",minWidth:880*zoom/100}}>
-        <Headquarters state={state} selected={index} signals={signals}/>
-        {ROOMS[0].seats.map(([x,y],i)=>profileTarget(i,x-31,y-62,64,73,"Desk"))}
+        {retro?<ValleyHeadquarters state={state} selected={index} signals={signals} sceneId={sceneId}/>:
+          <Headquarters state={state} selected={index} signals={signals}/>}
+        {ROOMS[0].seats.map(([x,y],i)=>profileTarget(i,x-33,y-66,67,76,"Desk"))}
         {state.people.map(({room,path,pos:[x,y]},i)=>{
           if(!path.length&&(room==="office"||room==="bath"))return null;
           return x<440&&y>=404?profileTarget(i,x-32,y-44,64,80,"Vehicle")
-            :profileTarget(i,x-20,y-55,40,64,"Worker");
+            :profileTarget(i,x-20,y-(retro?69:55),40,retro?80:64,"Worker");
         })}
         {ROOMS.map(r=><button type="button" key={r.id} aria-pressed={view===r.id}
           style={{left:(r.x+6)/11+"%",top:(r.y+5)/5.52+"%",width:(r.width-12)/11+"%"}}
@@ -126,6 +129,6 @@ export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,z
         {working&&<button type="button" onClick={()=>inbox.open(index+1)}>Open desk inbox</button>}
       </article>
     </div>
-    <p>Temporary pixel sprites use the original portrait colors. Leaving this view resets the scene. Nothing in the simulation edits a task.</p>
+    <p>Leaving resets the scene. Poses and typing are fictional. Only desk lights reflect saved inbox activity.</p>
   </section>;
 }

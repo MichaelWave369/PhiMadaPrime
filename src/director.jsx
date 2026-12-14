@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
-import {AgentFigure} from "./office-team.jsx";
+import {CinemaStage} from "./valley-cinema.jsx";
 import {episodes} from "./director.mjs";
-import {clock} from "./neighborhood.mjs";
+import {clock,homesAt,locate} from "./neighborhood.mjs";
 import "./director.css";
 
 function save(reel){
@@ -18,6 +18,10 @@ export function Director({read}){
   const [visible,watch]=useState(!document.hidden),[full,expand]=useState(false);
   const [sound,mix]=useState(false),[voice,speak]=useState(false),[message,note]=useState("");
   const frame=useRef(null),reel=reels[channel],s=reel.scenes[index],active=playing&&visible;
+  // A saved cut may open mid-commute. Sample cuts use fixed stops.
+  const w=snapshot.world;
+  const moving=reel.source==="Neighborhood"&&s.place!=="Closing"&&
+    locate(homesAt(w,s.at)[s.who],s.at,w.seed,w.club.start).moving;
   const night=s.at%1440>=1080||s.at%1440<360;
   useEffect(()=>{
     const hide=()=>watch(!document.hidden),resize=()=>expand(document.fullscreenElement===frame.current);
@@ -84,11 +88,10 @@ export function Director({read}){
     catch{note("Fullscreen unavailable. Continue in the window.");}
   };
   return <section className="director" data-idle={idle} ref={frame} aria-label="Director Mode">
-    <div className={"cinema "+(night?"night ":"")+(s.place==="Office"?"shift":"")}>
+    <div className="cinema">
       <div className="tv-id">Φ 09　/　FICTION　·　{reel.source}　/　DAY {reel.day}　 {clock(s.at)}</div>
-      <div data-playing={active} className="tv-shot" key={channel+"-"+index+"-"+follow}>
-        <div className="tv-lead"><AgentFigure index={s.who}/></div>
-        {s.guest!=null&&<div className="tv-guest"><AgentFigure index={s.guest}/></div>}
+      <div data-still={!active} className="tv-shot" key={channel+"-"+index+"-"+follow}>
+        <CinemaStage scene={s} night={night} moving={moving}/>
         <div className="tv-caption"><small>{s.card||s.place+"　/　Desk "+(s.who+1)}</small>
           {s.guest!=null?<q>{s.text}</q>:<strong className={s.card==="Daily recap"?"tv-end":""}>{s.text}</strong>}
         </div>

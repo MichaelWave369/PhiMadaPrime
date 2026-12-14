@@ -1,4 +1,4 @@
-# Working Office · 0.25.0 Windows x64 candidate
+# Working Office · 0.26.0 Windows x64 candidate
 
 **Field decision held.** Start with synthetic data in a disposable standard Windows profile. Preserve the prior installer and verify a closed-app backup of both Office profile directories, exports and external ledgers before any upgrade. Never point this rehearsal at a production checkout. The existing application identifier and data formats stay in place.
 
@@ -15,7 +15,7 @@
 
 ![Directory floor with twelve numbered agents](twelve-desk-office.jpg)
 
-The preview uses the desktop interface in Chromium with synthetic desktop services. Check the installed WebView separately. The first two supplied character sheets occupy desks 01–06 from left to right. The other two sheets occupy desks 07–12. All five JPEGs are bundled unchanged. Each figure uses a separate SVG viewport. The central console opens ThinkTank. The arcade opens Φ World. On a narrow screen, scroll across the floor to see the remaining desks.
+Choose **Stand team** for the view above. See [Silicon Valley 1995 in motion](valley-95.md) for seated work and the new room views. The preview uses the desktop interface in Chromium with synthetic desktop services. Check the installed WebView separately. The first two supplied character sheets occupy desks 01–06 from left to right. The other two sheets occupy desks 07–12. All five JPEGs are bundled unchanged. Each figure uses a separate SVG viewport. The central console opens ThinkTank. The arcade opens Φ World. On a narrow screen, scroll across the floor to see the remaining desks.
 
 - Choose **Workers** or **Projects** below the room to relabel the plaques. A computer opens its project inspector if assigned. Search, floor changes and empty project slots leave every worker at the same numbered position. Local startup uses example projects. Load the public catalog only by explicit choice.
 - Names default to Agent 01 through Agent 12. BrainC is the initial role. Saving a profile writes only a display name and role locally under a numbered key. Workers share the existing role options and local model picker. The app never sends the display name, the room or repository contents with a brief. Only the role and the operator's editable text are staged. The workflow grants no background execution or new repository access.
@@ -53,7 +53,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $archive
 $folder = Read-Host 'Extracted folder containing windows-installer-witness.json'
 $head = Read-Host 'Reviewed 40-character pull request head'
 $verify = @{
-    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.25.0_x64-setup.exe'
+    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.26.0_x64-setup.exe'
     Witness = Join-Path $folder 'windows-installer-witness.json'
     ExpectedHead = $head
 }
@@ -65,11 +65,11 @@ $installed = Read-Host 'Actual folder containing the installed app and worker'
 
 ## Independent WaveLab acceptance
 
-Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.25.0** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
+Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.26.0** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
 
 | Gate | WaveLab | Evidence required |
 | --- | --- | --- |
-| 01 Installation | NOT TESTED | Version 0.25.0, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
+| 01 Installation | NOT TESTED | Version 0.26.0, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
 | 02 Local Inference | NOT TESTED | Two distinct compatible model digests through the installed GUI, normal stop and raw response |
 | 03 Persistence | NOT TESTED | Existing history, settings, identities and event heads after two restarts. Checkout access resets both times |
 | 04 Collaboration | NOT TESTED | Independent participant turns, referenced critique, human review and replay in Round Table |

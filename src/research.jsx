@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {useOfficeJob} from "./office-jobs.jsx";
-import {AgentFigure} from "./office-team.jsx";
+import {DeskPortrait} from "./valley-desk.jsx";
 import {archive,checkPair,checkCatalog,proposal} from "./research.mjs";
 import "./research.css";
 
@@ -56,7 +56,7 @@ export function Research({profiles,onReview}){
       <p>Local CPU experiments · no project access, deployment or automatic training</p>
     </header>
     <div className="research-status" role="status">
-      <div><AgentFigure index={desk-1}/></div>
+      <div data-still="true"><DeskPortrait index={desk-1}/></div>
       <span><strong>Desk {desk} · {profiles[desk-1].name}</strong><br/>{busy||notice}</span>
       {job.id&&<button disabled={job.cancelRequested} onClick={async()=>{
         try{if(await job.cancel())setBusy("Stop requested · waiting for the worker to exit");

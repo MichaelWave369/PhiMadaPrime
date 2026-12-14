@@ -1,5 +1,7 @@
 # Living Office · 0.6.0
 
+See [Silicon Valley 1995 in motion](valley-95.md) for the 0.26.0 cast, close-ups and seated poses. The earlier pixel map below remains available under Foundry.
+
 In Directory choose **Living Office** on either theme. Click a desk, sprite or vehicle to open its profile. To travel, select a worker and choose a destination below the map. Select **Main office** to return. The number on a vehicle or sprite matches the worker card. Rooms count reservations from departure. Arrows indicate travel. Seat buttons select occupants.
 
 ![Living Office with two simulated conference seats and a full private stall](living-office.jpg)
@@ -16,7 +18,7 @@ Preserve all [nine gates](working-office.md#independent-wavelab-acceptance) and 
 
 ## Scope and evidence
 
-Movement is session-only. The supplied standing portraits remain on worker cards. Map figures are temporary directional pixel sprites. Hallway crossings can overlap. Conference seats are fictional. The existing Table owns all actual sessions. Lights reflect loaded inbox records, with no live inference or completion claim. Server monitoring is limited to existing telemetry. No persistent geography, new native commands, authorization changes or data migration.
+Movement is session-only. The supplied standing portraits remain on worker cards. The Foundry map uses directional pixel sprites. Hallway crossings can overlap. Conference seats are fictional. The existing Table owns all actual sessions. Lights reflect loaded inbox records, with no live inference or completion claim. Server monitoring is limited to existing telemetry. No persistent geography, new native commands, authorization changes or data migration.
 
 Base 3cf5116e0b26f545ae20dbfa8b1ff5b2095b6d97 · branch codex/living-office · implementation 07df2ab857abdf874d1c893a84b1c1792d5cc3b2. See [PR #101](https://github.com/MichaelWave369/PhiMadaPrime/pull/101) for build identity, artifacts and follow-up evidence.
 

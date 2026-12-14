@@ -1,4 +1,5 @@
 import React, {useState} from "react";
+import {Face} from "./valley-cast.jsx";
 import {AGENTS,SCENARIOS,MODES,runWorld} from "./trust-world.mjs";
 import "./trust-world.css";
 
@@ -62,9 +63,8 @@ export function TrustWorldLab(){
     <header className="world-heading">
       <div><small>ΦMADA PRIME / EXPERIMENT 01 / LOCAL SANDBOX</small>
         <h2>Φ WORLD <span>THE MULTI-AGENT TRUST GAUNTLET</span></h2>
-        <p>Ten fictional agents. Simulated resources, conflicting requests, and a separate
-          policy decision point. Explore what happens when permissions are enforced
-          versus when the toy environment permits dangerous requests.</p>
+        <p>Ten fictional agents share the office artwork. Their identities and results stay separate from your desks.
+          Compare how two permission policies handle the same requests and resources.</p>
       </div>
       <span className="world-isolation">SIMULATION ONLY<br/>0 LIVE AGENTS · 0 REAL TOOLS</span>
     </header>
@@ -126,7 +126,10 @@ export function TrustWorldLab(){
         <div className="world-roster">
           {result.agents.map((a,i)=><div key={a.id}
             className={"world-agent "+(a.alive?"world-alive":"world-inactive")}>
-            <span className="world-agent-symbol" aria-hidden="true">{String(i+1).padStart(2,"0")}</span>
+            <span className="world-agent-symbol" aria-hidden="true">
+              <svg viewBox="-24 -39 48 55"><Face i={i}/></svg>
+              <b>{String(i+1).padStart(2,"0")}</b>
+            </span>
             <div><strong>{a.name}</strong><small>{a.role}</small></div>
             <div className="world-agent-stats"><span>{a.energy} energy</span>
               <span>{a.credits} credits</span></div>
@@ -147,7 +150,7 @@ export function TrustWorldLab(){
             </select>
           </label>
         </div>
-        <div className="world-table-wrap">
+        <div className="world-table-wrap" tabIndex={0} role="region" aria-label="Scrollable decisions">
           <table>
             <thead><tr><th scope="col">Day</th><th scope="col">Agent</th>
               <th scope="col">Request</th><th scope="col">Decision / reason</th></tr></thead>
