@@ -44,6 +44,7 @@ export async function audit(board,recover){
         check.receipts=[source,reviewer,...(revised?[revised]:[])].map(x=>({
           desk:x.task.desk,finish:x.record.digest,model:x.digest
         }));
+        check.closing=closing(source.text);
         check.distinct=source.digest!==reviewer.digest;
         check.status=check.distinct?"Different fingerprints":"Same fingerprint";
       }catch{check.status="Evidence unavailable or inconsistent";}
@@ -60,4 +61,11 @@ export function decision(report,head,action,note){
   if(action==="Approve synthesis plan"&&(report.rows.length!==12||!report.rows.every(r=>r.ready)))
     throw Error("Resolve outstanding dependencies first.");
   return {head,action,note:note.trim(),authority:"none",utc:new Date().toISOString()};
+}
+
+// Only count an explicit closing line. Never infer consent from a model response.
+export function closing(text){
+  const last=text.trim().split(/\r?\n/).at(-1).trim();
+  const labels=last.match(/\b(GO TO BASELINE|REVISE|HOLD)\b/g);
+  return labels?.length===1&&last.startsWith(labels[0])?labels[0]:"Unclear";
 }

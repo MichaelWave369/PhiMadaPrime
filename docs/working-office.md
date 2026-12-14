@@ -1,4 +1,4 @@
-# Working Office · 0.20.0 Windows x64 candidate
+# Working Office · 0.21.0 Windows x64 candidate
 
 **Field decision held.** Start with synthetic data in a disposable standard Windows profile. Preserve the prior installer and verify a closed-app backup of both Office profile directories, exports and external ledgers before any upgrade. Never point this rehearsal at a production checkout. The existing application identifier and data formats stay in place.
 
@@ -53,7 +53,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $archive
 $folder = Read-Host 'Extracted folder containing windows-installer-witness.json'
 $head = Read-Host 'Reviewed 40-character pull request head'
 $verify = @{
-    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.20.0_x64-setup.exe'
+    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.21.0_x64-setup.exe'
     Witness = Join-Path $folder 'windows-installer-witness.json'
     ExpectedHead = $head
 }
@@ -65,11 +65,11 @@ $installed = Read-Host 'Actual folder containing the installed app and worker'
 
 ## Independent WaveLab acceptance
 
-Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.20.0** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
+Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.21.0** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
 
 | Gate | WaveLab | Evidence required |
 | --- | --- | --- |
-| 01 Installation | NOT TESTED | Version 0.20.0, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
+| 01 Installation | NOT TESTED | Version 0.21.0, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
 | 02 Local Inference | NOT TESTED | Two distinct compatible model digests through the installed GUI, normal stop and raw response |
 | 03 Persistence | NOT TESTED | Existing history, settings, identities and event heads after two restarts. Checkout access resets both times |
 | 04 Collaboration | NOT TESTED | Independent participant turns, referenced critique, human review and replay in Round Table |
