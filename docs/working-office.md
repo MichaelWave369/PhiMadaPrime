@@ -1,4 +1,4 @@
-# Working Office · 0.28.0 Windows x64 candidate
+# Working Office · 0.29.0 Windows x64 candidate
 
 **Field decision held.** Start with synthetic data in a disposable standard Windows profile. Preserve the prior installer and verify a closed-app backup of both Office profile directories, exports and external ledgers before any upgrade. Never point this rehearsal at a production checkout. The existing application identifier and data formats stay in place.
 
@@ -10,6 +10,10 @@
 4. Choose a trusted, quiet, fixed-drive checkout named exactly for the repository under `MichaelWave369`. Verify its identity independently. The reader uses its own `.git` directory with a detached or loose SHA-1 HEAD. It never reads remotes or credentials. Check the source pin, confirm the repository, open repository missions and expand the proposal form.
 5. Use a fresh path such as `docs/office-brief.md` in an existing regular `docs` directory. Enter an objective, title and short plain body. Remove markup rejected by the verifier. Record, validate and inspect the exact manifest. Authorize the one bounded worker run only if correct. It produces the document in Office storage and cannot write to the checkout.
 6. At **REVIEW READY**, inspect the diff and exact file text. If acceptable, tick the separate one-file approval and choose **Confirm file in Windows**. Independently compare the native prompt's full path and digest. Decline on any mismatch. A Yes permits one exclusive creation of those verified bytes. No overwrite, source edits, arbitrary commands, commits, network publication, background dispatch, merge or deployment. The public web app stays read only.
+
+## ThinkTank studio
+
+[Visit the studio](thinktank-95.md) from Directory or the sidebar. The animated screen, portraits and machines illustrate the room. Use **Hide scene** to make more room for drafts. Include the studio walkthrough in the independent checks for gates 01, 03 and 07.
 
 ## The twelve desks
 
@@ -53,7 +57,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $archive
 $folder = Read-Host 'Extracted folder containing windows-installer-witness.json'
 $head = Read-Host 'Reviewed 40-character pull request head'
 $verify = @{
-    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.28.0_x64-setup.exe'
+    Installer = Join-Path $folder 'src-tauri\target\release\bundle\nsis\PhiMadaPrime_0.29.0_x64-setup.exe'
     Witness = Join-Path $folder 'windows-installer-witness.json'
     ExpectedHead = $head
 }
@@ -65,11 +69,11 @@ $installed = Read-Host 'Actual folder containing the installed app and worker'
 
 ## Independent WaveLab acceptance
 
-Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.28.0** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
+Retain all [A–F procedures, backup, rollback and evidence rules](WaveLab-acceptance.md). Apply them to **0.29.0** using the explicit paths above for every checker invocation. Obtain the test data and verifier from this revision. Use a fresh evidence filename on every run. Keep the original read-only C test and add the following positive and negative tests. An independent operator records UTC, candidate and installed hashes, expected and observed behavior and evidence digest for each attempt. Allowed outcomes are **PASS**, **FAIL**, **BLOCKED**, **NOT TESTED**. A build or simulated interaction cannot promote a gate.
 
 | Gate | WaveLab | Evidence required |
 | --- | --- | --- |
-| 01 Installation | NOT TESTED | Version 0.28.0, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
+| 01 Installation | NOT TESTED | Version 0.29.0, shortcut launch, installed payload and worker hashes, isolated upgrade, uninstall and rollback |
 | 02 Local Inference | NOT TESTED | Two distinct compatible model digests through the installed GUI, normal stop and raw response |
 | 03 Persistence | NOT TESTED | Existing history, settings, identities and event heads after two restarts. Checkout access resets both times |
 | 04 Collaboration | NOT TESTED | Independent participant turns, referenced critique, human review and replay in Round Table |

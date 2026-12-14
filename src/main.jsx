@@ -710,7 +710,7 @@ function App() {
               setDeskBrief({room:"cognitive-foundry",visit:crypto.randomUUID()});
               setActiveTab("ThinkTank");setBoardOpen(false);
             }} working={nativeOffice&&office.enabled}><TrustWorldLab light={bayLight} onLight={setBayLight}/></WorldHub> : activeTab === "ThinkTank" ?
-            <ThinkTank key={deskBrief?.visit} office={office} initialBrief={deskBrief}
+            <ThinkTank light={bayLight} onLight={setBayLight} key={deskBrief?.visit} office={office} initialBrief={deskBrief}
               inbox={office.enabled&&deskBrief?.revision===office.revision?inbox:null} rows={rows} catalogState={catalogState} signals={signals}
               signalsBusy={signalsBusy} missions={missions} reviewedJobs={reviewedJobs}
               pinnedJobs={pinnedJobs} plan={plan}

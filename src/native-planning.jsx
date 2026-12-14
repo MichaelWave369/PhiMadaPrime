@@ -23,7 +23,7 @@ export function installNativeLinks() {
   });
 }
 
-export function NativePlanning({assignment,onDraft,inbox}) {
+export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
   const [defaults]=useState(readDefaults);
   const [originDesk,setOriginDesk]=useState(assignment?.desk?assignment:null);
   const [context,setContext]=useState(defaults?.context??8192);
@@ -36,6 +36,7 @@ export function NativePlanning({assignment,onDraft,inbox}) {
   const [models,setModels]=useState([]);
   const [model,setModel]=useState("");
   const [role,setRole]=useState(assignment?.role??defaults?.role??"brainc");
+  useEffect(()=>{onRoleChange?.(role);},[role,onRoleChange]);
   const [idea,setIdea]=useState(assignment?.idea??"");
   const [outputTokens,setOutputTokens]=useState(defaults?.outputTokens??4096);
   const [mode,setMode]=useState(defaults?.mode??"cpu");
@@ -156,7 +157,7 @@ export function NativePlanning({assignment,onDraft,inbox}) {
     finally{listening=false;setPartial("");await reloadHistory();setBusy(false);}
   }
   return <section className="tt-panel native-planning">
-    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · v0.26.0</small>
+    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · LOCAL MODELS</small>
       <h3>Dream Desk</h3></header>
     {originDesk&&<p className="desk-handoff">From desk {originDesk.desk} · {originDesk.worker}. Review the role, model and brief before sending.</p>}
     {originDesk?.id&&inbox&&<p className="desk-handoff">A normally stopped reply to the saved role and exact brief can be linked back to this task.</p>}
