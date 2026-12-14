@@ -15,7 +15,7 @@ export function prepare(board,ids,model){
   return {head:board.head,tasks,model:model.name,digest:model.digest};
 }
 
-export async function execute(plan,{read,sessions,run,link,stopped,progress}){
+export async function execute(plan,{read,sessions,run,link,stopped,progress,paused=()=>false}){
   const guard=()=>{if(stopped())throw Error("Stopped. Inspect Dream Desk history for any in-flight request.");};
   let head=plan.head;
   const ids=plan.tasks.map(t=>t.id);
@@ -48,7 +48,8 @@ export async function execute(plan,{read,sessions,run,link,stopped,progress}){
        c?.kind!=="replied"||c.jobId!==j.job_id||!pin(c.digest))
       throw Error("Link unconfirmed. Inspect the inbox and Dream Desk before proceeding.");
     head=next.head;
-    progress(index,"Linked for review",c.digest);
+    progress(index,"Linked for review",c.digest,head);
     guard();
+    if(paused()&&index+1<ids.length)return "paused";
   }
 }
