@@ -1,0 +1,14 @@
+[
+ ["A pipeline has serial stages of 3 ms and 7 ms. What is total latency in ms?",10],
+ ["A study has four configurations and three repetitions per configuration. How many runs?",12],
+ ["Of 80 expert requests, 60 hit the cache. What is the integer hit percentage?",75],
+ ["A GPU has 12 GiB free. Weights need 7 GiB and buffers 2 GiB. How many GiB remain?",3],
+ ["A machine has 24 cores. Reserve four and split the rest equally across five jobs. How many cores per job?",4],
+ ["A kernel processes 256 items in groups of 32. How many groups?",8],
+ ["Of 30 operations, six fell back to CPU. How many ran on the accelerator?",24],
+ ["An allocation requires 34 GiB and the budget is 28 GiB. What is the shortfall in GiB?",6],
+ ["A decoder accepted 15 of 20 tokens. How many were rejected?",5],
+ ["A queue allows three tasks per batch. What is the minimum number of batches for 19 tasks?",7],
+ ["Out of 120 tests, 11 were skipped and two failed. How many passed?",107],
+ ["A job requires 14 GiB free and only 11 GiB is available. Return 1 for admit or 0 for hold.",0]
+]

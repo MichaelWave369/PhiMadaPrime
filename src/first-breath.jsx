@@ -1,0 +1,92 @@
+import React,{useEffect,useRef,useState} from "react";
+import {invoke} from "@tauri-apps/api/core";
+import {dashboard,identity,prepareTest,prompt} from "./first-breath.mjs";
+import {useOfficeJob} from "./office-jobs.jsx";
+import {jobs} from "./mission.mjs";
+import "./first-breath.css";
+
+const gib=n=>(n/2**30).toFixed(2);
+export function FirstBreath({profiles,readProfile,close}){
+  const [models,list]=useState([]),[choice,pick]=useState(""),[index,select]=useState(0);
+  const [rows,show]=useState(null),[plan,stage]=useState(null),[busy,lock]=useState(false);
+  const [message,say]=useState("No model contact yet."),[consent,allow]=useState(false);
+  const job=useOfficeJob(),cancel=useRef(job.cancel),active=useRef(false),stop=useRef(false);
+  cancel.current=job.cancel;
+  useEffect(()=>{stop.current=false;return ()=>{stop.current=true;cancel.current().catch(()=>{});};},[]);
+  const model=models[choice],desk=index+1,worker=profiles[index];
+  function reset(){stage(null);allow(false);}
+  const click=action=>async e=>{
+    if(!e.nativeEvent.isTrusted||active.current)return;
+    active.current=true;stop.current=false;lock(true);say("Checking local records…");
+    try{await action();}
+    catch(err){reset();say(String(err)+" No automatic retry. Inspect Dream Desk if interrupted.");}
+    finally{lock(false);active.current=false;}
+  };
+  async function connect(){
+    reset();show(null);list([]);pick("");
+    const inventory=await invoke("native_local_models");
+    list(inventory);say("Local Ollama returned "+inventory.length+" eligible models. No generation requested.");
+  }
+  async function refresh(){
+    show(null);
+    const history=await invoke("dream_sessions");
+    const result=await dashboard(profiles,model,history,jobId=>invoke("dream_recover",{jobId}));
+    show(result);return {history,result};
+  }
+  async function preview(){
+    reset();
+    const test=await prepareTest(desk,worker,model);
+    const {history}=await refresh();
+    if(history.length>=64)throw Error("Dream Desk history full.");
+    const sample=await invoke("native_shift_resources",{model:test.model,digest:test.digest,budget:test.budget});
+    if(sample?.hold!==null)throw Error(sample?.hold||"Resource check unavailable.");
+    stage({test,sample,slots:64-history.length});
+    say("Review one local test. No inference has started.");
+  }
+  async function run(){
+    if(!plan||!consent)return;
+    const {test}=plan;
+    reset();show(null);
+    if(await identity(desk,readProfile(desk))!==test.profile||stop.current)throw Error("Profile changed or test stopped.");
+    say("One local request in progress. Keep this window open.");
+    const result=await job.run("native_first_breath",{test});
+    const checked=(await refresh()).result[index];
+    if(stop.current||checked.session!==test.session||checked.job!==result.job_receipt.job_id)
+      throw Error("No matching completed test confirmed.");
+    say("Desk "+desk+" · "+checked.status+". Review the retained receipt.");
+  }
+  return <section className="mission breath" aria-label="First Breath">
+    <small>LOCAL QUALIFICATION　 /　 ONE DESK PER APPROVAL</small>
+    <h2>Operation First Breath</h2>
+    <p>Each desk gets one short calculation and a unique marker. An exact reply checks that example only. It cannot establish general competence or prove isolation.</p>
+    <button disabled={busy} onClick={close}>Return to mission prep</button>{" "}
+    <button disabled={busy} onClick={click(connect)}>Check local Ollama</button>{" "}
+    <select disabled={busy} aria-label="Test model" value={choice} onChange={e=>{reset();show(null);pick(e.target.value);say("Check history or preview a test.");}}>
+      <option value="">Choose installed model</option>
+      {models.map((m,i)=><option key={i} value={i}>{m.name}</option>)}
+    </select>{" "}
+    <button disabled={busy||!model} onClick={click(async()=>{reset();await refresh();say("Latest local records checked. No model call.");})}>Check test history</button>
+    <p role="status">{message}</p>
+    {rows&&<p>{rows.filter(r=>r.status==="Exact response").length} / 12 exact · latest attempt per desk for this model name · no mission authority</p>}
+    <div className="breath-grid">{profiles.map((p,i)=><button key={i} disabled={busy} aria-pressed={index===i}
+      onClick={()=>{select(i);reset();say("Desk "+(i+1)+" selected.");}}>
+      <strong>{i+1} · {p.name}</strong><span>{jobs[i][0]}</span><small>{rows?.[i].status??"Unchecked"}</small></button>)}</div>
+    <h3>Desk {desk} · {worker.name} · {worker.role}</h3>
+    {rows?.[index]?.finish&&<div className="shift-budget">
+      <p>{new Date(rows[index].at).toLocaleString()} · {rows[index].stats}</p>
+      <p>Fresh request · no prior turns · job {rows[index].job}</p>
+      <code>Finish SHA-256 {rows[index].finish}</code></div>}
+    {!plan&&<button disabled={busy||!model} onClick={click(preview)}>Preview desk test</button>}
+    {plan&&<div className="shift-budget">
+      <strong>{model.name} · one live Ollama request</strong><code>{model.digest}</code>
+      <p>Available RAM {gib(plan.sample.available)} GiB · estimated minimum {gib(plan.sample.required)} GiB · NVIDIA free {plan.sample.gpu?gib(plan.sample.gpu[0])+" GiB":"unknown"} · VRAM observation only</p>
+      <pre>{prompt(plan.test)}</pre>
+      <p>Saved role · no prior turns · automatic device · 8,192 context · up to 2,048 output tokens · 300 seconds. Request and reply stay in Dream Desk. {plan.slots} of 64 history slots free. No inbox assignment.</p>
+      <label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>allow(e.target.checked)}/> I approve this single local inference and history write.</label>
+      <button className="gold" disabled={busy||!consent} onClick={click(run)}>Run one live test</button>
+      <button disabled={busy} onClick={reset}>Discard preview</button>
+    </div>}
+    {job.id&&<button onClick={()=>{stop.current=true;cancel.current().then(ok=>say(ok?"Cancellation requested.":"Stop unconfirmed.")).catch(()=>say("Stop unconfirmed."));}}>Stop test</button>}
+    {rows&&<details><summary>Private desk report</summary><textarea aria-label="Desk test report" readOnly rows={9} value={JSON.stringify({authority:"none",model:model.name,digest:model.digest,rows},null,2)}/></details>}
+  </section>;
+}
