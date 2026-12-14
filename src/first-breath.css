@@ -1,0 +1,7 @@
+.breath{overflow-wrap:anywhere}
+.breath-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}
+.breath-grid button{text-align:left;min-width:0;white-space:normal}
+.breath-grid span,.breath-grid small,.breath code,.breath label{display:block;margin:5px 0}
+.breath select,.breath button{max-width:100%;margin:4px 0}
+.breath textarea{width:100%;box-sizing:border-box}
+.breath summary{color:#ffdc97;cursor:pointer;margin:14px 0}

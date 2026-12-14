@@ -1,4 +1,5 @@
 //! Native planning and observation boundary. No repository writes, tool calls, or shell.
+pub mod first_breath;
 pub mod shift_resources;
 pub mod xi_roundtable;
 pub mod model_registry;

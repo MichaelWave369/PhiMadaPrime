@@ -754,7 +754,7 @@ function App() {
                 onRetry={retryPublishedCoverage} />
               <ChiefOfStaff plan={plan} audit={audit} signals={signals} onJump={jumpToRepo} />
             </>}
-          {nativeOffice&&office.enabled&&inbox.panel&&<InboxDialog profiles={Array.from({length:12},(_,i)=>readProfile(i+1))} inbox={inbox} onVisit={visitDesk}/>}
+          {nativeOffice&&office.enabled&&inbox.panel&&<InboxDialog readProfile={readProfile} profiles={Array.from({length:12},(_,i)=>readProfile(i+1))} inbox={inbox} onVisit={visitDesk}/>}
           <footer className="main-footer">
             <span>12 STATIONS PER FLOOR · {(query ? filtered.length : rows.length)} RECORDS SHOWN</span>
             <span data-testid="phimada-deployed-revision"

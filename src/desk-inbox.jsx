@@ -1,3 +1,4 @@
+import {FirstBreath} from "./first-breath.jsx";
 import {Rehearsal} from "./rehearsal.jsx";
 import {Mission,Handoff,PeerReview} from "./mission.jsx";
 import {ApprovedShift} from "./approved-shift.jsx";
@@ -150,7 +151,7 @@ function TaskDetail({task:t,inbox,onVisit,profiles,agenda}){
   </article>;
 }
 
-export function InboxDialog({inbox,onVisit,profiles}){
+export function InboxDialog({inbox,onVisit,profiles,readProfile}){
   const dialog=useRef(null);
   const [mission,preview]=useState(false);
   const [rehearsal,simulate]=useState(false);
@@ -172,8 +173,9 @@ export function InboxDialog({inbox,onVisit,profiles}){
       {!shift&&!rehearsal&&<button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>}
       <button type="button" aria-label="Close task inbox" onClick={inbox.close}>×</button></header>
     {inbox.error&&<p role="alert">{inbox.error}</p>}
-    {rehearsal&&<Rehearsal close={()=>simulate(false)}/>}
-    {mission?<Mission hidden={rehearsal} simulate={()=>simulate(true)} inbox={inbox} profiles={profiles} visit={(id,text)=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setAgenda(text?{id,text}:null);setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
+    {rehearsal==="test"&&<FirstBreath readProfile={readProfile} profiles={profiles} close={()=>simulate(false)}/>}
+    {rehearsal===true&&<Rehearsal close={()=>simulate(false)}/>}
+    {mission?<Mission hidden={!!rehearsal} qualify={()=>simulate("test")} simulate={()=>simulate(true)} inbox={inbox} profiles={profiles} visit={(id,text)=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setAgenda(text?{id,text}:null);setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
       <section className="inbox-list" aria-label="Saved tasks">
         <select aria-label="Filter by desk" value={desk} onChange={e=>{setDesk(Number(e.target.value));setSelected(null);}}>
           {Array.from({length:13},(_,n)=><option value={n} key={n}>{n?"Desk "+number(n):"All desks"}</option>)}

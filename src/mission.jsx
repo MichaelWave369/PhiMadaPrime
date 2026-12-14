@@ -20,7 +20,7 @@ export function Save({inbox,desk,profile,brief,allowed=true}){
       onClick={trusted(save)}>{saved?"Saved to inbox":duplicate?"Already assigned":"Save reviewed brief"}</button>
     <p>Saving queues one local task. Model execution requires a separate approval.</p></div>;
 }
-export function Mission({inbox,profiles,visit,simulate,hidden}){
+export function Mission({inbox,profiles,visit,simulate,hidden,qualify}){
   const [i,pick]=useState(0),[report,set]=useState(null),[busy,lock]=useState(false),[error,warn]=useState("");
   const current=report?.head===inbox.board?.head?report:null;
   async function check(){
@@ -36,6 +36,7 @@ export function Mission({inbox,profiles,visit,simulate,hidden}){
     <small>PROJECT 001　 /　 FIRST ASSIGNMENT</small><h2>Operation Hot Path</h2>
     <p>Four shifts · 12 proposed specialties · Your saved names and roles stay unchanged. Preview only until you save a brief.</p>
     <button disabled={busy||inbox.busy} onClick={trusted(simulate)}>Open dress rehearsal</button> <small>Synthetic only · no live calls</small>
+    <div><button disabled={busy||inbox.busy} onClick={trusted(qualify)}>Open First Breath</button> <small>Local tests · separate approval required</small></div>
     <Coordination inbox={inbox} profiles={profiles} visit={visit}/>
     <button disabled={busy||inbox.busy} onClick={trusted(check)}>Check local capacity</button>
     <p role="status">{error||(busy?"Reading local records…":current?
