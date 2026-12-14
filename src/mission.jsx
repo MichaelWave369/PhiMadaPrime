@@ -7,7 +7,7 @@ import "./mission.css";
 
 const num=n=>String(n).padStart(2,"0");
 const trusted=fn=>e=>{if(e.nativeEvent.isTrusted)fn();};
-function Save({inbox,desk,profile,brief,allowed=true}){
+export function Save({inbox,desk,profile,brief,allowed=true}){
   const [saved,set]=useState(false);
   const duplicate=inbox.tasks.some(t=>t.brief===brief);
   async function save(){

@@ -135,7 +135,7 @@ function TaskDetail({task:t,inbox,onVisit,profiles}){
       <button type="button" disabled={busy||!objective.trim()||bytes(objective)>1200}
         onClick={clicked(()=>inbox.update(t.id,{kind:"convene",objective}))}>Create linked table</button>
     </details>}
-    <RunHistory taskId={t.id}/>
+    <RunHistory taskId={t.id} context={archived?null:{task:t,inbox,profiles}}/>
     <h4>Activity</h4>
     {[...t.history].reverse().map(({at,change:c},index)=><div className="task-event" key={t.history.length-index}>
       <small>{stamp(at)}</small> {historyText(c)}

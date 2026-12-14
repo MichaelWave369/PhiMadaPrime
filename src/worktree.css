@@ -19,3 +19,6 @@
 .wt-history{margin:10px 0;overflow-wrap:anywhere}
 .wt-receipt summary{cursor:pointer;color:#8decf8}
 .wt-receipt details{margin-bottom:0}
+.wt-next{border-top:1px solid #647785;margin-top:1rem;padding-top:.75rem}
+.wt-next select{max-width:100%;color:#fff;background:#182539;padding:.4rem;border:1px solid #7baaba;border-radius:5px}
+.inbox-detail .wt-next pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;padding:.75rem;background:#101a2a;color:#bee6ef;line-height:1.5}
