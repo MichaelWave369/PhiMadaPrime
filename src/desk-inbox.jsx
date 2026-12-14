@@ -92,8 +92,8 @@ function SavedReply({record,task,compare}){
   </div>;
 }
 
-function TaskDetail({task:t,inbox,onVisit,profiles}){
-  const [objective,setObjective]=useState(bytes(t.brief)<=1200?t.brief:"");
+function TaskDetail({task:t,inbox,onVisit,profiles,agenda}){
+  const [objective,setObjective]=useState(agenda??(bytes(t.brief)<=1200?t.brief:""));
   const [issue,setIssue]=useState(""),[opening,setOpening]=useState(false);
   const table=t.history.find(e=>e.change.kind==="convened")?.change;
   const archived=t.stage==="archived",busy=inbox.busy||opening;
@@ -129,7 +129,7 @@ function TaskDetail({task:t,inbox,onVisit,profiles}){
       <h4>Round Table</h4><p>{table.objective}</p>
       <button type="button" disabled={busy||archived} onClick={clicked(openTable)}>Open linked table</button>
       {issue&&<p role="alert">{issue}</p>}
-    </div>:!archived&&<details className="inbox-table"><summary>Start a Round Table</summary>
+    </div>:!archived&&<details className="inbox-table" open={agenda?true:undefined}><summary>Start a Round Table</summary>
       <label>Shared objective<textarea rows="3" maxLength={1200} value={objective} onChange={e=>setObjective(e.target.value)}/></label>
       <p>{bytes(objective)} / 1,200 bytes · Only this objective is shared on subsequent confirmed turns. Creating a session calls no model.</p>
       <button type="button" disabled={busy||!objective.trim()||bytes(objective)>1200}
@@ -152,6 +152,7 @@ function TaskDetail({task:t,inbox,onVisit,profiles}){
 export function InboxDialog({inbox,onVisit,profiles}){
   const dialog=useRef(null);
   const [mission,preview]=useState(false);
+  const [agenda,setAgenda]=useState(null);
   const [shift,showShift]=useState(false);
   const [desk,setDesk]=useState(inbox.panel.desk),[selected,setSelected]=useState(inbox.panel.id);
   const [archived,setArchived]=useState(false);
@@ -169,7 +170,7 @@ export function InboxDialog({inbox,onVisit,profiles}){
       {!shift&&<button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>}
       <button type="button" aria-label="Close task inbox" onClick={inbox.close}>×</button></header>
     {inbox.error&&<p role="alert">{inbox.error}</p>}
-    {mission?<Mission inbox={inbox} profiles={profiles} visit={id=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
+    {mission?<Mission inbox={inbox} profiles={profiles} visit={(id,text)=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setAgenda(text?{id,text}:null);setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
       <section className="inbox-list" aria-label="Saved tasks">
         <select aria-label="Filter by desk" value={desk} onChange={e=>{setDesk(Number(e.target.value));setSelected(null);}}>
           {Array.from({length:13},(_,n)=><option value={n} key={n}>{n?"Desk "+number(n):"All desks"}</option>)}
@@ -182,7 +183,7 @@ export function InboxDialog({inbox,onVisit,profiles}){
             <strong>{t.brief}</strong><span>{stamp(t.created)} · {roleName(t.role)}</span></button>)}
         </div>
       </section>
-      {current?<TaskDetail profiles={profiles} task={current} key={current.id} inbox={inbox} onVisit={onVisit}/>:
+      {current?<TaskDetail agenda={agenda?.id===current.id?agenda.text:null} profiles={profiles} task={current} key={current.id} inbox={inbox} onVisit={onVisit}/>:
         <div className="inbox-empty"><h3>{inbox.busy?"Loading…":inbox.error?"Inbox unavailable":archived?"No archived tasks":"No open tasks"}</h3>
           <p>Choose a worker on the office floor, type a brief and select <strong>Save to inbox</strong>.</p></div>}
     </div>

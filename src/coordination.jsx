@@ -1,8 +1,9 @@
+import {Synthesis} from "./synthesis.jsx";
+import {sponsorKey as key} from "./synthesis.mjs";
 import React,{useState,useRef,useEffect} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {audit,decision,groups,roster} from "./coordination.mjs";
 
-const key="phimada.project001.decision.v1";
 const press=fn=>e=>{if(e.nativeEvent.isTrusted)fn();};
 export function Coordination({inbox,profiles,visit}){
   const [report,set]=useState(null),[busy,lock]=useState(false),[error,warn]=useState("");
@@ -54,6 +55,7 @@ export function Coordination({inbox,profiles,visit}){
     })}
     <p>Different model fingerprints establish provenance only. Inspect replies, revisions and disagreements yourself. Earlier reviews cover the original excerpt.</p>
     {current&&<>
+      <Synthesis report={current} saved={saved} inbox={inbox} visit={visit}/>
       {saved&&typeof saved.note==="string"&&<p>Last local note · {saved.head===current.head?"matching inbox":"stale inbox"} · {String(saved.action)} · {String(saved.utc)} · {saved.note}</p>}
       <label>Sponsor reason<textarea maxLength={600} value={note} disabled={busy} onChange={e=>write(e.target.value)}/></label>
       <p>Replace the last local note. Approval requires all twelve evidence chains. No task, model call or permission is created.</p>
