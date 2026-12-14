@@ -150,7 +150,7 @@ export function TrustWorldLab(){
             </select>
           </label>
         </div>
-        <div className="world-table-wrap">
+        <div className="world-table-wrap" tabIndex={0} role="region" aria-label="Scrollable decisions">
           <table>
             <thead><tr><th scope="col">Day</th><th scope="col">Agent</th>
               <th scope="col">Request</th><th scope="col">Decision / reason</th></tr></thead>

@@ -78,6 +78,9 @@ try{
   await page.emulateMedia({reducedMotion:"no-preference"});
   await click("Φ World");
   assert.equal(await page.locator(".world-agent-symbol image").count(),10);
+  const ledger=page.getByRole("region",{name:"Scrollable decisions"});
+  await ledger.focus();
+  assert.ok(await ledger.evaluate(node=>document.activeElement===node&&node.tabIndex===0));
   await click("Neighborhood");
   assert.equal(await page.locator("[data-home]").count(),12);
   await click("+60 min");await click("+5 min");
@@ -87,6 +90,9 @@ try{
   assert.deepEqual(await actors(venue),[]);
   await click("+60 min");
   assert.deepEqual(await actors(venue),numbers);
+  for(const seat of await venue.locator("button").all()){
+    assert.ok((await seat.getAttribute("aria-label")).includes(await seat.innerText()));
+  }
   assert.equal(await css(hands,"animationPlayState"),"paused");
   await click("Play clock");
   assert.equal(await css(hands,"animationPlayState"),"running");

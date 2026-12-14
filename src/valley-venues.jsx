@@ -60,7 +60,7 @@ export function Venue({place,people,index,profiles,choose,minute,world,playing})
             club?<CafeTable left={i} right={j}/>:<Outing {...{i,place}} night={minute%1440>=1080}/>}
         </svg>
         {(club?[i,j]:[i]).map(k=>guests.includes(k)?
-          <button key={k} onClick={()=>choose(k)} aria-pressed={index===k} aria-label={"Follow "+profiles[k].name+", desk "+number(k)}
+          <button key={k} onClick={()=>choose(k)} aria-pressed={index===k} aria-label={"Follow "+number(k)+" · "+profiles[k].name}
             title={profiles[k].name}>{number(k)} · {profiles[k].name}</button>:
           <span key={k}>{number(k)} · Away</span>)}
       </div>)}

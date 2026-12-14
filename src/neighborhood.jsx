@@ -35,7 +35,7 @@ function MapView({homes,people,index,choose,night,place,visit}){
     <div className={"borough"+(night?" night":"")}>
       <Street {...{homes,people,index,night}}/>
       {people.map((p,i)=><button key={p.id} aria-pressed={index===i} onClick={()=>choose(i)}
-        aria-label={p.moving?"Home "+(i+1)+" · En route":undefined}
+        aria-label={p.moving?"Home "+(i+1)+" → En route":undefined}
         style={{left:(i%6+(p.moving ? .19 : .5))*100/6+"%",top:i<6?"26%":"71%"}}>
         {p.moving?(i+1)+" →":"Home "+(i+1)+" · "+(p.to===p.id?"In":"Out")}
       </button>)}

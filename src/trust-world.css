@@ -47,6 +47,7 @@
 .world-ledger-header small{display:block;color:#ccb8d7;font:10px/1.4 monospace}
 .world-ledger-header label{min-width:150px}
 .world-table-wrap{max-height:575px;overflow:auto;border:1px solid #534966;border-radius:5px}
+.world-table-wrap:focus-visible{outline:3px solid #ffe79d;outline-offset:2px}
 .world-table-wrap table{width:100%;border-collapse:collapse;text-align:left;font:11px/1.4 system-ui}
 .world-table-wrap th{position:sticky;top:0;background:#3b3050;color:#fceaff;text-align:left;font:700 10px monospace;padding:9px}
 .world-table-wrap td{padding:9px;vertical-align:top;border-top:1px solid #4f425e;color:#efdeef}
