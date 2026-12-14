@@ -33,7 +33,7 @@ export function Bay({light,x=0,y=0,width=360,height=120}){
       <circle r="34" opacity=".12"/><circle r="24" opacity=".17"/><circle r="16"/>
       {night&&<path d="M-5-15A16 16 0 0 1 14 8Q-5 10-5-15" fill="#504c83"/>}
     </g>
-    <g fill={night?"#9389b4":"#ffedcf"} opacity={night?.23:.63}>
+    <g className="sv-clouds" fill={night?"#9389b4":"#ffedcf"} opacity={night?.23:.63}>
       <path d="M-4 29Q4 21 19 23Q39 4 58 24Q72 22 93 29Z M177 24Q190 17 198 19Q212 11 228 24Z"/>
       <path d="M238 45Q249 37 259 41Q278 31 300 44Q308 37 335 44Z M95 43Q113 32 132 42Z"/>
     </g>
@@ -45,7 +45,7 @@ export function Bay({light,x=0,y=0,width=360,height=120}){
           const h=13+((k+3*n)*19%27);
           return <g key={k} transform={`translate(${k*8} ${96-h})`}>
             <rect width="9" height={h}/>{k%3===1&&<path d="M2 0L4-11 7 0Z"/>}
-            <path d="M2 4h6M2 8h3M2 12h6" stroke={day?"#98b8b7":"#ffce83"} strokeWidth="1.6" strokeDasharray="1.8 1.6"/>
+            <path className={k%3===2?"sv-glint":undefined} d="M2 4h6M2 8h3M2 12h6" stroke={day?"#98b8b7":"#ffce83"} strokeWidth="1.6" strokeDasharray="1.8 1.6"/>
           </g>;
         })}
       </g>)}
@@ -63,6 +63,20 @@ export function Bay({light,x=0,y=0,width=360,height=120}){
       </g>)}
       <path d="M-5 78H222V83H-5Z"/><path d="M0 79H212" stroke="#ffe299" strokeWidth="1.3" strokeDasharray="2 4"/>
     </g>
+    <g className="sv-ferry">
+      <g stroke="#402938" strokeLinejoin="round" strokeWidth="1.2">
+        <path d="M-19 109L-38 111M-22 112H-29" stroke="#fff1cc" opacity=".75"/>
+        <path d="M-13 105V98H-6V94H6L9 98H12V105Z" fill="#ffe3ae"/>
+        <path d="M-7 98H9M-11 101H10" strokeWidth="2.2" strokeDasharray="3 1.8"/>
+        <path d="M-17 104H17L12 110H-14Z" fill="#b5493b"/>
+        <path d="M-16 110H14" stroke="#f9dfaf"/>
+      </g>
+    </g>
+    {!night&&<g className="sv-gulls" stroke="#532d43" strokeWidth="1.5" strokeLinecap="round">
+      {[[0,0],[14,-6],[20,4]].map(([x,y])=><g transform={`translate(${x} ${y})`} key={x}>
+        <path d="M-5-2Q-1-2 0 1Q2-2 5-2"/>
+      </g>)}
+    </g>}
   </svg>;
 }
 

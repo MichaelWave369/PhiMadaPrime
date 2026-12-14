@@ -20,13 +20,10 @@
 .team-stage{position:relative;isolation:isolate;container-type:inline-size;min-width:700px;aspect-ratio:4/3;color:#f6dfa6;user-select:none}
 .floor-art{display:block;width:100%;height:auto;pointer-events:none}
 .team-stage button{background:transparent;color:inherit;border:0;box-shadow:none;padding:0;border-radius:4px}
-.wall-seal,.wall-deck,.wall-title,.team-stage .team-console,.team-stage .team-arcade,
+.team-stage .team-console,.team-stage .team-arcade,
 .break-sign,.floor-plate{position:absolute;display:grid;place-content:center;text-align:center}
-.wall-seal,.wall-deck,.break-sign,.team-arcade span{color:#f8d394;text-shadow:0 .15cqw #22121e}
-.wall-seal{inset:7% auto auto 7.25%;width:7.4%;height:10%;font:4.3cqw/1 Georgia,serif}
-.wall-title{inset:7.35% auto auto 22.55%;width:55.3%;height:9.2%;font:700 3.9cqw/1 Georgia,serif;letter-spacing:.16em;padding-left:.16em;color:#543037;text-shadow:0 .13cqw #fff4cd}
-.wall-deck{inset:8.5% auto auto 85.6%;width:8.1%;height:6.9%;font:700 2.6cqw/1 Georgia,serif}
-.wall-deck small,.break-sign,.team-arcade span{font:700 1.02cqw/1.2 monospace;letter-spacing:.09em}
+.break-sign,.team-arcade span{color:#f8d394;text-shadow:0 .15cqw #22121e}
+.break-sign,.team-arcade span{font:700 1.02cqw/1.2 monospace;letter-spacing:.09em}
 .break-sign{inset:50.6% auto auto 11.7%;width:6.3%;height:2.15%}
 .floor-plate{left:30.45%;bottom:4%;height:4%;width:40%;font:bold 1.52cqw/1 monospace;letter-spacing:.14em;text-transform:uppercase;color:#27101b;text-shadow:0 .1cqw #ffd39a}
 .team-stage .team-console{inset:47.6% auto auto 27.4%;height:19.4%;width:46.1%}
@@ -58,7 +55,7 @@
 .worker-labels .worker-label,.worker-button:is(:hover,:focus-visible) .worker-label{display:block}
 .worker-labels .desk-slot:not(:hover,:focus-visible) .desk-label{opacity:0}
 .team-station:has(.desk-filled:is(:hover,:focus-visible)) .worker-label{display:none}
-.worker-button:is(:hover,:focus-visible) .agent-figure{transform:translateY(-.3cqw) scale(1.04);filter:drop-shadow(0 0 .4cqw #fff1b4)}
+.worker-button:is(:hover,:focus-visible) .agent-figure{transform:translateY(-.3cqw) scale(1.04);filter:drop-shadow(0 .3cqw .18cqw #21142ca6)}
 .worker-button:is(:hover,:focus-visible) .worker-label{background:#24564f;color:#fffadd;box-shadow:0 0 0 .16cqw #ffd687}
 .worker-button:focus-visible{outline:.24cqw solid #ffe28e;outline-offset:0}
 .team-key,.team-key div,.worker-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -90,10 +87,10 @@
 @media(max-width:680px){.team-open .sidebar{max-height:none}.team-open .main-area{padding:8px}.team-open .mission-top-actions{flex-wrap:wrap}.worker-card-inner{grid-template-columns:1fr}.worker-print{height:155px;padding:8px}.worker-print .agent-figure{height:139px}.worker-form{padding:15px}}
 
 /* Theme and identity controls stay outside the scrollable artwork. */
-.office-tools,.office-tools label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.office-tools,.office-tools label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .office-tools{margin:6px 0 10px;color:#dbccc1;font-size:13px}
 .office-tools label:last-child{margin-left:auto}
-.office-tools select,.office-tools button,.citizen-state select{border:1px solid #79596a;background:#2d2135;color:#ffe4ae;border-radius:6px;padding:7px 10px;font:600 13px "Trebuchet MS",sans-serif;cursor:pointer}
+.office-tools select,.office-tools button,.citizen-state select{border:1px solid #79596a;background:#2d2135;color:#ffe4ae;border-radius:6px;padding:7px 8px;font:600 13px "Trebuchet MS",sans-serif;cursor:pointer}
 .office-tools button[aria-expanded=true],.office-tools button:hover{background:#543349;border-color:#f5ca7e}
 .office-tools select:focus-visible,.citizen-state select:focus-visible{outline:3px solid #ffe79d}
 .citizens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:0 0 14px}
@@ -107,8 +104,24 @@
 .sim-pose{position:absolute;left:-158%;bottom:1%;color:#102135;background:#acebde;white-space:nowrap;font:bold 1.15cqw monospace;border-radius:4px;padding:.35cqw;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.team-office .agent-figure{transition:none;transform:none!important}}
 /* The artwork extends left over the desk. Keep the computer hit area separate. */
-.team-station .worker-button .sv-bay{position:absolute;inset:0 0 0 auto;width:273%;height:100%;pointer-events:none}
+.team-station .worker-button .sv-bay{position:absolute;inset:0 -3.3% 0 auto;width:279%;height:100%;pointer-events:none}
 .team-station .worker-button:not([data-pose="Idle"])::before{display:none}
-.team-station .worker-button:not([data-pose="Idle"]):is(:hover,:focus-visible) .sv-person{filter:drop-shadow(0 0 3px #fff0ae)}
+.team-station .worker-button:not([data-pose="Idle"]):is(:hover,:focus-visible) .sv-bay{outline:.22cqw solid #ffd687;outline-offset:-.25cqw}
 .team-station .desk-filled:is(:hover,:focus-visible) .desk-status{z-index:4;pointer-events:none}
 .team-station .desk-filled:focus-visible::after{content:"";position:absolute;inset:18% 37% 1% 1%;outline:.24cqw solid #ffd687;outline-offset:-.24cqw;z-index:3}
+
+/* Show the same pose at card scale, with the full portrait one click away. */
+.worker-card[data-preview=true]{width:min(790px,94vw)}
+.worker-card[data-preview=true] .worker-card-inner{grid-template-columns:43% 57%}
+.worker-card[data-preview=true] .worker-print{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px;background:linear-gradient(160deg,#7b4942,#3a2737 42%,#251e2d)}
+.worker-card[data-preview=true] .agent-figure{height:340px;filter:drop-shadow(3px 5px 2px #21142370)}
+.worker-print .sv-bay{width:100%;display:block;border:2px solid #e9b877;border-radius:6px}
+.worker-lens{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.worker-lens button{font:bold 12px "Trebuchet MS",sans-serif;border:1px solid #ba8c67;border-radius:6px;background:#382536;color:#ffdeb0;padding:7px 10px}
+.worker-lens button:hover{background:#5b3845}
+.worker-lens button:focus-visible{outline:3px solid #ffe49c}
+@media(max-width:680px){
+  .worker-card[data-preview=true] .worker-card-inner{grid-template-columns:1fr}
+  .worker-card[data-preview=true] .worker-print{height:auto;gap:8px;padding:10px}
+  .worker-card[data-preview=true] .worker-print :is(.agent-figure,.sv-bay){height:145px;width:auto;max-width:100%}
+}

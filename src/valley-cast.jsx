@@ -1,5 +1,5 @@
 import React from "react";
-import {SheetPiece} from "./office-team.jsx";
+import {AgentFigure,SheetPiece} from "./office-team.jsx";
 import {Holding} from "./valley-hands.jsx";
 import "./valley.css";
 
@@ -37,12 +37,41 @@ const outfits=[
 ];
 export const accent=i=>outfits[i][0];
 export const complexion=i=>outfits[i][3];
-export const rhythm=i=>({"--phase":(-.73*i-.23)+"s","--beat":(.59+i%5*.031)+"s","--breath":(5.2+i%4*.67)+"s"});
+export function rhythm(i){
+  const cycle=12+(i*7%11)*.61;
+  return {
+    "--phase":(-.73*i-.23)+"s","--beat":(.59+i%5*.031)+"s","--breath":(5.2+i%4*.67)+"s",
+    "--consider":cycle+"s","--stagger":(-cycle*((5*i+4)%12)/12)+"s"
+  };
+}
+
+// Left eye, right eye, baseline and eyelid radii in unscaled sheet units.
+// A pair closes together. Frames and brows remain part of the source art.
+const eyes=[
+  [202,239,198,11,6],[499,539,229,12,8],[790,826,187,11,6],
+  [183,234,258,14,10],[486,537,226,12,9],[787,842,259,14,10],
+  [227,264,183,11,6],[493,533,224,10,6],[768,806,211,11,6],
+  [206,247,204,11,7],[499,545,245,12,9],[777,819,202,12,8]
+];
+function Eyelids({i}){
+  const [a,b,y,rx,ry]=eyes[i];
+  return <g className="sv-eyelids" style={{"--blink":(3.9+(i*7%11)*.215)+"s","--offset":(-1.83*i-.47)+"s"}}>
+    {[a,b].map(x=><g key={x} transform={`translate(${x} ${y})`}>
+      <ellipse {...{rx,ry}} stroke="none" fill={complexion(i)}/>
+      <path d={`M${1-rx} 0 Q0 5 ${rx-1} 0`} stroke="#422933" strokeWidth="2.7" fill="none"/>
+    </g>)}
+  </g>;
+}
+
+export function Standing({i}){
+  return <AgentFigure index={i} style={rhythm(i)}><Eyelids i={i}/></AgentFigure>;
+}
 
 export function Face({i}){
   const [x,top,y,dir,edge]=collars[i],s=36/(y-top);
   return <g transform={`scale(${s*dir} ${s}) translate(${-x} ${-y})`}>
     <SheetPiece index={i} cut={`M0 0V180L${edge}L1024 180V0Z`}/>
+    <Eyelids i={i}/>
   </g>;
 }
 
@@ -68,9 +97,11 @@ function Legs({i}){
   const [,,pants,skin,shoe]=outfits[i],skirt=i===1||i===10;
   return <g className="sv-knees">
     {[true,false].map(far=><g key={String(far)} transform={far?"translate(-13 -5)":undefined}>
-      <path d="M105 133L104 146Q93 150 79 147Q76 143 82 141L94 133Z" fill={shoe}/>
-      <path d="M79 145Q89 147 105 144V148Q83 151 79 147Z" fill="#342930" strokeWidth=".9"/>
-      <path d="M87 141l7 1m-4-4 7 1" stroke="#fff3cf" opacity=".5" strokeWidth="1"/>
+      <g className={far?"sv-heel":undefined}>
+        <path d="M105 133L104 146Q93 150 79 147Q76 143 82 141L94 133Z" fill={shoe}/>
+        <path d="M79 145Q89 147 105 144V148Q83 151 79 147Z" fill="#342930" strokeWidth=".9"/>
+        <path d="M87 141l7 1m-4-4 7 1" stroke="#fff3cf" opacity=".5" strokeWidth="1"/>
+      </g>
       <path d="M136 88Q143 98 133 104L107 108L106 125 108 136Q101 140 92 136L90 110Q86 93 97 92L118 88Z"
         fill={skirt?(i===1?skin:"#876960"):pants}/>
       <path d="M134 96L107 100Q100 103 104 110L101 128 94 133 107 136 107 107 135 103Z" fill="#301927" opacity=".24" stroke="none"/>
@@ -110,17 +141,21 @@ function Arm({i,far,typing,action}){
     {i===4&&<path d="M137 67Q146 69 153 66L152 81Q149 89 136 85Z" fill={skin}/>}
     {!far&&["coffee","read","water"].includes(action)?
       <Holding action={action} skin={skin} sleeve={i===4||i===11?skin:sleeve}/>:
-    <g className={typing?"sv-wrist":action==="spin"?"sv-fader":"sv-rest"}>
-      <g className={typing?(far?"sv-reach sv-far":"sv-reach"):undefined}>
-        <path d="M116 75L104 74Q101 74 98 76L91 80Q88 84 95 83L101 82Q106 84 112 82L118 83Z" fill={skin}/>
-        <path d="M94 83l6-4m-1 4 5-3m-1 2 5-2" strokeWidth=".9" fill="none"/>
-        <path d="M146 76Q141 72 133 74L112 72 110 84Q128 89 145 87Q151 86 151 80"
-          fill={i===4||i===11?skin:sleeve}/>
-        <path d="M113 82L134 84 145 82 140 79 150 78Q154 92 113 84" stroke="none" fill="#442239" opacity=".24"/>
-        <path d="M119 76l13 1M143 77l-6 2" stroke="#ffedcb" strokeWidth="1" opacity=".57"/>
-        {i!==4&&<path d={i===11?"M128 74L137 73 135 87 126 87Z":"M112 72l6 .5-2 13-6-1Z"} fill={i===10?"#709181":sleeve} strokeWidth="1"/>}
-        {i===10&&<path d="M125 74l8 .5-2 12-8-.5Z" stroke="none" fill="#709181"/>}
-        {i===0&&!far&&<><path d="M109 74l-1 9" strokeWidth="4"/><circle cx="108.5" cy="78" r="2.3" fill="#e9cf9d" strokeWidth="1"/></>}
+    <g className={typing&&!far?"sv-ponder":undefined}>
+      <g className={typing?"sv-wrist":action==="spin"?"sv-fader":"sv-rest"}>
+        <g className={typing?(far?"sv-reach sv-far":"sv-reach"):undefined}>
+          <g className={typing?"sv-fingers":undefined}>
+            <path d="M116 75L104 74Q101 74 98 76L91 80Q88 84 95 83L101 82Q106 84 112 82L118 83Z" fill={skin}/>
+            <path d="M94 83l6-4m-1 4 5-3m-1 2 5-2" strokeWidth=".9" fill="none"/>
+          </g>
+          <path d="M146 76Q141 72 133 74L112 72 110 84Q128 89 145 87Q151 86 151 80"
+            fill={i===4||i===11?skin:sleeve}/>
+          <path d="M113 82L134 84 145 82 140 79 150 78Q154 92 113 84" stroke="none" fill="#442239" opacity=".24"/>
+          <path d="M119 76l13 1M143 77l-6 2" stroke="#ffedcb" strokeWidth="1" opacity=".57"/>
+          {i!==4&&<path d={i===11?"M128 74L137 73 135 87 126 87Z":"M112 72l6 .5-2 13-6-1Z"} fill={i===10?"#709181":sleeve} strokeWidth="1"/>}
+          {i===10&&<path d="M125 74l8 .5-2 12-8-.5Z" stroke="none" fill="#709181"/>}
+          {i===0&&!far&&<><path d="M109 74l-1 9" strokeWidth="4"/><circle cx="108.5" cy="78" r="2.3" fill="#e9cf9d" strokeWidth="1"/></>}
+        </g>
       </g>
     </g>}
     {far&&<path d="M137 68L110 70 92 82 112 84 134 87 144 86Z" fill="#371a22" stroke="none" opacity=".18"/>}

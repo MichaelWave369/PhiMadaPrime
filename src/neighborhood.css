@@ -1,7 +1,7 @@
-.town{background:#1b192c;color:#f5e9d2;border:1px solid #70576e;border-radius:14px;padding:16px;max-width:1140px;font:14px/1.5 system-ui}
+.town{background:linear-gradient(#502e36,#291d29 55%,#1e1928);color:#f5e9d2;border:1px solid #ac795d;border-radius:12px;padding:14px;font:14px/1.5 system-ui}
 .town small,.town h2{color:#ffdb92;letter-spacing:.04em;margin:0 auto 0 0}
 .town-nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
-.town-nav button,.town button,.town select,.town input{font:inherit;color:#fff4dd;background:#302940;padding:7px 10px;border:1px solid #84728a;border-radius:6px;max-width:100%}
+.town-nav button,.town button,.town select,.town input{font:inherit;color:#fff4dd;background:#382736;padding:7px 10px;border:1px solid #ab7d66;border-radius:6px;max-width:100%}
 .town-nav button,.town button,.town summary{cursor:pointer}
 .town button:disabled{opacity:.5;cursor:default}
 .town-nav button[aria-pressed=true],.town button[aria-pressed=true],.town button:enabled:hover{background:#ffdb92;color:#292031}
@@ -62,3 +62,17 @@
 }
 .borough[data-light=dawn] .sv-street{filter:sepia(.17) saturate(1.12)}
 .borough[data-light=sunset] .sv-street{filter:sepia(.36) saturate(1.38) hue-rotate(-18deg) brightness(.93)}
+
+.world-rooms,.town,.trust-world,.director:not(:fullscreen){max-width:1280px;margin-inline:auto}
+.world-rooms{border:1px solid #b58565;padding:7px;background:linear-gradient(#61403b,#332131);border-radius:8px;gap:6px}
+.world-rooms button{font:700 14px "Trebuchet MS",sans-serif;border-color:#ac7758;background:#362237;color:#ffe5ba;flex:1;min-height:37px}
+.world-rooms button[aria-pressed=true]{background:linear-gradient(#ffefc4,#e3ac68);border-color:#ffe3ac;color:#482635}
+.world-rooms button:is(:hover,:focus-visible){outline:2px solid #a3ecd9;outline-offset:0}
+.town>.sv-marquee{margin-bottom:12px}
+.town h2{font:700 22px Georgia,serif}
+.town>.town-nav:first-of-type{margin-top:6px}
+@media(max-width:620px){
+  .world-rooms{display:grid;grid-template-columns:1fr 1fr}
+  .world-rooms button{padding:6px 2px;font-size:12px;min-width:0}
+  .town,.trust-world{padding:9px}
+}

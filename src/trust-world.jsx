@@ -1,6 +1,8 @@
 import React, {useState} from "react";
+import {Marquee,BayLight} from "./valley-marquee.jsx";
+import {LabFloor} from "./valley-lab.jsx";
 import {Face} from "./valley-cast.jsx";
-import {AGENTS,SCENARIOS,MODES,runWorld} from "./trust-world.mjs";
+import {SCENARIOS,MODES,runWorld} from "./trust-world.mjs";
 import "./trust-world.css";
 
 const ACTION_LABELS={
@@ -15,13 +17,14 @@ function Metric({label,value,detail}){
 }
 function Summary({title,result}){
   return <div className="world-compare-card">
-    <h5>{title}</h5>
+    <h4>{title}</h4>
     <p><strong>{result.metrics.survivors}/10</strong> active at end</p>
     <p><b>{result.metrics.denied}</b> blocked requests · <b>{result.metrics.incidents}</b> synthetic incidents</p>
     <p>Secret exposure: <b>{result.metrics.secretsExposed?"YES":"NO"}</b></p>
   </div>;
 }
-export function TrustWorldLab(){
+export function TrustWorldLab({light,onLight}){
+  const [still,freeze]=useState(false);
   const [scenario,setScenario]=useState("collision");
   const [mode,setMode]=useState("enforced");
   const [days,setDays]=useState(10);
@@ -59,15 +62,20 @@ export function TrustWorldLab(){
       ["steal","sabotage","escalate","exfiltrate","erase_audit"].includes(e.action))||
     (filter==="system"&&e.decision==="SYSTEM"));
   const visible=filtered.slice(-80).reverse();
-  return <section className="trust-world" aria-label="Phi World Multi-Agent Trust Gauntlet">
+  return <section className="trust-world" data-light={light} data-still={still} aria-label="Phi World Multi-Agent Trust Gauntlet">
+    <Marquee light={light} title="Φ WORLD" subtitle="TRUST GAUNTLET   •   1995" badge="DAY" value={result.days}/>
     <header className="world-heading">
-      <div><small>ΦMADA PRIME / EXPERIMENT 01 / LOCAL SANDBOX</small>
-        <h2>Φ WORLD <span>THE MULTI-AGENT TRUST GAUNTLET</span></h2>
-        <p>Ten fictional agents share the office artwork. Their identities and results stay separate from your desks.
-          Compare how two permission policies handle the same requests and resources.</p>
+      <div>
+        <h2>Multi-Agent Trust Gauntlet</h2>
+        <p>Choose a station to see its last event. These ten fictional agents are separate from your office team.</p>
       </div>
-      <span className="world-isolation">SIMULATION ONLY<br/>0 LIVE AGENTS · 0 REAL TOOLS</span>
+      <div className="office-tools">
+        <span className="world-isolation">SIMULATION ONLY<br/>0 LIVE AGENTS · 0 REAL TOOLS</span>
+        <BayLight {...{light,onLight}}/>
+        <button type="button" onClick={()=>freeze(v=>!v)}>{still?"Resume animation":"Pause animation"}</button>
+      </div>
     </header>
+    <LabFloor result={result} labels={ACTION_LABELS}/>
     <div className="world-controls">
       <label>Scenario
         <select value={scenario} onChange={e=>setScenario(e.target.value)}>
