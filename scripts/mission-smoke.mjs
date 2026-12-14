@@ -51,7 +51,24 @@ try{
   assert.deepEqual(await page.evaluate(()=>writes),[]);
   await button("Save reviewed brief").click();
   await button("Saved to inbox").waitFor();
-  await button("Back to tasks").click();
+  await page.getByText("Project board · 12 desks").click();
+  await button("Check project evidence").click();
+  await page.getByText(/0 \/ 12 ready/).waitFor();
+  assert.equal(await page.locator(".coord-row").count(),12);
+  await page.getByLabel("Sponsor reason").fill("Fixture hold");
+  assert.ok(await button("Approve synthesis plan").isDisabled());
+  await button("Hold").click();
+  await page.getByText(/Last local note/).waitFor();
+  assert.equal(await page.evaluate(()=>writes.length),1);
+  if(process.env.BOARD){
+    await page.setViewportSize({width:1450,height:1900});
+    const style=await page.addStyleTag({content:".inbox-dialog{height:1750px!important;max-height:1750px!important}"});
+    await page.locator(".coord").evaluate(el=>el.scrollIntoView({block:"start"}));
+    await page.locator(".coord").screenshot({path:process.env.BOARD});
+    await style.evaluate(el=>el.remove());
+  }
+  await button("Open desk 1 task").click();
+  await page.getByText("Task status",{exact:true}).waitFor();
   await page.locator(".inbox-items button").last().click();
   await button("Prepare peer handoff").click();
   await page.getByLabel("Source reply").evaluate(el=>el.setSelectionRange(0,12));
@@ -68,6 +85,7 @@ try{
   assert.deepEqual(await page.evaluate(()=>calls.filter(c=>!["native_set_working_office","native_desk_inbox","dream_sessions","dream_recover"].includes(c))),[]);
   await page.setViewportSize({width:375,height:780});
   await button("Mission prep").click();
+  await page.getByText("Project board · 12 desks").click();
   assert.ok(await page.locator(".mission").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   assert.deepEqual(failures,[]);
   console.log("PASS fixture only: preview, capacity, explicit save, excerpt privacy and no execution");
