@@ -2,6 +2,8 @@
 
 Open **Φ World → Director Mode** and press **Play episode**. Select Sample for a full fictional day. The selected episode loops until paused or closed.
 
+See [Silicon Valley 1995 in motion](valley-95.md) for the updated 0.26.0 scenes. This earlier capture shows the original version.
+
 ![Sample conversation in Chromium fullscreen](director.jpg)
 
 ## What the camera sees

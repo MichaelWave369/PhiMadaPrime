@@ -1,3 +1,5 @@
+import {Street,Traffic} from "./valley-neighborhood.jsx";
+import {Venue} from "./valley-venues.jsx";
 import {Director} from "./director.jsx";
 import {Research} from "./research.jsx";
 import {Pub} from "./pub.jsx";
@@ -5,7 +7,7 @@ import {pub} from "./pub.mjs";
 import React,{useEffect,useRef,useState} from "react";
 import {readProfile} from "./team-desk.jsx";
 import {AgentFigure} from "./office-team.jsx";
-import {key,decode,fresh,advance,edit,homesAt,clock,colors,hobbies,locate,publicPlaces,point,ids} from "./neighborhood.mjs";
+import {key,decode,fresh,advance,edit,homesAt,clock,hobbies,locate,publicPlaces,point,ids} from "./neighborhood.mjs";
 import "./neighborhood.css";
 
 export function WorldHub({children,working,onReview}){
@@ -29,42 +31,17 @@ function read(){
 }
 const label=id=>ids.includes(id)?"Home "+(ids.indexOf(id)+1):id;
 function MapView({homes,people,index,choose,night,place,visit}){
-  const selected=people[index];
   return <div className="borough-scroll" role="region" aria-label="Neighborhood map" tabIndex={0}>
     <div className={"borough"+(night?" night":"")}>
-      <svg viewBox="0 0 960 440" aria-hidden="true">
-        <defs><pattern id="trees05" width="160" height="220" patternUnits="userSpaceOnUse">
-          <path d="M14 65v18m134 70v18" stroke="#563b37" strokeWidth="7"/>
-          <path d="M1 70l13 -39 14 39M135 157l13 -39 12 39" fill="#285c51"/>
-          <path d="M9 104h10m110 -10h8" stroke="#c8cf86" strokeWidth="4"/>
-        </pattern></defs>
-        <rect width="960" height="440" fill="url(#trees05)"/>
-        {ids.slice(0,6).map((id,i)=><path key={id} d={`M${80+i*160} 100v240`} stroke="#c7b993" strokeWidth="18"/>)}
-        <path d="M0 220H960" stroke="#bcb299" strokeWidth="62"/>
-        <path d="M0 220H960" stroke="#454454" strokeWidth="50"/>
-        <path d="M0 220H960" stroke="#ffd385" strokeDasharray="16 13" strokeWidth="3"/>
-        {selected.moving&&<polyline points={selected.path.join(" ")} fill="none" stroke="#ffe480" strokeWidth="5"/>}
-        {homes.map(({id,roof,hobby},i)=>{
-          const [x,y]=point(id);
-          return <g key={id} transform={`translate(${x} ${y-(i<6?33:-8)})`} stroke="#352938" strokeWidth="3">
-            <rect x="-42" y="-17" width="84" height="52" fill="#f2d09d"/>
-            <path d="M-53 -12L-24 -44H28L53 -12Z" fill={colors[roof]}/>
-            <path d="M-10 35V3h20v32" fill="#674250"/>
-            {[-34,18].map(a=><rect key={a} x={a} y="1" width="16" height="18" fill={night?"#ffe48e":"#719aa7"}/>)}
-            <text y="-19" textAnchor="middle" stroke="none" fill="#191624" fontWeight="bold" fontSize="18">{["♫","▤","✿"][hobby]}</text>
-          </g>;
-        })}
-      </svg>
+      <Street {...{homes,people,index,night}}/>
       {people.map((p,i)=><button key={p.id} aria-pressed={index===i} onClick={()=>choose(i)}
-        style={{left:(i%6+.5)*100/6+"%",top:i<6?"24%":"66%"}}>Home {i+1} · {p.moving?"→":p.to===p.id?"In":"Out"}</button>)}
+        aria-label={p.moving?"Home "+(i+1)+" · En route":undefined}
+        style={{left:(i%6+(p.moving ? .19 : .5))*100/6+"%",top:i<6?"26%":"71%"}}>
+        {p.moving?(i+1)+" →":"Home "+(i+1)+" · "+(p.to===p.id?"In":"Out")}
+      </button>)}
       {publicPlaces.map(stop=><button key={stop} aria-pressed={place===stop} onClick={()=>visit(place===stop?null:stop)}
-        style={{left:point(stop)[0]/9.6+"%",top:"36%"}}>{stop===pub?"Pub":stop} · {people.filter(p=>!p.moving&&p.to===stop).length}</button>)}
-      <svg className="traffic" viewBox="0 0 960 440" aria-hidden="true">
-        {people.map((p,i)=>p.moving&&<g key={p.id} transform={`translate(${p.pos[0]} ${p.pos[1]+(i%2?9:-9)})`}>
-          <rect x="-15" y="-10" width="30" height="20" rx="6" stroke="#201f32" strokeWidth="2" fill={index===i?"#ffd167":"#f0d5bd"}/>
-          <text y="5" textAnchor="middle" fontSize="14" fontWeight="bold" fill="#201f32">{i+1}</text>
-        </g>)}
-      </svg>
+        style={{left:point(stop)[0]/9.6+"%",top:"35%"}}>{stop===pub?"Pub":stop} · {people.filter(p=>!p.moving&&p.to===stop).length}</button>)}
+      <Traffic {...{people,index}}/>
     </div>
   </div>;
 }
@@ -76,7 +53,8 @@ function Town({working}){
   const [index,choose]=useState(0),[confirm,ask]=useState(false),[seed,input]=useState(String(world.seed));
   const replay=cursor!==null,minute=cursor??world.minute,homes=homesAt(world,minute);
   const people=homes.map(h=>locate(h,minute,world.seed,world.club.start)),p=people[index],home=homes[index];
-  const visitors=people.map((x,i)=>({...x,i})).filter(x=>x.to===place);
+  const venue=place??(!p.moving&&publicPlaces.includes(p.to)?p.to:null);
+  const arrivals=people.map((x,i)=>({...x,i})).filter(x=>x.to===place&&x.moving);
   const [profiles]=useState(()=>ids.map((_,i)=>readProfile(i+1)));
   useEffect(()=>{
     if(error||world===initial.world)return;
@@ -113,10 +91,11 @@ function Town({working}){
     {error?<p role="alert">{error}</p>:<p>Local autosave · seed {world.seed}. Leaving pauses time. No model calls or real task changes.</p>}
     <button aria-expanded={place===pub} onClick={()=>visit(place===pub?null:pub)}>The Stack Overflow</button>
     <MapView {...{homes,people,index,choose,place,visit}} night={minute%1440<360||minute%1440>=1080}/>
+    {venue&&<Venue {...{people,index,profiles,choose,minute,world}} place={venue} playing={running}/>}
     <div className="town-nav">
       {place&&<div className="town-stop"><strong>{place}</strong>
-        {visitors.length===0?" · Empty":visitors.map(x=><button key={x.id} onClick={()=>choose(x.i)}>
-          {profiles[x.i].name} · {x.moving?"Arriving":x.activity}</button>)}
+        {!people.some(x=>x.to===place)?" · Empty":arrivals.map(x=><button key={x.id} onClick={()=>choose(x.i)}>
+          {profiles[x.i].name} · Arriving</button>)}
         <button onClick={()=>visit(null)}>Close stop</button>
       </div>}
       <div className="town-person"><AgentFigure index={index}/></div>

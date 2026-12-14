@@ -2,6 +2,7 @@ import {Tinkerer} from "./tinkerer.jsx";
 import {forDesk} from "./tinkerer.mjs";
 import React,{useLayoutEffect,useRef,useState} from "react";
 import {DeskAssignment} from "./desk-inbox.jsx";
+import {DeskPortrait} from "./valley-desk.jsx";
 import {AgentFigure} from "./office-team.jsx";
 import {signalsFresh} from "./signals.mjs";
 import {OPERATORS} from "./thinktank-model.mjs";
@@ -68,7 +69,7 @@ function WorkerCard({mail,scene,onScene,inbox,index,worker,repo,working,onSave,o
             {poses.map(p=><option key={p}>{p}</option>)}
           </select>
         </label>
-        <p className="worker-note">Visual only for this visit. No job or model status.</p>
+        <p className="worker-note">This pose applies to the illustrated Directory for this visit. It has no effect on work.</p>
         {nativeOffice?<><div className="worker-settings">
           <label>Worker name<input value={name} maxLength={24} autoComplete="off"
             onChange={e=>{setName(e.target.value);setNotice("");}}/></label>
@@ -95,7 +96,7 @@ function WorkerCard({mail,scene,onScene,inbox,index,worker,repo,working,onSave,o
   </dialog>;
 }
 
-const poses=["Idle","Reading","Coffee break"];
+const poses=["Working","Idle","Reading","Coffee break"];
 
 function Personnel({profiles,scenes,onOpen,working,inbox}){
   return <div className="citizens" aria-label="Personnel directory" role="group">
@@ -121,9 +122,10 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
   const [living,setLiving]=useState(false);
   const [terminal,show]=useState(false);
   const [roster,setRoster]=useState(false);
-  const [scenes,setScenes]=useState(()=>PERSONNEL.map(()=>poses[0]));
+  const [scenes,setScenes]=useState(()=>PERSONNEL.map(()=>theme==="foundry"?"Idle":"Working"));
   const [zoom,setZoom]=useState(100);
   const foundry=theme==="foundry";
+  const seated=scenes.includes("Working");
   function changeTheme(e){
     const id=e.target.value;
     if(!THEMES.some(t=>t.id===id))return;
@@ -147,6 +149,10 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
         onClick={()=>setRoster(v=>!v)}>Personnel · 12</button>
       <button type="button" aria-expanded={terminal} onClick={()=>show(!terminal)}>▣ Tinkerer CRT · {radio.online?"Online":"Offline"}</button>
       <button type="button" aria-pressed={living} onClick={()=>setLiving(v=>!v)}>{living?"Back to desks":"Living Office"}</button>
+      {!foundry&&!living&&<button type="button"
+        onClick={()=>setScenes(current=>current.map(()=>seated?"Idle":"Working"))}>
+        {seated?"Stand team":"Seat team"}
+      </button>}
       <label>Zoom
         <select aria-label="Zoom" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>
           {[100,125,150].map(n=><option key={n} value={n}>{n}%</option>)}
@@ -159,7 +165,7 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
       {roster&&<Personnel profiles={profiles} scenes={scenes} onOpen={setActive} working={working} inbox={inbox}/>}
     </div>
     {living?<LivingOffice profiles={profiles} inbox={inbox} working={working} desktop={nativeOffice}
-      onProfile={setActive} onTable={onTable} zoom={zoom}/>:<>
+      retro={!foundry} onProfile={setActive} onTable={onTable} zoom={zoom}/>:<>
     <div className="floor-scroll" key={theme}>
       <div style={{width:zoom+"%",minWidth:(foundry?780:700)*zoom/100}}>
       {foundry?<div className="foundry-view">
@@ -185,9 +191,9 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
               {renderProject(repo,index)}
               <button type="button" className="worker-button" data-citizen={PERSONNEL[index].id} data-pose={scenes[index]} aria-label={"Meet "+profile.name+", desk "+serial(index+1)}
                 title={profile.name+" · Desk "+serial(index+1)} onClick={()=>setActive(index)}>
-                <AgentFigure index={index}/>
+                {scenes[index]==="Working"?<DeskPortrait index={index}/>:<AgentFigure index={index}/>}
                 {working&&inbox.count(index+1)>0&&<span className="task-count" aria-hidden="true">{inbox.count(index+1)}</span>}
-                {scenes[index]!=="Idle"&&<span className="sim-pose">Sim · {scenes[index]}</span>}
+                {!["Working","Idle"].includes(scenes[index])&&<span className="sim-pose">Sim · {scenes[index]}</span>}
                 <span className="worker-label">{profile.name}</span>
               </button>
             </div>;
@@ -198,7 +204,7 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
       </div>
     </div>
     <div className="team-key">
-      <span>{foundry?"Choose Personnel to meet the team or a computer to inspect its project. Pixel motion is decorative.":"Choose a worker to meet them or a computer to inspect its project."}
+      <span>{foundry?"Choose Personnel to meet the team or a computer to inspect its project. Pixel motion is decorative.":"Choose a worker to meet them or a computer to inspect its project. Typing is simulated."}
         {observed>0&&<strong> · {observed} open PRs observed on this floor</strong>}
       </span>
       {!foundry&&<div role="group" aria-label="Desk labels">

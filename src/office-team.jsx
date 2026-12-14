@@ -22,11 +22,35 @@ const sprites=[
   ["685 101 275 856","M755 198 Q721 153 757 141 L753 126 783 112 798 118 816 105 840 113 858 119 870 138 865 154 878 165 869 189 876 203 863 229 869 253 898 280 936 370 952 467 937 481 905 493 896 504 889 653 904 870 904 910 891 947 852 950 831 935 841 881 832 810 798 614 784 731 781 894 782 938 733 933 689 932 688 918 734 888 730 857 732 669 740 538 720 582 701 576 691 541 702 491 695 473 708 411 721 308 745 275 779 258 763 220Z"]
 ];
 
-export function AgentFigure({index}){
+// Stage pieces share the exact same source pixels and silhouette as the card.
+// Optional cuts are local to this instance (the same worker may appear twice).
+export function SheetPiece({index,cut}){
   const id=useId();
-  const [viewBox,outline]=sprites[index];
-  return <svg className="agent-figure" viewBox={viewBox} aria-hidden="true" focusable="false">
-    <defs><clipPath id={id}><path d={outline}/></clipPath></defs>
-    <image href={sheets[Math.floor(index/3)]} width="1024" height="1024" clipPath={"url(#"+id+")"}/>
+  return <g clipPath={"url(#"+id+")"}>
+    <defs>
+      <clipPath id={id}><path d={sprites[index][1]}/></clipPath>
+      {cut&&<clipPath id={id+"-cut"}><path d={cut}/></clipPath>}
+    </defs>
+    <image href={sheets[Math.floor(index/3)]} width="1024" height="1024"
+      clipPath={cut?"url(#"+id+"-cut)":undefined}/>
+  </g>;
+}
+
+export function AgentFigure({index}){
+  return <svg className="agent-figure" viewBox={sprites[index][0]} aria-hidden="true" focusable="false">
+    <SheetPiece index={index}/>
   </svg>;
+}
+
+// Swing each leg from its own pivot. Long skirts split below the hem.
+export function Walker({index,stride=0}){
+  const [x,y,w,h]=sprites[index][0].split(" ").map(Number);
+  const [split,joint]=[[210,640],[497,761],[807,625],[209,642],[510,655],[815,674],
+    [216,649],[505,671],[788,671],[209,650],[504,715],[799,653]][index];
+  return <g transform={`scale(${160/h}) translate(${-x-w/2} ${-y-h})`}>
+    {[-1,1].map(side=><g key={side} transform={`rotate(${side*stride*14} ${split+side*46} ${joint})`}>
+      <SheetPiece index={index} cut={`M${split} ${joint-12}h${side*230}V980H${split}Z`}/>
+    </g>)}
+    <SheetPiece index={index} cut={`M0 0H1024V${joint+4}H0Z`}/>
+  </g>;
 }

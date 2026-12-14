@@ -108,3 +108,9 @@
 .worker-button[data-pose="Reading"] .agent-figure{transform:rotate(4deg);transform-origin:bottom}
 .worker-button[data-pose="Coffee break"] .agent-figure{transform:translateX(-12%) rotate(-4deg);transform-origin:bottom}
 @media(prefers-reduced-motion:reduce){.team-office .agent-figure{transition:none;transform:none!important}}
+/* The artwork extends left over the desk. Keep the computer hit area separate. */
+.team-station .worker-button .sv-bay{position:absolute;inset:0 0 0 auto;width:273%;height:100%;pointer-events:none}
+.team-station .worker-button[data-pose="Working"]::before{display:none}
+.team-station .worker-button[data-pose="Working"]:is(:hover,:focus-visible) .sv-person{filter:drop-shadow(0 0 3px #fff0ae)}
+.team-station .desk-filled:is(:hover,:focus-visible) .desk-status{z-index:4;pointer-events:none}
+.team-station .desk-filled:focus-visible::after{content:"";position:absolute;inset:18% 37% 1% 1%;outline:.24cqw solid #ffd687;outline-offset:-.24cqw;z-index:3}

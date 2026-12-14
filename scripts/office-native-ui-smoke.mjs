@@ -58,6 +58,12 @@ try{
   async function inspectTeam(p){
     const stage=p.locator(".team-stage");
     await stage.locator(".floor-art").evaluate(img=>img.decode());
+    const desks=stage.locator(".worker-button .sv-bay");
+    assert.equal(await desks.count(),12);
+    const art=await desks.evaluateAll(nodes=>nodes.map(svg=>[
+      svg.querySelector("[data-actor]").dataset.actor,svg.querySelector("image").getAttribute("href")
+    ]));
+    await p.getByRole("button",{name:"Stand team",exact:true}).click();
     const figures=stage.locator(".worker-button svg");
     assert.equal(await figures.count(),12);
     const portraits=await figures.evaluateAll(async nodes=>Promise.all(nodes.map(async svg=>{
@@ -71,6 +77,7 @@ try{
     for(const [i,x] of portraits.entries()){
       assert.equal(x.sheet,sheets[Math.floor(i/3)]);
       assert.equal(x.size,1024);
+      assert.deepEqual(art[i],[String(i+1),x.sheet]);
     }
     for(const width of [1464,1080,800,390]){
       await p.setViewportSize({width,height:900});

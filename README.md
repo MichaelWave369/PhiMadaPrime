@@ -1,6 +1,8 @@
 # ΦMada Prime
 
-[Right Fit](docs/right-fit.md) · [Aptitude](docs/aptitude.md) · [First Breath](docs/first-breath.md) · [Dress rehearsal](docs/rehearsal.md) · [Collective synthesis](docs/synthesis.md) · [Workforce coordination](docs/coordination.md) · [Shared model planner](docs/model-routing.md) · [Shift resources](docs/shift-resources.md) · [Shift recovery](docs/shift-recovery.md) · [Implementation follow-up](docs/implementation.md) · [Peer review and correction](docs/peer-review.md) · [Mission prep and peer handoffs](docs/mission-prep.md) · [Approved Shift](docs/approved-shift.md) · [0.12.0 qualification archive](docs/qualification.md) · [Director Mode](docs/director.md) · [ΦFoundry](docs/phi-foundry.md) · [Living Intelligence](docs/living-intelligence.md) · [Social Civilization](docs/social-civilization.md) · [Persistent World](docs/neighborhood.md) · [The Infinite Tinkerer](docs/tinkerer.md) · [Living Office walkthrough](docs/living-office.md) · [Working Office 0.25.0 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
+[Right Fit](docs/right-fit.md) · [Aptitude](docs/aptitude.md) · [First Breath](docs/first-breath.md) · [Dress rehearsal](docs/rehearsal.md) · [Collective synthesis](docs/synthesis.md) · [Workforce coordination](docs/coordination.md) · [Shared model planner](docs/model-routing.md) · [Shift resources](docs/shift-resources.md) · [Shift recovery](docs/shift-recovery.md) · [Implementation follow-up](docs/implementation.md) · [Peer review and correction](docs/peer-review.md) · [Mission prep and peer handoffs](docs/mission-prep.md) · [Approved Shift](docs/approved-shift.md) · [0.12.0 qualification archive](docs/qualification.md) · [Director Mode](docs/director.md) · [ΦFoundry](docs/phi-foundry.md) · [Living Intelligence](docs/living-intelligence.md) · [Social Civilization](docs/social-civilization.md) · [Persistent World](docs/neighborhood.md) · [The Infinite Tinkerer](docs/tinkerer.md) · [Living Office walkthrough](docs/living-office.md) · [Working Office 0.26.0 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
+
+**[Silicon Valley 1995 in motion](docs/valley-95.md)** brings the illustrated team to Living Office, Neighborhood and Director Mode. Choose **Stand team** or **Seat team** in Directory. Seated typing and CRT animation are fictional and do not start work.
 
 **[Operation First Civilization](docs/first-civilization.md)** restores the original Foundry floor alongside Silicon Valley 1995. Choose **Office theme** in Directory. Open **Personnel · 12** for the same twelve local profiles from either floor. Poses are fictional and never dispatch work.
 
@@ -12,7 +14,7 @@ The desktop opens the illustrated office locally with read-only checkout access.
 
 ![Office preview with twelve workers in two rows and the ThinkTank console](docs/twelve-desk-office.jpg)
 
-Desktop layout preview with example projects and simulated desktop services.
+Standing view with example projects and simulated desktop services.
 
 **An armada of Φ software. One living virtual office.**
 

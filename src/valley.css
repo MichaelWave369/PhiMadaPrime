@@ -1,0 +1,44 @@
+/* All joints use SVG coordinates. Only the parent clock controls full scenes. */
+@media (prefers-reduced-motion:no-preference){
+  /* Settle onto a chair once on arrival. Plant the shoes while the knees bend.
+     Starting styles avoid replaying the arrival on every clock resume. */
+  .sv-sit,.sv-knees{transition:transform .48s cubic-bezier(.2,.7,.3,1.15)}
+  .sv-sit{transform-origin:133px 101px}
+  .sv-knees{transform-origin:99px 145px}
+  @starting-style{
+    .sv-sit{transform:translate(-8px,-14px) rotate(-9deg)}
+    .sv-knees{transform:skewX(7deg) scaleY(1.24)}
+    [data-still=true] :is(.sv-sit,.sv-knees){transform:none}
+  }
+  .sv-lean{transform-origin:136px 91px;animation:sv-read var(--breath) var(--phase) ease-in-out infinite}
+  .sv-nod{transform-origin:125px 45px;animation:sv-glance var(--breath) var(--phase) ease-in-out infinite}
+  .sv-wrist{transform-origin:145px 81px;animation:sv-check var(--breath) var(--phase) ease-in-out infinite}
+  .sv-reach{transform-origin:145px 81px;animation:sv-tap var(--beat) var(--phase) ease-in-out infinite}
+  .sv-reach.sv-far{animation-delay:calc(var(--phase) - .32s);animation-direction:reverse}
+  .sv-cursor{animation:sv-blink 1.3s var(--phase) steps(1) infinite}
+  .sv-line{stroke-dasharray:19;animation:sv-text var(--breath) var(--phase) steps(8) infinite}
+}
+.sv-rest{transform-origin:145px 81px;transform:rotate(-19deg)}
+@keyframes sv-check{
+  0%,65%,100%{transform:none}
+  76%,87%{transform:rotate(4deg) translateX(4px)}
+}
+@keyframes sv-read{
+  0%,60%,100%{transform:rotate(0)}
+  25%{transform:rotate(-2.2deg)}
+  73%,85%{transform:rotate(3deg)}
+}
+@keyframes sv-glance{
+  0%,22%,67%,100%{transform:none}
+  32%,52%{transform:rotate(-8deg) translateY(1px)}
+  75%,88%{transform:rotate(4deg)}
+}
+@keyframes sv-tap{
+  0%,40%,100%{transform:rotate(0)}
+  19%,72%{transform:rotate(5deg) translateX(1px)}
+  57%,92%{transform:rotate(1deg) translateX(-2px)}
+}
+@keyframes sv-text{0%{stroke-dashoffset:19}65%,100%{stroke-dashoffset:0}}
+@keyframes sv-blink{55%{opacity:.1}}
+[data-still=true] :is(.sv-person,.sv-workstation) *{animation-play-state:paused}
+[data-still=true] .hq-glow{animation-play-state:paused}
