@@ -3,7 +3,7 @@ use phimadaprime::local_runtime::social;
 use serde_json::{json, Value};
 
 #[cfg(windows)]
-fn memory() -> Option<(u64, u64)> {
+pub(crate) fn memory() -> Option<(u64, u64)> {
     use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
     // SAFETY: the structure consists of integer fields. Supply its exact length
     // and only consume the counters after Windows reports success.
@@ -15,7 +15,7 @@ fn memory() -> Option<(u64, u64)> {
     Some((m.ullAvailPhys, m.ullTotalPhys))
 }
 #[cfg(not(windows))]
-fn memory() -> Option<(u64, u64)> {
+pub(crate) fn memory() -> Option<(u64, u64)> {
     None
 }
 

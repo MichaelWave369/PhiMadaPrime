@@ -33,19 +33,32 @@ export function ApprovedShift({inbox}){
   useEffect(()=>{stop.current=false;return ()=>{stop.current=true;cancel.current().catch(()=>{});};},[]);
   const click=fn=>e=>{if(e.nativeEvent.isTrusted&&!active.current)fn();};
   async function load(){
-    active.current=true;lock(true);pick("");inventory([]);say("Checking installed models…");
+    active.current=true;lock(true);show(null);pick("");inventory([]);say("Checking installed models…");
     try{
       const list=await invoke("native_local_models");
       inventory(list);say(list.length?"Choose a model for this shift.":"No eligible model found.");
     }catch(err){say(String(err));}
     finally{lock(false);active.current=false;}
   }
-  function review(){
+  const [ram,setRam]=useState(4),[vram,setVram]=useState(0),[sample,show]=useState(null);
+  const gib=n=>(n/2**30).toFixed(2);
+  async function capacity({model,digest,budget}){
+    show(null);
+    const reading=await invoke("native_shift_resources",{model,digest,budget});
+    show(reading);
+    if(reading?.hold!==null)throw Error(reading?.hold||"Resource check unavailable.");
+  }
+  async function review(){
+    active.current=true;lock(true);say("Checking local memory…");
     try{
       if(resume&&(report.head!==inbox.board.head||models[choice]?.digest!==saved.digest))
         throw Error("Inbox or model changed. Recheck the saved shift and select the original model digest.");
-      stage(prepare(inbox.board,ids,models[choice]));record([]);say("Review each brief below. Approval applies once.");}
+      const next=prepare(inbox.board,ids,models[choice]);
+      next.budget={ramGib:ram,vramGib:vram,modelBytes:models[choice].bytes};
+      await capacity(next);
+      stage(next);record([]);say("Review each brief below. Approval applies once.");}
     catch(err){say(String(err));}
+    finally{active.current=false;lock(false);}
   }
   async function start(){
     active.current=true;lock(true);stop.current=false;say("Shift running. Keep this inbox open.");
@@ -58,7 +71,7 @@ export function ApprovedShift({inbox}){
       const outcome=await execute(plan,{
         paused:()=>pause.current,
         read:()=>invoke("native_desk_inbox",{request:null}),sessions:()=>invoke("dream_sessions"),
-        run:params=>job.run("native_shift_plan",params),
+        capacity,run:params=>job.run("native_shift_plan",{...params,budget:plan.budget}),
         link:inbox.update,stopped:()=>stop.current,
         progress:(i,state,digest,head)=>{
           if(state==="Requesting local reply"||state==="Linked for review"){
@@ -94,21 +107,36 @@ export function ApprovedShift({inbox}){
         <code>{row.id}</code>{row.receipt&&<code>{row.receipt}</code>}</p>)}
       <button onClick={click(inspect)}>Recheck saved shift</button>{" "}
       {!!report?.ids.length&&<button className="gold" onClick={click(()=>{
-        select(report.ids);stage(null);record([]);pick("");inventory([]);setResume(true);
+        select(report.ids);stage(null);record([]);show(null);pick("");inventory([]);setResume(true);
         say("Check local models and select the saved model again.");
       })}>Resume untouched briefs</button>}
       {report&&<button onClick={click(()=>{closeReport();stage(null);select([]);record([]);})}>Clear checkpoint only</button>}
     </section>}
     {resume&&<button disabled={busy} onClick={click(()=>{setResume(false);stage(null);select([]);})}>Return to report</button>}
     {saved===false||summary?null:!plan?<><button disabled={busy} onClick={click(load)}>Check local models</button>{" "}
-      <select aria-label="Shift model" disabled={busy} value={choice} onChange={e=>pick(e.target.value)}>
+      <select aria-label="Shift model" disabled={busy} value={choice} onChange={e=>{show(null);pick(e.target.value);}}>
         <option value="">Choose installed model</option>
         {models.map((m,i)=><option key={i} value={i}>{m.name}</option>)}
       </select>{" "}
+      {choice&&<div className="shift-budget">
+        <strong>Memory budget · one brief at a time</strong>
+        <p>Model file {gib(models[choice].bytes)} GiB + 2 GiB overhead + RAM reserve. Estimated only. Automatic device placement.</p>
+        RAM reserve <select aria-label="RAM reserve" value={ram} disabled={busy} onChange={e=>{show(null);setRam(+e.target.value);}}>
+          {[2,4,6,8,12,16,24,32].map(n=><option key={n} value={n}>{n} GiB</option>)}
+        </select>{" "}Free VRAM minimum <select aria-label="Free VRAM minimum" value={vram} disabled={busy} onChange={e=>{show(null);setVram(+e.target.value);}}>
+          {[0,1,2,4,6,8,10,12,16,24].map(n=><option key={n} value={n}>{n?n+" GiB":"Observe only"}</option>)}
+        </select>
+      </div>}
       <button className="gold" disabled={busy||!ids.length||!choice} onClick={click(review)}>Review shift</button></>:
       <><strong>{plan.model}</strong><code>{plan.digest}</code>
         {!busy&&!log.length&&<button className="gold" onClick={click(start)}>Approve and run {ids.length}</button>}
         {busy?<><button onClick={()=>{pause.current=true;say("Pausing after this brief links.");}}>Pause after brief</button>{" "}<button onClick={halt}>Stop shift</button></>:<button onClick={click(()=>{stage(null);if(!resume)select([]);record([]);say("Review selection.");})}>Clear selection</button>}</>}
+    {sample&&<div className="shift-budget" aria-label="Resource snapshot">
+      <strong>{sample.hold?"Shift held":"Memory check passed"} · last sample</strong>
+      <p>RAM available {gib(sample.available)} of {gib(sample.total)} GiB · estimated minimum {gib(sample.required)} GiB</p>
+      <p>NVIDIA VRAM {sample.gpu?gib(sample.gpu[0])+" of "+gib(sample.gpu[1])+" GiB free":"unknown"} · {vram?vram+" GiB minimum":"observe only"}</p>
+      <small>RAM reserve {ram} GiB · rechecked before every brief. No memory is reserved by the OS.</small>
+    </div>}
     {!saved&&saved!==false&&!tasks.length&&<p>No eligible tasks. Save a fresh brief from a worker desk.</p>}
     {tasks.map((t,i)=><label key={t.id}>
       {!plan&&<input type="checkbox" checked={ids.includes(t.id)} disabled={resume||busy||(!ids.includes(t.id)&&ids.length>=3)}

@@ -12,6 +12,7 @@ mod workforce_ipc;
 mod worktree_ipc;
 mod cognitive_ipc;
 mod social_ipc;
+mod resource_ipc;
 
 #[tauri::command]
 async fn episteme_ft0() -> Result<phimadaprime::episteme::Receipt, String> {
@@ -238,12 +239,15 @@ fn native_set_working_office(state:tauri::State<'_,OfficeState>, enabled:bool)->
 
 #[tauri::command]
 async fn native_shift_plan(app:tauri::AppHandle,state:tauri::State<'_,OfficeState>,
-    job_id:String,head:String,task_id:String,model:String,digest:String)->Result<Value,String>{
+    job_id:String,head:String,task_id:String,model:String,digest:String,budget:phimadaprime::shift_resources::Budget)->Result<Value,String>{
     let office=state.working.clone();
     let admission=state.admission.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let root=ori_ipc::root(&app)?;
-        phimadaprime::desk_inbox::shift_plan(&office,&root,&admission,&job_id,&head,&task_id,model,digest)
+        phimadaprime::desk_inbox::shift_plan(&office,&root,&admission,&job_id,&head,&task_id,model,digest,|name,pin|{
+            if let Some(reason)=resource_ipc::sample(name,pin,budget)?.hold{return Err(reason.into());}
+            Ok(())
+        })
     }).await.map_err(|_|"Shift interrupted. Check Dream Desk history.")?
 }
 
@@ -413,7 +417,7 @@ fn main() {
             ori_ipc::native_ori_view,ori_ipc::native_ori_apply,ori_ipc::native_ori_experiments,
             ori_ipc::native_ori_backup,ori_ipc::native_ori_restore,ori_ipc::native_ori_deliberate,
             worktree_ipc::native_prepare_worktree,worktree_ipc::native_run_worktree,worktree_ipc::native_worktree_history,
-            native_shift_plan,native_desk_inbox,round_ipc::native_round_list,round_ipc::native_round_open,round_ipc::native_round_create,
+            resource_ipc::native_shift_resources,native_shift_plan,native_desk_inbox,round_ipc::native_round_list,round_ipc::native_round_open,round_ipc::native_round_create,
             round_ipc::native_round_apply,round_ipc::native_round_run,round_ipc::native_round_probe,
             round_ipc::native_round_packet,round_ipc::native_round_import,
             workforce_ipc::native_workforce_list,workforce_ipc::native_workforce_propose,
