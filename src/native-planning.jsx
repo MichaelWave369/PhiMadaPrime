@@ -156,7 +156,7 @@ export function NativePlanning({assignment,onDraft,inbox}) {
     finally{listening=false;setPartial("");await reloadHistory();setBusy(false);}
   }
   return <section className="tt-panel native-planning">
-    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · v0.21.0</small>
+    <header className="tt-panel-head"><small>SOVEREIGN OFFICE · v0.22.0</small>
       <h3>Dream Desk</h3></header>
     {originDesk&&<p className="desk-handoff">From desk {originDesk.desk} · {originDesk.worker}. Review the role, model and brief before sending.</p>}
     {originDesk?.id&&inbox&&<p className="desk-handoff">A normally stopped reply to the saved role and exact brief can be linked back to this task.</p>}

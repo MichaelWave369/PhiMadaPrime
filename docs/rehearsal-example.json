@@ -1,0 +1,162 @@
+{
+  "schema": "phimada.rehearsal.v1",
+  "synthetic": true,
+  "authority": "none",
+  "liveReadiness": "Not assessed",
+  "checks": [
+    {
+      "title": "Twelve assignments",
+      "detail": "Four groups of three synthetic desks"
+    },
+    {
+      "title": "RAM below estimate",
+      "detail": "Stopped before the first simulated reply"
+    },
+    {
+      "title": "VRAM minimum unconfirmed",
+      "detail": "Stopped before the first simulated reply"
+    },
+    {
+      "title": "Stop during reply",
+      "detail": "Interrupted branch linked nothing and started no second brief"
+    },
+    {
+      "title": "Uncertain attempt held",
+      "detail": "Pending second brief blocked the remaining queue"
+    },
+    {
+      "title": "Checkpoint restored",
+      "detail": "One link retained and two untouched briefs recovered"
+    },
+    {
+      "title": "No duplicate work",
+      "detail": "Twelve distinct proposal sessions"
+    },
+    {
+      "title": "Peer correction linked",
+      "detail": "Desk 2 challenged desk 1 and the revised estimate includes the reserve"
+    },
+    {
+      "title": "Corrupt receipt isolated",
+      "detail": "Changed peer response blocked desk 1"
+    },
+    {
+      "title": "Clean evidence restored",
+      "detail": "All twelve desk chains rechecked"
+    },
+    {
+      "title": "Conflict held",
+      "detail": "Desk 1 proposed starting while desk 8 required a hold"
+    },
+    {
+      "title": "Planning exercise complete",
+      "detail": "12 proposals, 12 peer reviews and one revision. No live approval."
+    }
+  ],
+  "desks": [
+    {
+      "desk": 1,
+      "role": "Chief Architect",
+      "reviewer": 2,
+      "position": "GO TO BASELINE",
+      "finding": "Start the baseline with 8 GiB free.",
+      "resolution": "Require 12 GiB including overhead and reserve."
+    },
+    {
+      "desk": 2,
+      "role": "Research Scientist",
+      "reviewer": 3,
+      "position": "REVISE",
+      "finding": "Separate reported numbers from observed results.",
+      "resolution": "Use an isolated control for Research Scientist"
+    },
+    {
+      "desk": 3,
+      "role": "Mathematician",
+      "reviewer": 4,
+      "position": "REVISE",
+      "finding": "Define the cache hit denominator.",
+      "resolution": "Use an isolated control for Mathematician"
+    },
+    {
+      "desk": 4,
+      "role": "CUDA Engineer",
+      "reviewer": 5,
+      "position": "REVISE",
+      "finding": "Measure transfers separately from compute.",
+      "resolution": "Use an isolated control for CUDA Engineer"
+    },
+    {
+      "desk": 5,
+      "role": "CPU Engineer",
+      "reviewer": 6,
+      "position": "REVISE",
+      "finding": "Use a fixed CPU reference.",
+      "resolution": "Use an isolated control for CPU Engineer"
+    },
+    {
+      "desk": 6,
+      "role": "OpenCL Engineer",
+      "reviewer": 7,
+      "position": "REVISE",
+      "finding": "Check shared memory pressure.",
+      "resolution": "Use an isolated control for OpenCL Engineer"
+    },
+    {
+      "desk": 7,
+      "role": "NPU Engineer",
+      "reviewer": 8,
+      "position": "REVISE",
+      "finding": "Reject unobserved accelerator placement.",
+      "resolution": "Use an isolated control for NPU Engineer"
+    },
+    {
+      "desk": 8,
+      "role": "Memory Engineer",
+      "reviewer": 9,
+      "position": "HOLD",
+      "finding": "8 GiB free cannot cover a 12 GiB estimate.",
+      "resolution": "Keep the hold below 12 GiB."
+    },
+    {
+      "desk": 9,
+      "role": "Model Engineer",
+      "reviewer": 10,
+      "position": "REVISE",
+      "finding": "Control context length across runs.",
+      "resolution": "Use an isolated control for Model Engineer"
+    },
+    {
+      "desk": 10,
+      "role": "Software Engineer",
+      "reviewer": 11,
+      "position": "REVISE",
+      "finding": "Keep the prototype reversible.",
+      "resolution": "Use an isolated control for Software Engineer"
+    },
+    {
+      "desk": 11,
+      "role": "Verification Engineer",
+      "reviewer": 12,
+      "position": "REVISE",
+      "finding": "Retain raw timing records.",
+      "resolution": "Use an isolated control for Verification Engineer"
+    },
+    {
+      "desk": 12,
+      "role": "Guardian",
+      "reviewer": 1,
+      "position": "REVISE",
+      "finding": "Abort on budget drift.",
+      "resolution": "Use an isolated control for Guardian"
+    }
+  ],
+  "plan": {
+    "Recommendation": "Defer the low-memory run",
+    "First reversible step": "Compare simulated limits",
+    "Acceptance test": "Require 12 GiB available",
+    "Stop and rollback": "Hold below the threshold"
+  },
+  "fixtureHead": "4013ef2d7f7c3bd2288d722e5568ade9044dcda9a7ff3e2408ba0c6e85ec70d1",
+  "outcome": "passed"
+}

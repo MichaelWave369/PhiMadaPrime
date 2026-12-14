@@ -1,0 +1,12 @@
+.rehearsal{overflow-wrap:anywhere}
+.dr-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dr-summary div{background:#10202e;border:1px solid #466575;border-radius:8px;padding:12px;color:#b9cddd}
+.dr-summary strong{display:block;color:#ffda92;font-size:20px}
+.rehearsal ol{padding-left:28px}
+.rehearsal li,.rehearsal article{padding:9px 0;border-bottom:1px solid #405067}
+.rehearsal li::marker,.rehearsal summary{color:#8ee4d4}
+.rehearsal li b{display:inline-block;min-width:245px;color:#f5e3c4}
+.rehearsal li span{color:#c7d8ea}
+.rehearsal summary{cursor:pointer;padding:8px 0}
+.rehearsal textarea{width:100%;box-sizing:border-box}
+@media(max-width:720px){.dr-summary{grid-template-columns:1fr}.rehearsal li b{display:block;min-width:0}.rehearsal button{margin-bottom:6px}}

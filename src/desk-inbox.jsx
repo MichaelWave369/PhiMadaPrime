@@ -1,3 +1,4 @@
+import {Rehearsal} from "./rehearsal.jsx";
 import {Mission,Handoff,PeerReview} from "./mission.jsx";
 import {ApprovedShift} from "./approved-shift.jsx";
 import {RunHistory} from "./worktree.jsx";
@@ -152,6 +153,7 @@ function TaskDetail({task:t,inbox,onVisit,profiles,agenda}){
 export function InboxDialog({inbox,onVisit,profiles}){
   const dialog=useRef(null);
   const [mission,preview]=useState(false);
+  const [rehearsal,simulate]=useState(false);
   const [agenda,setAgenda]=useState(null);
   const [shift,showShift]=useState(false);
   const [desk,setDesk]=useState(inbox.panel.desk),[selected,setSelected]=useState(inbox.panel.id);
@@ -165,12 +167,13 @@ export function InboxDialog({inbox,onVisit,profiles}){
   const current=list.find(t=>t.id===selected)??list[0];
   return <dialog ref={dialog} className="inbox-dialog" aria-labelledby="inbox-heading" onCancel={e=>{e.preventDefault();inbox.close();}}>
     <header><div><small>Φ &nbsp; PRIVATE OFFICE &nbsp; / &nbsp; ON THIS PC</small><h2 id="inbox-heading">Task inbox</h2></div>
-      {!shift&&<button disabled={inbox.busy} onClick={()=>preview(!mission)}>{mission?"Back to tasks":"Mission prep"}</button>}
-      {!mission&&<button type="button" disabled={inbox.busy} onClick={clicked(()=>showShift(!shift))}>{shift?"Back to tasks":"Approved shift"}</button>}
-      {!shift&&<button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>}
+      {!rehearsal&&!shift&&<button disabled={inbox.busy} onClick={()=>preview(!mission)}>{mission?"Back to tasks":"Mission prep"}</button>}
+      {!mission&&!rehearsal&&<button type="button" disabled={inbox.busy} onClick={clicked(()=>showShift(!shift))}>{shift?"Back to tasks":"Approved shift"}</button>}
+      {!shift&&!rehearsal&&<button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>}
       <button type="button" aria-label="Close task inbox" onClick={inbox.close}>×</button></header>
     {inbox.error&&<p role="alert">{inbox.error}</p>}
-    {mission?<Mission inbox={inbox} profiles={profiles} visit={(id,text)=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setAgenda(text?{id,text}:null);setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
+    {rehearsal&&<Rehearsal close={()=>simulate(false)}/>}
+    {mission?<Mission hidden={rehearsal} simulate={()=>simulate(true)} inbox={inbox} profiles={profiles} visit={(id,text)=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setAgenda(text?{id,text}:null);setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
       <section className="inbox-list" aria-label="Saved tasks">
         <select aria-label="Filter by desk" value={desk} onChange={e=>{setDesk(Number(e.target.value));setSelected(null);}}>
           {Array.from({length:13},(_,n)=><option value={n} key={n}>{n?"Desk "+number(n):"All desks"}</option>)}
