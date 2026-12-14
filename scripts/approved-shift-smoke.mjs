@@ -37,7 +37,9 @@ try{
         }
         return structuredClone(board);
       }
-      if(cmd==="native_local_models")return [{name:"local-fixture",digest,bytes:6*2**30}];
+      if(cmd==="native_local_models")return [{name:"local-fixture",digest,bytes:6*2**30},{name:"tiny",digest:"c".repeat(64),bytes:2**30}];
+      if(cmd==="native_residents")return [{name:"local-fixture",digest,size:6*2**30,size_vram:5*2**30,context_length:8192}];
+      if(cmd==="native_residency")return {job_receipt:{schema:"phimada.admission.receipt.v1",job_id:args.jobId,outcome:"succeeded"},result:{reported:args.load?"load":"unload"}};
       if(cmd==="native_shift_resources"){
         const g=2**30;
         return {available:18*g,total:32*g,required:12*g,gpu:[8*g,12*g],hold:args.budget.vramGib>8?"VRAM pressure":null};
@@ -49,6 +51,7 @@ try{
         return {job_receipt:{schema:"phimada.admission.receipt.v1",lane:"ollama",outcome:"succeeded",cancel_requested:false,job_id:args.jobId},
           result:{classification:"OLLAMA_RESPONSE_UNVERIFIED_PROPOSAL",role:t.role,model:args.model,
             completion:"STOP_REPORTED",requested_tokens:2048,observed_model_digest:digest,
+            runtime:{provider:"ollama_loopback",requested_context_tokens:8192,generation_tokens_per_second:12.5,first_text_ms:50,request_wall_ms:550},
             response:"Synthetic only",dispatch_authority:false,merge_authority:false}};
       }
       throw Error(cmd);
@@ -63,6 +66,22 @@ try{
   await button("Check local models").click();
   await page.getByLabel("Shift model").selectOption("0");
   for(const item of await page.locator(".shift input").all())await item.check();
+  await page.getByText("Shared model planner").click();
+  await button("Compare installed models").click();
+  await page.getByText("Suggested · local-fixture").waitFor();
+  await button("Prefer local-fixture for gaia").click();
+  await button("CPU preload").click();
+  await button("Cancel change").click();
+  assert.equal(await page.evaluate(()=>calls.includes("native_residency")),false);
+  if(process.env.PLANNER){
+    await page.setViewportSize({width:1540,height:1700});
+    await page.addStyleTag({content:".inbox-dialog{max-height:1500px!important;height:1500px!important}"});
+    await page.locator(".routing").evaluate(el=>el.scrollIntoView({block:"start"}));
+    await page.locator(".routing").screenshot({path:process.env.PLANNER});
+  }
+  await button("Unload model").click();
+  await button("Confirm unload local-fixture").click();
+  await page.getByText(/Ollama acknowledged unload/).waitFor();
   await page.getByLabel("Free VRAM minimum").selectOption("10");
   await button("Review shift").click();
   await page.getByText("VRAM pressure").waitFor();
@@ -79,6 +98,7 @@ try{
   await page.evaluate(()=>window.release());
   await page.getByText(/Paused after linking/).waitFor();
   assert.equal(await count(),1);
+  await page.getByText(/12.50 tokens/).waitFor();
   await page.reload();
   await page.getByRole("switch",{name:"Working Office"}).click();
   await page.locator(".inbox-launch").click();
