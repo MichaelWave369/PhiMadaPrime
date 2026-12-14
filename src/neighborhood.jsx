@@ -1,3 +1,5 @@
+import {daylight} from "./valley-drive.jsx";
+import {Studio} from "./valley-studio.jsx";
 import {Street,Traffic} from "./valley-neighborhood.jsx";
 import {Venue} from "./valley-venues.jsx";
 import {Director} from "./director.jsx";
@@ -30,9 +32,10 @@ function read(){
   }catch{return {world:fresh(),error:"Storage unavailable or invalid. Temporary preview only. Existing data preserved."};}
 }
 const label=id=>ids.includes(id)?"Home "+(ids.indexOf(id)+1):id;
-function MapView({homes,people,index,choose,night,place,visit}){
+function MapView({homes,people,index,choose,minute,place,visit}){
+  const light=daylight(minute),night=light==="night";
   return <div className="borough-scroll" role="region" aria-label="Neighborhood map" tabIndex={0}>
-    <div className={"borough"+(night?" night":"")}>
+    <div data-light={light} className={"borough"+(night?" night":"")}>
       <Street {...{homes,people,index,night}}/>
       {people.map((p,i)=><button key={p.id} aria-pressed={index===i} onClick={()=>choose(i)}
         aria-label={p.moving?"Home "+(i+1)+" → En route":undefined}
@@ -49,10 +52,12 @@ function Town({working}){
   const [initial]=useState(read),raw=useRef(initial.raw);
   const [world,set]=useState(initial.world),[error,warn]=useState(initial.error);
   const [speed,rate]=useState(1),[running,run]=useState(false),[cursor,seek]=useState(null);
+  const [wide,expand]=useState(false);
   const [place,visit]=useState(null);
   const [index,choose]=useState(0),[confirm,ask]=useState(false),[seed,input]=useState(String(world.seed));
   const replay=cursor!==null,minute=cursor??world.minute,homes=homesAt(world,minute);
   const people=homes.map(h=>locate(h,minute,world.seed,world.club.start)),p=people[index],home=homes[index];
+  const closeView=p.moving?"road":p.to===home.id?"home":p.to==="Office"?"office":null;
   const venue=place??(!p.moving&&publicPlaces.includes(p.to)?p.to:null);
   const arrivals=people.map((x,i)=>({...x,i})).filter(x=>x.to===place&&x.moving);
   const [profiles]=useState(()=>ids.map((_,i)=>readProfile(i+1)));
@@ -90,7 +95,7 @@ function Town({working}){
     {replay&&<label>Last 24 simulated hours <input aria-label="Replay minute" type="range" min={earliest} max={world.minute} value={minute} onChange={e=>{run(false);seek(+e.target.value);}}/></label>}
     {error?<p role="alert">{error}</p>:<p>Local autosave · seed {world.seed}. Leaving pauses time. No model calls or real task changes.</p>}
     <button aria-expanded={place===pub} onClick={()=>visit(place===pub?null:pub)}>The Stack Overflow</button>
-    <MapView {...{homes,people,index,choose,place,visit}} night={minute%1440<360||minute%1440>=1080}/>
+    <MapView {...{homes,people,index,choose,place,visit,minute}}/>
     {venue&&<Venue {...{people,index,profiles,choose,minute,world}} place={venue} playing={running}/>}
     <div className="town-nav">
       {place&&<div className="town-stop"><strong>{place}</strong>
@@ -98,8 +103,11 @@ function Town({working}){
           {profiles[x.i].name} · Arriving</button>)}
         <button onClick={()=>visit(null)}>Close stop</button>
       </div>}
-      <div className="town-person"><AgentFigure index={index}/></div>
-      <div><strong>{profiles[index].name} · Home {index+1}</strong>
+      {closeView?<div className="town-view" data-expanded={wide} data-still={!running}>
+        <Studio i={index} room={closeView} minute={minute} hobby={home.hobby} rest={p.activity==="Rest"}/>
+        <button type="button" aria-pressed={wide} onClick={()=>expand(v=>!v)}>{wide?"Shrink scene":"Expand scene"}</button>
+      </div>:<div className="town-person"><AgentFigure index={index}/></div>}
+      <div className="town-caption"><strong>{profiles[index].name} · Home {index+1}</strong>
         <p>{p.moving?label(p.from)+" → ":""}{label(p.to)} · {p.activity}</p>
         <small>Next routine at {clock(p.next)} · {people.filter(x=>x.moving).length} traveling</small>
         {!replay&&<div><button onClick={()=>{run(false);set(s=>advance(s,p.next-minute%1440));}}>Jump to next routine</button></div>}</div>

@@ -2,6 +2,7 @@ import React from "react";
 import {Walker} from "./office-team.jsx";
 import {ids,point,publicPlaces,colors} from "./neighborhood.mjs";
 import {pub} from "./pub.mjs";
+import {trafficLayout} from "./valley-traffic.mjs";
 import {Roadster} from "./valley-props.jsx";
 
 function Tree({x,y,size=1,pine=false}){
@@ -96,7 +97,7 @@ export function Street({homes,people,night,index}){
     {homes.map((h,i)=>{
       const [x,y]=point(h.id),p=people[i];
       return <g key={h.id} transform={`translate(${x} ${y+(i<6?1:80)})`}>
-        <Cottage {...h} i={i} night={night} home={!p.moving&&p.to===h.id}/>
+        <Cottage {...h} i={i} night={night} home={!p.moving&&p.to===h.id&&p.activity!=="Rest"}/>
       </g>;
     })}
     {publicPlaces.map(stop=><g key={stop} transform={`translate(${point(stop)[0]} 309)`} stroke="#4a3339" strokeWidth="1.6" strokeLinejoin="round">
@@ -107,13 +108,13 @@ export function Street({homes,people,night,index}){
       <path d="M10-41H22L19-32H13Z" stroke="#604147" fill="#ffdf86" strokeWidth="1.6"/>
       {night&&<circle cx="16" cy="-36" r="17" fill="#ffd670" opacity=".3"/>}
     </g>)}
-    {selected.moving&&<polyline points={selected.path.join(" ")} fill="none" stroke="#ffe480" strokeWidth="4"/>}
+    {selected.moving&&<polyline points={selected.path.map(([x,y])=>[x,y===340?290:y]).join(" ")} fill="none" stroke="#ffe480" strokeWidth="4"/>}
   </svg>;
 }
 
 export function Traffic({people,index}){
   return <svg className="traffic" viewBox="0 0 960 440" aria-hidden="true">
-    {people.map((p,i)=>({p,i})).filter(({p})=>p.moving).sort((a,b)=>Number(a.i===index)-Number(b.i===index)).map(({p,i})=>
-      <Roadster key={p.id} x={p.pos[0]} y={p.pos[1]+(i%2?10:-10)} i={i} selected={index===i} scale={.65}/>)}
+    {trafficLayout(people).map(({x,y,i})=>
+      <Roadster key={people[i].id} {...{x,y,i}} selected={index===i} scale={.53}/>)}
   </svg>;
 }

@@ -123,7 +123,7 @@ function Visitor({p,i,selected,tick}){
   const stride=walking?Math.sin(tick*1.2):0;
   return <g transform={`translate(${x} ${y})`}>
     {sitting?<g transform={`scale(${p.seat%2? .42:-.42} .42) translate(-133 -150)`}>
-      <Seated {...{i,bench}}/>
+      <Seated {...{i,bench}} action={p.room==="break"||p.room==="lunch"?"coffee":"read"}/>
     </g>:<g data-walker={i+1}>
       <ellipse rx="13" ry="4" fill="#392031" opacity=".35"/>
       <g transform={`translate(0 ${-Math.abs(stride)*2}) scale(${p.facing*.46} .46)`}>
@@ -153,8 +153,8 @@ export function ValleyHeadquarters({state,selected,signals,sceneId}){
 // A live magnifier for the selected slot. The private room shows only the door.
 export function CloseUp({p,sceneId}){
   const [x,y]=p.pos;
-  const box=p.room==="bath"&&!p.path.length?"941 372 98 127":
-    x<440&&y>=404?[x-46,y-46,92,92].join(" "):[x-36,y-68,72,78].join(" ");
+  const box=p.room==="bath"&&!p.path.length?"880 353 220 110":
+    x<440&&y>=404?[x-90,y-45,180,90].join(" "):[x-89,y-79,178,89].join(" ");
   return <svg className="sv-close" aria-hidden="true" viewBox={box} preserveAspectRatio="xMidYMid slice">
     <use href={"#"+sceneId}/>
   </svg>;

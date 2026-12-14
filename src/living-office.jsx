@@ -1,5 +1,6 @@
 import React,{useEffect,useId,useReducer,useState} from "react";
 import {CloseUp,ValleyHeadquarters} from "./valley-headquarters.jsx";
+import {Studio} from "./valley-studio.jsx";
 import {Headquarters} from "./headquarters.jsx";
 import {byId,deskSignal,freeSeat,number,ROOMS,simulation,start} from "./living-office.mjs";
 import {AgentFigure} from "./office-team.jsx";
@@ -24,6 +25,7 @@ export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,z
   const sceneId=useId();
   const [state,dispatch]=useReducer(simulation,null,start);
   const [index,select]=useState(0),[message,say]=useState("");
+  const [big,enlarge]=useState(false);
   const [paused,pause]=useState(false);
   const [reduce,setReduce]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [hidden,hide]=useState(document.hidden);
@@ -76,15 +78,21 @@ export function LivingOffice({profiles,inbox,working,desktop,onProfile,onTable,z
         <button type="button" onClick={()=>{dispatch({type:"reset"});pause(false);inspect("office");say("Simulation reset. Tasks unchanged.");}}>Reset scene</button>
       </div>
     </header>
-    <div className="hq-picker">
-      {retro?<CloseUp p={active} sceneId={sceneId}/>:<AgentFigure index={index}/>}
+    <div className="hq-picker" data-expanded={retro&&big}>
+      {retro?<div className="sv-viewfinder">
+        {active.path.length||active.room==="bath"?<CloseUp p={active} sceneId={sceneId}/>:
+          <Studio i={index} room={active.room} bench={!(["break","patio"].includes(active.room)&&active.seat===2)}/>}
+      </div>:<AgentFigure index={index}/>}
       <label>Worker
         <select aria-label="Map worker" value={index} onChange={e=>choose(Number(e.target.value))}>
           {profiles.map((worker,i)=><option key={i} value={i}>{number(i)} · {worker.name}</option>)}
         </select>
       </label>
       <div><small>FICTIONAL ACTIVITY</small><strong aria-live="polite">{position(active)}</strong></div>
-      <button type="button" onClick={()=>onProfile(index)}>Worker card</button>
+      <div className="hq-actions">
+        {retro&&<button type="button" aria-pressed={big} onClick={()=>enlarge(v=>!v)}>{big?"Shrink scene":"Expand scene"}</button>}
+        <button type="button" onClick={()=>onProfile(index)}>Worker card</button>
+      </div>
     </div>
     <p>Pick a worker, then choose a room. {reduce?"Reduced motion is on. Moves are instant.":"Break rotation sends one worker at a time and brings them back."}</p>
     <div className="hq-scroll" tabIndex={0} role="region" aria-label="Scrollable headquarters map">

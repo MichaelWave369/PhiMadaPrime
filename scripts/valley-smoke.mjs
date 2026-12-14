@@ -25,7 +25,7 @@ try{
   const click=name=>button(name).click();
   const css=(locator,key)=>locator.first().evaluate((node,k)=>getComputedStyle(node)[k],key);
   const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  const bay=page.locator('[data-desk="1"]'),hands=bay.locator(".sv-reach");
+  const bay=page.locator(':is(.team-stage,.hq-map,.sv-venue) [data-desk="1"]'),hands=bay.locator(".sv-reach");
   const numbers=Array.from({length:12},(_,i)=>i+1);
   const actors=scope=>scope.locator("[data-actor]").evaluateAll(nodes=>nodes.map(n=>+n.dataset.actor));
   const map=page.locator(".hq-map");
@@ -43,7 +43,8 @@ try{
   await page.locator(".worker-button").first().click();
   await page.getByLabel("Simulated pose").selectOption("Reading");
   await page.keyboard.press("Escape");
-  assert.equal(await page.locator(".sv-bay").count(),11);
+  assert.equal(await page.locator('.sv-bay [data-action="typing"]').count(),11);
+  assert.equal(await bay.locator(".sv-page").count(),1);
   await click("Stand team");
   assert.equal(await page.locator(".worker-button .agent-figure").count(),12);
   await click("Seat team");

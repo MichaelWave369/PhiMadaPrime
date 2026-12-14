@@ -22,3 +22,6 @@
 .director:fullscreen[data-idle=true]{cursor:none}
 .director:fullscreen[data-idle=true] .tv-overlay{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.director:fullscreen .tv-overlay{transition:opacity .24s}}
+.tv-shot>.sv-scene{height:100%;background:#422e3a}
+.tv-shot>.sv-scene+.tv-caption{left:3%;width:36%;font-size:3.15cqw;padding:2.3cqw}
+.tv-shot>.sv-scene+.tv-caption small{font-size:1.7cqw}

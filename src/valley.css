@@ -40,5 +40,93 @@
 }
 @keyframes sv-text{0%{stroke-dashoffset:19}65%,100%{stroke-dashoffset:0}}
 @keyframes sv-blink{55%{opacity:.1}}
-[data-still=true] :is(.sv-person,.sv-workstation) *{animation-play-state:paused}
 [data-still=true] .hq-glow{animation-play-state:paused}
+
+/* Static fallbacks are composed poses, including when reduced motion changes mid-gesture. */
+.sv-hold,.sv-fader{transform-origin:145px 81px}
+.sv-hold-coffee{transform:rotate(16deg)}
+.sv-cup{transform:rotate(-16deg)}
+.sv-hold-read{transform:rotate(22deg)}
+.sv-book{transform:rotate(-26deg)}
+.sv-page{transform-origin:-6px -17px}
+.sv-hold-water{transform:rotate(32deg)}
+.sv-can{transform:rotate(-30deg)}
+.sv-steam{opacity:.55}
+.sv-drop{opacity:0}
+@keyframes sv-sip{
+  0%,18%,87%,100%{transform:rotate(16deg)}
+  45%,58%{transform:rotate(54deg)}
+}
+@keyframes sv-level{
+  0%,18%,87%,100%{transform:rotate(-16deg)}
+  45%,58%{transform:rotate(-39deg)}
+}
+@keyframes sv-steam{
+  0%{opacity:0;transform:translate(0,3px)}
+  30%{opacity:.74}
+  100%{opacity:0;transform:translate(3px,-9px)}
+}
+@keyframes sv-page{
+  0%,65%{transform:scaleX(1)}
+  78%{transform:scaleX(.05) translateY(-4px)}
+  92%,100%{transform:scaleX(-1)}
+}
+@keyframes sv-pour{
+  0%,15%,88%,100%{transform:rotate(-33deg)}
+  34%,65%{transform:rotate(-50deg)}
+}
+@keyframes sv-water{
+  0%,32%,70%,100%{opacity:0}
+  37%,66%{opacity:.95}
+}
+@keyframes sv-drip{to{stroke-dashoffset:-14}}
+@keyframes sv-fade-mix{
+  0%,32%,95%,100%{transform:translateX(0)}
+  42%,85%{transform:translateX(-7px) rotate(2deg)}
+}
+@keyframes sv-groove{50%{transform:rotate(-7deg) translateY(2px)}}
+@keyframes sv-bands{to{transform:scaleY(.28)}}
+@media(prefers-reduced-motion:no-preference){
+  .sv-hold-coffee{animation:sv-sip var(--breath) var(--phase) ease-in-out infinite}
+  .sv-cup{animation:sv-level var(--breath) var(--phase) ease-in-out infinite}
+  .sv-steam{animation:sv-steam 2.4s var(--phase,0s) infinite}
+  .sv-steam+.sv-steam{animation-delay:calc(var(--phase,0s) - 1.1s)}
+  .sv-page{animation:sv-page var(--breath) var(--phase) ease-in-out infinite}
+  .sv-can{animation:sv-pour var(--breath) var(--phase) ease-in-out infinite}
+  .sv-drop{animation:sv-water var(--breath) var(--phase) infinite,sv-drip .54s linear infinite}
+  .sv-fader{animation:sv-fade-mix 3s var(--phase) ease-in-out infinite}
+  [data-gesture=spin] .sv-nod{animation:sv-groove .94s var(--phase) ease-in-out infinite}
+  .sv-vu{transform-box:fill-box;transform-origin:center bottom;animation:sv-bands var(--tempo) var(--phase,0s) ease-in-out alternate infinite}
+}
+[data-still=true] :is(.sv-person,.sv-workstation,.sv-scene,.sv-film,.sv-venue) *{animation-play-state:paused}
+
+
+.sv-scene{display:block;width:100%;height:auto;overflow:hidden}
+@keyframes sv-turn{to{transform:rotate(360deg)}}
+@keyframes sv-roll{to{transform:translateX(-120px)}}
+@keyframes sv-bounce{50%{transform:translateY(-1.6px)}}
+@keyframes sv-speaker{50%{transform:scale(.83)}}
+@keyframes sv-reflect{50%{opacity:.4;transform:translateX(2px)}}
+@media(prefers-reduced-motion:no-preference){
+  .sv-cone{transform-box:fill-box;transform-origin:center;animation:sv-speaker .47s ease-in-out infinite}
+  .sv-vinyl{animation:sv-turn 1.8s linear infinite}
+  .sv-tire{animation:sv-turn .8s linear infinite}
+  .sv-road{animation:sv-roll .98s linear infinite}
+  .sv-suspension{animation:sv-bounce .84s ease-in-out infinite}
+  .sv-shimmer{animation:sv-reflect 3.3s ease-in-out infinite}
+}
+.sv-scene[data-rest=true] *{animation-play-state:paused}
+
+@keyframes sv-lights{50%{opacity:.25}}
+@media(prefers-reduced-motion:no-preference){.sv-rack{animation:sv-lights 2.1s ease-in-out infinite}}
+
+.sv-console-art{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+@keyframes sv-fly{from{transform:translate(-20px,-6px)}to{transform:translate(14px,-14px)}}
+@keyframes sv-oscillate{from{transform:translateX(4px)}to{transform:translateX(52px)}}
+@media(prefers-reduced-motion:no-preference){
+  .sv-second{animation:sv-turn 60s steps(60) infinite}
+  .sv-orbit{animation:sv-turn 12s linear infinite}
+  .sv-trace{animation:sv-oscillate 2.4s linear infinite}
+  .sv-comet{animation:sv-fly 3s ease-in-out infinite alternate}
+}
+[data-still=true] .sv-console-art *{animation-play-state:paused}
