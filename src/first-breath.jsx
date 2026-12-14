@@ -1,3 +1,4 @@
+import {BlindReview} from "./aptitude.jsx";
 import React,{useEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {dashboard,identity,prepareTest,prompt} from "./first-breath.mjs";
@@ -6,7 +7,8 @@ import {jobs} from "./mission.mjs";
 import "./first-breath.css";
 
 const gib=n=>(n/2**30).toFixed(2);
-export function FirstBreath({profiles,readProfile,close}){
+export function FirstBreath({profiles,readProfile,close,aptitude=false}){
+  const [blind,compare]=useState(false);
   const [models,list]=useState([]),[choice,pick]=useState(""),[index,select]=useState(0);
   const [rows,show]=useState(null),[plan,stage]=useState(null),[busy,lock]=useState(false);
   const [message,say]=useState("No model contact yet."),[consent,allow]=useState(false);
@@ -30,12 +32,12 @@ export function FirstBreath({profiles,readProfile,close}){
   async function refresh(){
     show(null);
     const history=await invoke("dream_sessions");
-    const result=await dashboard(profiles,model,history,jobId=>invoke("dream_recover",{jobId}));
+    const result=await dashboard(profiles,model,history,jobId=>invoke("dream_recover",{jobId}),aptitude);
     show(result);return {history,result};
   }
   async function preview(){
     reset();
-    const test=await prepareTest(desk,worker,model);
+    const test=await prepareTest(desk,worker,model,aptitude);
     const {history}=await refresh();
     if(history.length>=64)throw Error("Dream Desk history full.");
     const sample=await invoke("native_shift_resources",{model:test.model,digest:test.digest,budget:test.budget});
@@ -55,10 +57,11 @@ export function FirstBreath({profiles,readProfile,close}){
       throw Error("No matching completed test confirmed.");
     say("Desk "+desk+" · "+checked.status+". Review the retained receipt.");
   }
-  return <section className="mission breath" aria-label="First Breath">
+  if(blind)return <BlindReview desk={desk} readProfile={readProfile} models={models} model={model} close={()=>compare(false)}/>;
+  return <section className="mission breath" aria-label={aptitude?"Aptitude":"First Breath"}>
     <small>LOCAL QUALIFICATION　 /　 ONE DESK PER APPROVAL</small>
-    <h2>Operation First Breath</h2>
-    <p>Each desk gets one short calculation and a unique marker. An exact reply checks that example only. It cannot establish general competence or prove isolation.</p>
+    <h2>Operation {aptitude?"Aptitude":"First Breath"}</h2>
+    {aptitude?<p>One specialty exercise per desk. Run each model separately with explicit approval. Blind scoring reads saved replies only. Two models across all desks consume 24 shared history slots.</p>:<p>Each desk gets one short calculation and a unique marker. An exact reply checks that example only. It cannot establish general competence or prove isolation.</p>}
     <button disabled={busy} onClick={close}>Return to mission prep</button>{" "}
     <button disabled={busy} onClick={click(connect)}>Check local Ollama</button>{" "}
     <select disabled={busy} aria-label="Test model" value={choice} onChange={e=>{reset();show(null);pick(e.target.value);say("Check history or preview a test.");}}>
@@ -67,12 +70,13 @@ export function FirstBreath({profiles,readProfile,close}){
     </select>{" "}
     <button disabled={busy||!model} onClick={click(async()=>{reset();await refresh();say("Latest local records checked. No model call.");})}>Check test history</button>
     <p role="status">{message}</p>
-    {rows&&<p>{rows.filter(r=>r.status==="Exact response").length} / 12 exact · latest attempt per desk for this model name · no mission authority</p>}
+    {rows&&<p>{rows.filter(r=>r.status===(aptitude?"Response recorded":"Exact response")).length} / 12 {aptitude?"recorded":"exact"} · latest attempt per desk for this model name · no mission authority</p>}
     <div className="breath-grid">{profiles.map((p,i)=><button key={i} disabled={busy} aria-pressed={index===i}
       onClick={()=>{select(i);reset();say("Desk "+(i+1)+" selected.");}}>
       <strong>{i+1} · {p.name}</strong><span>{jobs[i][0]}</span><small>{rows?.[i].status??"Unchecked"}</small></button>)}</div>
     <h3>Desk {desk} · {worker.name} · {worker.role}</h3>
-    {rows?.[index]?.finish&&<div className="shift-budget">
+    {aptitude&&model&&!plan&&<button disabled={busy} onClick={()=>compare(true)}>Compare saved answers</button>}
+    {!aptitude&&rows?.[index]?.finish&&<div className="shift-budget">
       <p>{new Date(rows[index].at).toLocaleString()} · {rows[index].stats}</p>
       <p>Fresh request · no prior turns · job {rows[index].job}</p>
       <code>Finish SHA-256 {rows[index].finish}</code></div>}
@@ -87,6 +91,6 @@ export function FirstBreath({profiles,readProfile,close}){
       <button disabled={busy} onClick={reset}>Discard preview</button>
     </div>}
     {job.id&&<button onClick={()=>{stop.current=true;cancel.current().then(ok=>say(ok?"Cancellation requested.":"Stop unconfirmed.")).catch(()=>say("Stop unconfirmed."));}}>Stop test</button>}
-    {rows&&<details><summary>Private desk report</summary><textarea aria-label="Desk test report" readOnly rows={9} value={JSON.stringify({authority:"none",model:model.name,digest:model.digest,rows},null,2)}/></details>}
+    {!aptitude&&rows&&<details><summary>Private desk report</summary><textarea aria-label="Desk test report" readOnly rows={9} value={JSON.stringify({authority:"none",model:model.name,digest:model.digest,rows},null,2)}/></details>}
   </section>;
 }

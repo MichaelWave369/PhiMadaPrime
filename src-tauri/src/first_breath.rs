@@ -24,7 +24,8 @@ pub struct Test {
 
 impl Test {
     fn request(&self) -> Result<Request, String> {
-        let prefix = format!("fb11{:02}", self.desk);
+        let aptitude = self.session.starts_with("fa12");
+        let prefix = format!("{}{:02}", if aptitude { "fa12" } else { "fb11" }, self.desk);
         if !(1..=12).contains(&self.desk)
             || !self.session.starts_with(&prefix)
             || !crate::model_registry::valid_pin(&self.profile)
@@ -32,10 +33,17 @@ impl Test {
         {
             return Err("Invalid First Breath identity or reserve.".into());
         }
-        let questions: [(String, u32); 12] =
-            serde_json::from_str(include_str!("../../src/first-breath.json"))
-                .map_err(|_| "Missing exercises.")?;
-        let idea=format!("First Breath v1 · Desk {} · profile {}\n{}\nReply only with FB-{} followed by a single space and the integer answer.",self.desk,self.profile,questions[self.desk as usize-1].0,self.session);
+        let idea = if aptitude {
+            let questions: [[String; 5]; 12] =
+                serde_json::from_str(include_str!("../../src/aptitude.json"))
+                    .map_err(|_| "Missing aptitude exercises.")?;
+            format!("Aptitude v1 · Desk {} · profile {}\n{}\nAnswer in at most 180 words. Show reasoning and checks. Do not identify yourself or claim execution.",self.desk,self.profile,questions[self.desk as usize-1][0])
+        } else {
+            let questions: [(String, u32); 12] =
+                serde_json::from_str(include_str!("../../src/first-breath.json"))
+                    .map_err(|_| "Missing exercises.")?;
+            format!("First Breath v1 · Desk {} · profile {}\n{}\nReply only with FB-{} followed by a single space and the integer answer.",self.desk,self.profile,questions[self.desk as usize-1].0,self.session)
+        };
         Ok(Request {
             session_id: self.session.clone(),
             role: self.role.clone(),
@@ -170,5 +178,20 @@ mod tests {
             assert!(dream_history::list(&root, None).unwrap().is_empty());
         }
         std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn aptitude_prompts_exclude_rubrics_and_session_markers() {
+        let questions: [[String; 5]; 12] =
+            serde_json::from_str(include_str!("../../src/aptitude.json")).unwrap();
+        for desk in 1..=12 {
+            let mut t = sample(desk);
+            t.session.replace_range(..4, "fa12");
+            let r = t.request().unwrap();
+            let q = &questions[desk as usize - 1];
+            assert!(r.idea.contains(&q[0]) && !r.idea.contains(&r.session_id));
+            assert!(q[1..].iter().all(|criterion| !r.idea.contains(criterion)));
+            assert!(r.settings.unwrap().prior.is_empty());
+        }
     }
 }
