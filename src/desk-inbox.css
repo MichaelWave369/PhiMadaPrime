@@ -98,3 +98,4 @@
 .shift input{width:20px;height:20px;accent-color:#ffda92;flex:none}
 .shift-summary{border:1px solid #705873;background:#191728;padding:14px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
 .shift-summary h4{color:#ffda92;margin:0}.shift-summary button{margin:4px}
+.shift-budget{background:#121d2b;border:1px solid #54787c;border-radius:9px;padding:12px;margin:12px 0;overflow-wrap:anywhere}.shift-budget p{margin:6px 0}

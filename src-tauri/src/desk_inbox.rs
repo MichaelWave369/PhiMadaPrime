@@ -521,10 +521,15 @@ mod tests;
 pub fn shift_plan(
     office: &WorkingOffice, root: &Path, admission: &crate::office_admission::OfficeAdmission,
     job: &str, head: &str, id: &str, model: String, digest: String,
+    check: impl FnOnce(&str,&str) -> Res<()>,
 ) -> Res<serde_json::Value> {
     let epoch = office.working_epoch()?;
     crate::local_runtime::run_reserved(root, admission, job,
-        || reserve_shift(office, root, job, head, id, model, digest),
+        || {
+            check(&model, &digest)?;
+            if office.working_epoch()? != epoch { return Err("Working Office changed.".into()); }
+            reserve_shift(office, root, job, head, id, model, digest)
+        },
         || office.working_epoch().ok() != Some(epoch), |_| {})
 }
 

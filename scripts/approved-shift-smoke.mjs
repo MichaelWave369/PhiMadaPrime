@@ -37,8 +37,13 @@ try{
         }
         return structuredClone(board);
       }
-      if(cmd==="native_local_models")return [{name:"local-fixture",digest}];
+      if(cmd==="native_local_models")return [{name:"local-fixture",digest,bytes:6*2**30}];
+      if(cmd==="native_shift_resources"){
+        const g=2**30;
+        return {available:18*g,total:32*g,required:12*g,gpu:[8*g,12*g],hold:args.budget.vramGib>8?"VRAM pressure":null};
+      }
       if(cmd==="native_shift_plan"){
+        if(args.budget.ramGib!==4||args.budget.modelBytes!==6*2**30)throw Error("Missing budget");
         if(args.head!==board.head||args.digest!==digest||args.idea)throw Error("wrong plan");
         const t=board.tasks[args.taskId];if(t.id==="0")await new Promise(resolve=>window.release=resolve);
         return {job_receipt:{schema:"phimada.admission.receipt.v1",lane:"ollama",outcome:"succeeded",cancel_requested:false,job_id:args.jobId},
@@ -58,7 +63,13 @@ try{
   await button("Check local models").click();
   await page.getByLabel("Shift model").selectOption("0");
   for(const item of await page.locator(".shift input").all())await item.check();
+  await page.getByLabel("Free VRAM minimum").selectOption("10");
   await button("Review shift").click();
+  await page.getByText("VRAM pressure").waitFor();
+  assert.equal(await button("Approve and run 3").count(),0);
+  await page.getByLabel("Free VRAM minimum").selectOption("4");
+  await button("Review shift").click();
+  await button("Approve and run 3").waitFor();
   const count=()=>page.evaluate(()=>calls.filter(x=>x==="native_shift_plan").length);
   assert.equal(await count(),0);
   if(process.env.SHOT)await page.locator(".inbox-dialog").screenshot({path:process.env.SHOT});
@@ -83,6 +94,7 @@ try{
   await button("Approve and run 2").click();
   await page.getByText(/Shift finished/).waitFor();
   assert.equal(await count(),2);
+  assert.equal(await page.evaluate(()=>calls.filter(x=>x==="native_shift_resources").length),3);
   assert.equal(await page.getByText(/Linked for review/).count(),2);
   await page.setViewportSize({width:375,height:790});
   assert.ok(await page.locator(".shift").evaluate(el=>el.scrollWidth<=el.clientWidth+1));

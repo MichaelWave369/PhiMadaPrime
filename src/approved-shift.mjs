@@ -15,7 +15,7 @@ export function prepare(board,ids,model){
   return {head:board.head,tasks,model:model.name,digest:model.digest};
 }
 
-export async function execute(plan,{read,sessions,run,link,stopped,progress,paused=()=>false}){
+export async function execute(plan,{read,sessions,run,link,stopped,progress,capacity,paused=()=>false}){
   const guard=()=>{if(stopped())throw Error("Stopped. Inspect Dream Desk history for any in-flight request.");};
   let head=plan.head;
   const ids=plan.tasks.map(t=>t.id);
@@ -31,6 +31,10 @@ export async function execute(plan,{read,sessions,run,link,stopped,progress,paus
     guard();
     if(current?.head!==head||JSON.stringify(prepare(current,[t.id],{name:plan.model,digest:plan.digest}).tasks[0])!==JSON.stringify(t))
       throw Error("Inbox changed. Review again.");
+    if(plan.budget){
+      await capacity(plan);
+      guard();
+    }
     progress(index,"Requesting local reply");
     const result=await run({taskId:t.id,head,model:plan.model,digest:plan.digest});
     guard();

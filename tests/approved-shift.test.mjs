@@ -101,3 +101,21 @@ test("checkpoint roundtrip excludes private text and rejects drift or corruption
   s.rows[1].state="pending";raw=JSON.stringify(s);
   assert.throws(()=>loadShift(store));
 });
+
+test("pressure between briefs leaves the second task untouched",async()=>{
+  const f=fixture();f.plan.budget={ramGib:4};
+  let probes=0,requests=0;
+  await assert.rejects(execute(f.plan,{...f.io,
+    capacity:async()=>{if(++probes===2)throw Error("Memory pressure");},
+    progress:(i,state)=>{if(state==="Requesting local reply")requests++;}
+  }),/Memory pressure/);
+  assert.equal(requests,1);
+  assert.equal(f.calls.length,1);
+  assert.equal(f.links.length,1);
+});
+test("stop during resource sampling prevents a provider call",async()=>{
+  const f=fixture();f.plan.budget={ramGib:4};
+  let stop=false;
+  await assert.rejects(execute(f.plan,{...f.io,capacity:async()=>{stop=true;},stopped:()=>stop}),/Stopped/);
+  assert.equal(f.calls.length,0);
+});
