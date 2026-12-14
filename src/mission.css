@@ -16,3 +16,11 @@
 .peer-check strong{color:#ffdc97}
 .peer-check summary{cursor:pointer;color:#86dfd0}
 .peer-check button{margin:4px 0}
+.coord{padding:14px;background:#101d2d;border:1px solid #54757b;border-radius:10px;margin:14px 0;overflow-wrap:anywhere}
+.coord summary{color:#ffd48c;cursor:pointer;font-weight:700}
+.coord h3{font-size:16px;color:#ffda92;margin:15px 0 5px}
+.coord-row{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:center;border-top:1px solid #394659;padding:8px 0}
+.coord-row details{grid-column:1/-1}
+.coord textarea{width:100%;display:block;box-sizing:border-box;min-height:68px}
+.coord button{margin:3px}
+@media(max-width:720px){.coord-row{grid-template-columns:1fr}}

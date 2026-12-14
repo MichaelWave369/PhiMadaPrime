@@ -169,7 +169,7 @@ export function InboxDialog({inbox,onVisit,profiles}){
       {!shift&&<button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>}
       <button type="button" aria-label="Close task inbox" onClick={inbox.close}>×</button></header>
     {inbox.error&&<p role="alert">{inbox.error}</p>}
-    {mission?<Mission inbox={inbox} profiles={profiles}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
+    {mission?<Mission inbox={inbox} profiles={profiles} visit={id=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
       <section className="inbox-list" aria-label="Saved tasks">
         <select aria-label="Filter by desk" value={desk} onChange={e=>{setDesk(Number(e.target.value));setSelected(null);}}>
           {Array.from({length:13},(_,n)=><option value={n} key={n}>{n?"Desk "+number(n):"All desks"}</option>)}
