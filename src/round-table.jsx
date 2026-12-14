@@ -144,7 +144,7 @@ export function RoundTable({assignment,inbox}){
   const rows=view?.rows.slice().reverse()??[],max=Math.max(0,Math.ceil(rows.length/LIMIT)-1),shown=Math.min(page,max);
   const participants=(view?.people??[]).filter(p=>typeof p.id==="string"&&isRole(p.id));
   function change(set){return e=>{set(e.target.value);setPreview(null);};}
-  return <section className="tt-panel" aria-label="Round Table">
+  return <section className="tt-panel tt-table-room" aria-label="Round Table">
     <header className="tt-panel-head"><small>PRIVATE NATIVE OFFICE · REVIEW ONLY</small><h3>Round Table</h3></header>
     <p>Keep a shared intent, track disagreements, and request one bounded collaborator turn at a time. No tool grants, repository writes, cloud sync, or automatic retries.</p>
     <p role="status" aria-live="polite">{notice}</p>

@@ -19,6 +19,11 @@ import {OfficeRegistry} from "./office-registry.jsx";
 import {FoundryLab} from "./foundry-lab.jsx";
 import {nativeOffice,NativePlanning} from "./native-planning.jsx";
 
+import {ThinkStudio} from "./thinktank-studio.jsx";
+import {Badge,Portrait,Automaton} from "./thinktank-cast.jsx";
+import {BayLight} from "./valley-marquee.jsx";
+import "./thinktank-studio.css";
+
 const PAGES=[
   ["overview","ThinkTank","◈"],["router","Mission Router","⑂"],["pipeline","Pipeline Factory","◇"],["bots","PhiBots","⚙"],["repos","Repo Health","▤"],
   ["builds","Build Queue","≋"],["oversight","Human Oversight","⬡"],
@@ -45,7 +50,7 @@ function PersonaCards({people,selected,onSelect,working=false}){
   return <div className="tt-personas">{people.map(person=>
     <button type="button" key={person.id} className={"tt-persona "+person.tone+(selected===person.id?" chosen":"")}
       aria-pressed={selected===person.id} onClick={()=>onSelect(person.id)}>
-      <span className="tt-persona-glyph" aria-hidden="true">{person.glyph}</span>
+      <Badge id={person.id}/>
       <strong>{person.name}</strong><span>{person.role}</span>
       <small>{working?"LOCAL ROLE · SELECT TO BRIEF":"ROLE BLUEPRINT · NOT ONLINE"}</small>
     </button>)}</div>;
@@ -81,10 +86,12 @@ function MissionRows({missions,reviewed,pinned,onReview,onPin,onCopy}){
       </div>
     </article>)}</div>;
 }
-export function ThinkTank({office,initialBrief,inbox,rows=[],catalogState="loading",signals={},signalsBusy={},
+export function ThinkTank({light="sunset",onLight,office,initialBrief,inbox,rows=[],catalogState="loading",signals={},signalsBusy={},
   missions=[],reviewedJobs={},pinnedJobs={},plan=null,onInspectRepo=()=>{},
   onVisit=()=>{},onReview=()=>{},onPin=()=>{},onClose=()=>{},onOpenMissionBoard=()=>{}}){
   const [page,setPage]=useState(nativeOffice?(initialBrief?.room??"native"):"overview");
+  const [paused,setPaused]=useState(false),[scene,setScene]=useState(true);
+  const [dreamRole,setDreamRole]=useState(initialBrief?.role??"brainc");
   const working=nativeOffice&&office?.enabled===true;
   const [brief,setBrief]=useState(""),[handoff,setHandoff]=useState(initialBrief??null);
   const [showFleet,setShowFleet]=useState(()=>{
@@ -122,23 +129,30 @@ export function ThinkTank({office,initialBrief,inbox,rows=[],catalogState="loadi
     }catch{setNotice("Clipboard unavailable; no proposal sent or executed.");}
   }
   function open(pageName,data=null){setHandoff(data);setOriFocus(false);setPage(pageName);setNotice("");}
-  return <div className="tt-root">
-    {nativeOffice?<header className="tt-heading">
-      <div><h2>Φ <span>ThinkTank</span></h2><p className="tt-quiet">{working?"Working Office · Local briefs and approved documents · No dispatch or merge authority":"Local models · Human review · No dispatch or merge authority"}</p></div>
-      <button type="button" className="tt-return" aria-expanded={showFleet} onClick={toggleFleet}>{showFleet?"Hide fleet rooms":"Show fleet rooms"}</button>
-    </header>:<><header className="tt-heading">
-      <div><small>ΦMADA PRIME / OPERATORS ROOM / R35</small>
-        <h2>Φ <span>The ThinkTank</span></h2>
-        <p>Brains decide. Bots do. Humans approve. <strong>Today this is an evidence-aware planning interface.</strong></p>
+  const title=[...LOCAL_ROOMS,...PAGES].find(([id])=>id===page)?.[1]??"ThinkTank";
+  const who=page==="native"?OPERATORS.find(p=>p.id===dreamRole):
+    page==="overview"?focusOperator:page==="ori"?focusOri:null;
+  return <div className="tt-root tt-valley" data-light={light} data-still={paused||!scene} data-room={page}>
+    <ThinkStudio {...{scene,page,title,who,light,paused,setPaused}}/>
+    <header className="tt-heading">
+      <div><h2 className={scene?"sr-only":""}>Φ <span>{nativeOffice?"ThinkTank":"The ThinkTank"}</span></h2>
+        {nativeOffice?<p className="tt-quiet">{working?"Working Office · Local briefs and approved documents · No dispatch or merge authority":"Local models · Human review · No dispatch or merge authority"}</p>:
+          <p>Brains decide. Bots do. Humans approve. <strong>Today this is an evidence-aware planning interface.</strong></p>}
       </div>
-      <button type="button" className="tt-return" onClick={onClose}>← Return to fleet office</button>
+      <div className="tt-switches">
+        {scene&&onLight&&<BayLight {...{light,onLight}}/>}
+        {scene&&<button type="button" onClick={()=>setPaused(!paused)}>{paused?"Resume animation":"Pause animation"}</button>}
+        <button type="button" aria-expanded={scene} onClick={()=>setScene(!scene)}>{scene?"Hide scene":"Show scene"}</button>
+        {nativeOffice?<button type="button" className="tt-return" aria-expanded={showFleet} onClick={toggleFleet}>{showFleet?"Hide fleet rooms":"Show fleet rooms"}</button>:
+          <button type="button" className="tt-return" onClick={onClose}>← Return to fleet office</button>}
+      </div>
     </header>
-    <p className="tt-reality" role="status">{summaryText}</p></>}
-    <nav className="tt-nav" aria-label="ThinkTank rooms">{(nativeOffice?[...LOCAL_ROOMS,...(showFleet?PAGES:[])]:PAGES).map(([id,label,glyph])=>
+    {!nativeOffice&&<p className="tt-reality" role="status">{summaryText}</p>}
+    <nav className="tt-nav" data-local={nativeOffice&&!showFleet} aria-label="ThinkTank rooms">{(nativeOffice?[...LOCAL_ROOMS,...(showFleet?PAGES:[])]:PAGES).map(([id,label,glyph])=>
       <button type="button" key={id} className={page===id?"active":""}
         aria-current={page===id?"page":undefined} onClick={()=>open(id)}>
         <span aria-hidden="true">{glyph}</span>{label}</button>)}</nav>
-    {page==="native"&&nativeOffice&&<NativePlanning assignment={handoff} inbox={inbox}
+    {page==="native"&&nativeOffice&&<NativePlanning onRoleChange={setDreamRole} assignment={handoff} inbox={inbox}
       onDraft={working?text=>open("project",{text}):null}/>}
     {page==="project"&&nativeOffice&&<ProjectStudy office={office} initialBody={handoff?.text} assignment={inbox?handoff:null}/>}
     {page==="foundry"&&nativeOffice&&<FoundryLab/>}
@@ -178,11 +192,7 @@ export function ThinkTank({office,initialBrief,inbox,rows=[],catalogState="loadi
       <div className="tt-main-grid">
         <Panel title="Active Mission Grid" eyebrow={working?"THINKTANK CORE / LOCAL BRIEFS":"THINKTANK CORE / REVIEW-ONLY"}>
           <div className="tt-grid-center">
-            <div className="tt-hub" aria-label="Conceptual orchestration map; no agents connected">
-              <span className="tt-orbit a">◈</span><span className="tt-orbit b">◇</span>
-              <span className="tt-orbit c">✺</span><span className="tt-orbit d">▣</span>
-              <strong>Φ</strong><small>MISSION CORE</small>
-            </div>
+            <Portrait person={focusOperator}/>
             <div className="tt-grid-brief">
               <h4>{focusOperator.name}</h4><p>{focusOperator.scope}</p>
               <span className="tt-quiet">{working?"A brief opens an editable prompt. The model runs only when you send it.":"Conceptual operator role, not an active model session."}</span>
@@ -220,9 +230,9 @@ export function ThinkTank({office,initialBrief,inbox,rows=[],catalogState="loadi
     {page==="bots"&&<>
       <div className="tt-intro"><h3>PhiBots · orchestration deck</h3>
         <p>Seven proposed specialist roles. Worker availability, queues, and execution are not verified by this interface.</p></div>
-      <div className="tt-bot-grid">{BOT_BLUEPRINTS.map(bot=>
+      <div className="tt-bot-grid">{BOT_BLUEPRINTS.map((bot,i)=>
         <article className={"tt-bot "+bot.tone} key={bot.name}>
-          <span aria-hidden="true">{bot.glyph}</span><h3>{bot.name}</h3><p>{bot.role}</p>
+          <Automaton i={i}/><h3>{bot.name}</h3><p>{bot.role}</p>
           <small>ROLE BLUEPRINT</small><strong>NOT CONNECTED</strong>
         </article>)}</div>
       <Panel title="Proposed task-routing flow" eyebrow="VISUAL PLAN / NO DISPATCH">
@@ -295,10 +305,8 @@ export function ThinkTank({office,initialBrief,inbox,rows=[],catalogState="loadi
       <PersonaCards people={ORI_COUNCIL} selected={selectedOri} onSelect={setSelectedOri}/>
       <div className="tt-main-grid">
         <Panel title="Ori Council Chamber" eyebrow="THE SECOND OPERATORS ROOM">
-          <div className="tt-grid-center"><div className="tt-hub ori" aria-hidden="true">
-            <span className="tt-orbit a">♛</span><span className="tt-orbit b">◎</span>
-            <span className="tt-orbit c">⚒</span><span className="tt-orbit d">⬡</span>
-            <strong>Φ</strong><small>ORI COUNCIL</small></div>
+          <div className="tt-grid-center">
+            <Portrait person={focusOri} ori/>
             <div className="tt-grid-brief"><h4>{focusOri.name}</h4><p>{focusOri.scope}</p>
               <span className="tt-quiet">No council session or PhiBot dispatch currently connected.</span></div></div>
         </Panel>

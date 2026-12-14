@@ -53,7 +53,7 @@ const eyes=[
   [227,264,183,11,6],[493,533,224,10,6],[768,806,211,11,6],
   [206,247,204,11,7],[499,545,245,12,9],[777,819,202,12,8]
 ];
-function Eyelids({i}){
+export function Eyelids({i}){
   const [a,b,y,rx,ry]=eyes[i];
   return <g className="sv-eyelids" style={{"--blink":(3.9+(i*7%11)*.215)+"s","--offset":(-1.83*i-.47)+"s"}}>
     {[a,b].map(x=><g key={x} transform={`translate(${x} ${y})`}>
