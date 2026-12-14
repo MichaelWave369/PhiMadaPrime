@@ -2,7 +2,7 @@
 
 Open **Φ World → Neighborhood**. Select a home, then choose **Jump to next routine** and **Play clock**. Numbered vehicles travel for 15 fictional minutes. Select a shared stop to inspect occupants or arrivals. Choose a name to follow that worker. The office here is a destination. The separate Living Office room simulation still resets on exit.
 
-See [Silicon Valley 1995 in motion](valley-95.md) for the updated 0.26.0 scenes. This earlier capture shows the original version.
+See [A day in Silicon Valley](valley-after-hours.md) for the updated 0.27.0 scenes. This earlier capture shows the original version.
 
 ![Neighborhood in Chromium at 07:05](neighborhood.jpg)
 

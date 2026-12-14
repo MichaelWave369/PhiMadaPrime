@@ -1,6 +1,6 @@
 # Living Office · 0.6.0
 
-See [Silicon Valley 1995 in motion](valley-95.md) for the 0.26.0 cast, close-ups and seated poses. The earlier pixel map below remains available under Foundry.
+See [A day in Silicon Valley](valley-after-hours.md) for the 0.27.0 cast, close-ups and seated poses. The earlier pixel map below remains available under Foundry.
 
 In Directory choose **Living Office** on either theme. Click a desk, sprite or vehicle to open its profile. To travel, select a worker and choose a destination below the map. Select **Main office** to return. The number on a vehicle or sprite matches the worker card. Rooms count reservations from departure. Arrows indicate travel. Seat buttons select occupants.
 

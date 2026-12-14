@@ -1,5 +1,6 @@
 import React from "react";
 import {SheetPiece} from "./office-team.jsx";
+import {Holding} from "./valley-hands.jsx";
 import "./valley.css";
 
 // Anchor the chin and trace the collar on each of the original four sheets.
@@ -35,6 +36,7 @@ const outfits=[
   ["#607991","#607991","#494147","#d28d6a","#52392f"]
 ];
 export const accent=i=>outfits[i][0];
+export const complexion=i=>outfits[i][3];
 export const rhythm=i=>({"--phase":(-.73*i-.23)+"s","--beat":(.59+i%5*.031)+"s","--breath":(5.2+i%4*.67)+"s"});
 
 export function Face({i}){
@@ -97,7 +99,7 @@ function Shirt({i}){
     </g>
   </g>;
 }
-function Arm({i,far,typing}){
+function Arm({i,far,typing,action}){
   const [,sleeve,,skin]=outfits[i];
   return <g transform={far?"translate(-13 -5)":undefined}>
     <path d="M139 50Q151 44 154 58L152 79Q150 88 138 86L135 79 137 63"
@@ -106,7 +108,9 @@ function Arm({i,far,typing}){
     {i===2&&<path d="M137 62L153 56V65L137 72Z" fill="#d4b590" strokeWidth="1"/>}
     {i===10&&<path d="M138 57L153 60 152 67 137 64Z" stroke="none" fill="#75917e"/>}
     {i===4&&<path d="M137 67Q146 69 153 66L152 81Q149 89 136 85Z" fill={skin}/>}
-    <g className={typing?"sv-wrist":"sv-rest"}>
+    {!far&&["coffee","read","water"].includes(action)?
+      <Holding action={action} skin={skin} sleeve={i===4||i===11?skin:sleeve}/>:
+    <g className={typing?"sv-wrist":action==="spin"?"sv-fader":"sv-rest"}>
       <g className={typing?(far?"sv-reach sv-far":"sv-reach"):undefined}>
         <path d="M116 75L104 74Q101 74 98 76L91 80Q88 84 95 83L101 82Q106 84 112 82L118 83Z" fill={skin}/>
         <path d="M94 83l6-4m-1 4 5-3m-1 2 5-2" strokeWidth=".9" fill="none"/>
@@ -118,22 +122,22 @@ function Arm({i,far,typing}){
         {i===10&&<path d="M125 74l8 .5-2 12-8-.5Z" stroke="none" fill="#709181"/>}
         {i===0&&!far&&<><path d="M109 74l-1 9" strokeWidth="4"/><circle cx="108.5" cy="78" r="2.3" fill="#e9cf9d" strokeWidth="1"/></>}
       </g>
-    </g>
+    </g>}
     {far&&<path d="M137 68L110 70 92 82 112 84 134 87 144 86Z" fill="#371a22" stroke="none" opacity=".18"/>}
   </g>;
 }
 
-export function Seated({i,typing=false,bench=false}){
-  return <g className="sv-person" data-actor={i+1} data-action={typing?"typing":"seated"}
+export function Seated({i,typing=false,bench=false,action="rest"}){
+  return <g className="sv-person" data-actor={i+1} data-action={typing?"typing":"seated"} data-gesture={typing?"type":action}
     stroke="#392630" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" style={rhythm(i)}>
     <ellipse cx="122" cy="145" rx="51" ry="7" fill="#2f1c2a" opacity=".26" stroke="none"/>
     {!bench&&<Chair i={i}/>}
     <Legs i={i}/>
     <g className="sv-sit">
       <g className="sv-lean">
-        <Arm {...{i,typing}} far/>
+        <Arm {...{i,typing,action}} far/>
         <Shirt i={i}/>
-        <Arm {...{i,typing}}/>
+        <Arm {...{i,typing,action}}/>
       </g>
     </g>
   </g>;

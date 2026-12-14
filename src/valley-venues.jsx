@@ -8,17 +8,14 @@ import {number} from "./living-office.mjs";
 
 export function CafeTable({left,right}){
   return <g stroke="#443038" strokeWidth="1.8" strokeLinejoin="round">
-    <g transform="translate(55 10) scale(-.86 .86) translate(-133 0)"><Seated i={left}/></g>
-    <g transform="translate(205 10) scale(.86 .86) translate(-133 0)"><Seated i={right}/></g>
+    <g transform="translate(55 10) scale(-.86 .86) translate(-133 0)"><Seated i={left} action="coffee"/></g>
+    <g transform="translate(205 10) scale(.86 .86) translate(-133 0)"><Seated i={right} action="coffee"/></g>
     <g fill="#a15b38">
       <path d="M125 87H135V134L158 140V144H103V140L125 134Z"/>
       <rect x="80" y="82" width="100" height="15" rx="6"/>
       <ellipse cx="130" cy="82" rx="50" ry="10" fill="#e7ab68"/>
-      {[108,151].map(x=><g key={x} transform={`translate(${x} 80)`}>
-        <path d="M6-12q12 2 0 8" fill="none" stroke="#ffdc9d" strokeWidth="3"/>
-        <path d="M-7-15H7L6 1H-6Z" fill="#ffedbd"/>
-        <ellipse cy="-15" rx="7" ry="2" fill="#69383b" strokeWidth="1"/>
-      </g>)}
+      <ellipse cx="130" cy="81" rx="19" ry="5" fill="#f8d597"/>
+      <path d="M119 80l4-4 9 4 6-4 5 5-14 2Z" fill="#cc7848" strokeWidth="1.3"/>
     </g>
   </g>;
 }
@@ -32,7 +29,7 @@ function Outing({i,place,night}){
     <WindowView night={night} x={3} y={3} w={170} h={77}/>
     <Bench x={29} y={150} w={120} couch={place==="Patio"}/>
     <Plant x={23} y={153} size={1.15}/>
-    <g transform="translate(-29 12) scale(.93)"><Seated i={i} bench/></g>
+    <g transform="translate(-29 12) scale(.93)"><Seated i={i} bench action={place==="Patio"?"coffee":"read"}/></g>
   </>;
 }
 

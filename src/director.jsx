@@ -1,8 +1,9 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
 import {CinemaStage} from "./valley-cinema.jsx";
 import {episodes} from "./director.mjs";
-import {clock,homesAt,locate} from "./neighborhood.mjs";
+import {clock,fresh,homesAt,locate} from "./neighborhood.mjs";
 import "./director.css";
+const sampleHomes=fresh().homes;
 
 function save(reel){
   const a=document.createElement("a");
@@ -22,6 +23,7 @@ export function Director({read}){
   const w=snapshot.world;
   const moving=reel.source==="Neighborhood"&&s.place!=="Closing"&&
     locate(homesAt(w,s.at)[s.who],s.at,w.seed,w.club.start).moving;
+  const hobby=reel.source==="Sample"?sampleHomes[s.who].hobby:homesAt(w,s.at)[s.who].hobby;
   const night=s.at%1440>=1080||s.at%1440<360;
   useEffect(()=>{
     const hide=()=>watch(!document.hidden),resize=()=>expand(document.fullscreenElement===frame.current);
@@ -91,7 +93,7 @@ export function Director({read}){
     <div className="cinema">
       <div className="tv-id">Φ 09　/　FICTION　·　{reel.source}　/　DAY {reel.day}　 {clock(s.at)}</div>
       <div data-still={!active} className="tv-shot" key={channel+"-"+index+"-"+follow}>
-        <CinemaStage scene={s} night={night} moving={moving}/>
+        <CinemaStage scene={s} night={night} moving={moving} hobby={hobby}/>
         <div className="tv-caption"><small>{s.card||s.place+"　/　Desk "+(s.who+1)}</small>
           {s.guest!=null?<q>{s.text}</q>:<strong className={s.card==="Daily recap"?"tv-end":""}>{s.text}</strong>}
         </div>

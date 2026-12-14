@@ -1,8 +1,8 @@
 import React from "react";
 import {Walker} from "./office-team.jsx";
 import {Seated} from "./valley-cast.jsx";
-import {Workstation} from "./valley-desk.jsx";
-import {Bench,Books,Fixture,Plant,Roadster,WindowView} from "./valley-props.jsx";
+import {Studio} from "./valley-studio.jsx";
+import {Bench,Books,Fixture,Plant,WindowView} from "./valley-props.jsx";
 import {CafeTable} from "./valley-venues.jsx";
 
 function Pendants(){
@@ -15,7 +15,7 @@ function Pendants(){
 }
 
 function Set({place,night}){
-  const office=place==="Office",outside=place==="Park"||place==="Patio";
+  const outside=place==="Park"||place==="Patio";
   return <>
     <defs>
       <pattern id="sv-trim" width="128" height="23" patternUnits="userSpaceOnUse">
@@ -28,24 +28,14 @@ function Set({place,night}){
       </linearGradient>
     </defs>
     <rect width="640" height="360" fill="url(#sv-trim)"/>
-    <rect width="640" height="241" fill={night?"#3b2432":office?"#dfc9a4":"#cc9a70"}/>
+    <rect width="640" height="241" fill={night?"#3b2432":"#cc9a70"}/>
     <path d="M0 236H640M0 42H640" stroke="#5e3942" strokeWidth="14"/>
     <path d="M0 229H640M0 49H640" stroke="#ecbe73" strokeWidth="3"/>
     {outside?<WindowView x={-10} y={30} w={660} h={215} night={night}/>:<>
-      {!office&&<WindowView sky={false} x={33} y={67} w={268} h={125} night={night}/>}
+      <WindowView sky={false} x={33} y={67} w={268} h={125} night={night}/>
       <WindowView x={367} y={67} w={222} h={104} night={night}/>
-      {office?<>
-        <rect x="62" y="68" width="205" height="112" fill="#b77c59" stroke="#54323a" strokeWidth="6"/>
-        {[0,1,2,3].map(n=><g key={n} transform={`translate(${81+n*46} ${84+n%2*13}) rotate(${n%2?7:-5})`}>
-          <rect width="34" height="42" fill={n===1?"#a9d4bc":"#ffe1a6"}/>
-          <circle cx="16" cy="4" r="3" fill="#ad4e48"/>
-          <path d="M4 13h24M4 21h24M4 29h13" stroke="#a48160" strokeWidth="2"/>
-        </g>)}
-        <Books x={318} y={107}/>
-      </>:<>
-        <Books x={318} y={109}/><Books x={318} y={162}/>
-        <Pendants/>
-      </>}
+      <Books x={318} y={109}/><Books x={318} y={162}/>
+      <Pendants/>
     </>}
     <Plant x={39} y={284} size={2.2}/>
     <Plant x={610} y={248} size={1.5}/>
@@ -53,20 +43,22 @@ function Set({place,night}){
 }
 
 // Caption and station have separate halves of the frame, including in fullscreen.
-export function CinemaStage({scene,night,moving}){
+export function CinemaStage({scene,night,moving,hobby}){
   const {who,guest,place}=scene;
+  if(moving||place==="Office"||place==="Home"){
+    return <Studio i={who} film room={moving?"road":place.toLowerCase()} minute={scene.at}
+      hobby={hobby} rest={place==="Home"&&(scene.at%1440<360||scene.at%1440>=1320)}/>;
+  }
   return <svg className="sv-film" viewBox="0 0 640 360" aria-hidden="true">
     <Set {...{place,night}}/>
     <g className="sv-camera">
-      {moving?<Roadster x={471} y={232} scale={3} i={who}/>:
-        place==="Office"?<g transform="translate(328 58) scale(1.68)"><Workstation i={who}/></g>:
-        guest!=null?<g transform="translate(327 113) scale(1.16)"><CafeTable left={guest} right={who}/></g>:
+      {guest!=null?<g transform="translate(327 113) scale(1.16)"><CafeTable left={guest} right={who}/></g>:
         place==="Arcade"?<>
           <Fixture kind="arcade" x={329} y={81} w={152} h={220}/>
           <g transform="translate(535 319) scale(-1.64 1.64)"><Walker index={who}/></g>
         </>:scene.card?<g transform="translate(481 323) scale(1.7)"><Walker index={who}/></g>:<>
-          <Bench x={344} y={304} w={235} couch={place==="Home"}/>
-          <g transform="translate(292 77) scale(1.58)"><Seated i={who} bench/></g>
+          <Bench x={344} y={304} w={235}/>
+          <g transform="translate(292 77) scale(1.58)"><Seated i={who} bench action={place==="Patio"?"coffee":"read"}/></g>
         </>}
     </g>
   </svg>;

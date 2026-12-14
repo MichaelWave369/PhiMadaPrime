@@ -2,6 +2,7 @@ import {Tinkerer} from "./tinkerer.jsx";
 import {forDesk} from "./tinkerer.mjs";
 import React,{useLayoutEffect,useRef,useState} from "react";
 import {DeskAssignment} from "./desk-inbox.jsx";
+import {ConsoleArt} from "./valley-screens.jsx";
 import {DeskPortrait} from "./valley-desk.jsx";
 import {AgentFigure} from "./office-team.jsx";
 import {signalsFresh} from "./signals.mjs";
@@ -125,7 +126,7 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
   const [scenes,setScenes]=useState(()=>PERSONNEL.map(()=>theme==="foundry"?"Idle":"Working"));
   const [zoom,setZoom]=useState(100);
   const foundry=theme==="foundry";
-  const seated=scenes.includes("Working");
+  const seated=scenes.some(pose=>pose!=="Idle");
   function changeTheme(e){
     const id=e.target.value;
     if(!THEMES.some(t=>t.id===id))return;
@@ -133,6 +134,7 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
     try{localStorage.setItem(THEME_KEY,id);}
     catch{setWarning("Theme changed for this visit only. Storage unavailable.");}
   }
+  const [still,freeze]=useState(false);
   const [people,setPeople]=useState(nativeOffice);
   const observed=stations.reduce((total,repo)=>{
     const signal=signals[repo?.id];
@@ -153,6 +155,7 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
         onClick={()=>setScenes(current=>current.map(()=>seated?"Idle":"Working"))}>
         {seated?"Stand team":"Seat team"}
       </button>}
+      {!foundry&&!living&&<button type="button" onClick={()=>freeze(value=>!value)}>{still?"Resume animation":"Pause animation"}</button>}
       <label>Zoom
         <select aria-label="Zoom" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>
           {[100,125,150].map(n=><option key={n} value={n}>{n}%</option>)}
@@ -172,8 +175,9 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
         <FoundryFloor stations={stations} floor={floor} wing={wing} working={working} hasPlan={hasPlan}
           observedPrs={observed} onRoom={onRoom} renderProject={renderProject}/>
       </div>:
-      <div className={"team-stage"+(people?" worker-labels":"")}>
+      <div data-still={still} className={"team-stage"+(people?" worker-labels":"")}>
         <img className="floor-art" src={floorArt} alt="" width="1152" height="864" draggable="false"/>
+        <ConsoleArt/>
         <div className="wall-seal" aria-hidden="true">Φ</div>
         <div className="wall-title" aria-hidden="true">ΦMADA PRIME</div>
         <div className="wall-deck" aria-hidden="true"><small>DECK</small>{serial(floor)}</div>
@@ -191,7 +195,7 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
               {renderProject(repo,index)}
               <button type="button" className="worker-button" data-citizen={PERSONNEL[index].id} data-pose={scenes[index]} aria-label={"Meet "+profile.name+", desk "+serial(index+1)}
                 title={profile.name+" · Desk "+serial(index+1)} onClick={()=>setActive(index)}>
-                {scenes[index]==="Working"?<DeskPortrait index={index}/>:<AgentFigure index={index}/>}
+                {scenes[index]!=="Idle"?<DeskPortrait index={index} pose={scenes[index]}/>:<AgentFigure index={index}/>}
                 {working&&inbox.count(index+1)>0&&<span className="task-count" aria-hidden="true">{inbox.count(index+1)}</span>}
                 {!["Working","Idle"].includes(scenes[index])&&<span className="sim-pose">Sim · {scenes[index]}</span>}
                 <span className="worker-label">{profile.name}</span>

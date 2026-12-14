@@ -104,13 +104,11 @@
 .citizens strong{color:#ffda96}
 .citizens small,.citizen-ref{color:#a2ded2;font-size:12px}
 .worker-form .citizen-state{display:flex;align-items:center;gap:10px;margin:8px 0;color:#ffdc99}
-.sim-pose{position:absolute;left:-75%;bottom:1%;color:#102135;background:#acebde;white-space:nowrap;font:bold 1.15cqw monospace;border-radius:4px;padding:.35cqw;pointer-events:none}
-.worker-button[data-pose="Reading"] .agent-figure{transform:rotate(4deg);transform-origin:bottom}
-.worker-button[data-pose="Coffee break"] .agent-figure{transform:translateX(-12%) rotate(-4deg);transform-origin:bottom}
+.sim-pose{position:absolute;left:-158%;bottom:1%;color:#102135;background:#acebde;white-space:nowrap;font:bold 1.15cqw monospace;border-radius:4px;padding:.35cqw;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.team-office .agent-figure{transition:none;transform:none!important}}
 /* The artwork extends left over the desk. Keep the computer hit area separate. */
 .team-station .worker-button .sv-bay{position:absolute;inset:0 0 0 auto;width:273%;height:100%;pointer-events:none}
-.team-station .worker-button[data-pose="Working"]::before{display:none}
-.team-station .worker-button[data-pose="Working"]:is(:hover,:focus-visible) .sv-person{filter:drop-shadow(0 0 3px #fff0ae)}
+.team-station .worker-button:not([data-pose="Idle"])::before{display:none}
+.team-station .worker-button:not([data-pose="Idle"]):is(:hover,:focus-visible) .sv-person{filter:drop-shadow(0 0 3px #fff0ae)}
 .team-station .desk-filled:is(:hover,:focus-visible) .desk-status{z-index:4;pointer-events:none}
 .team-station .desk-filled:focus-visible::after{content:"";position:absolute;inset:18% 37% 1% 1%;outline:.24cqw solid #ffd687;outline-offset:-.24cqw;z-index:3}
