@@ -1,0 +1,107 @@
+.sv-marquee{width:100%;display:block;pointer-events:none}
+.team-stage .sv-marquee{position:absolute;left:2.35%;top:2.65%;width:96.05%;height:18.3%}
+@keyframes sv-sail{from{transform:translateX(-32px)}to{transform:translateX(390px)}}
+@keyframes sv-tide{50%{transform:translateY(-1.3px) rotate(-1deg)}}
+@keyframes sv-clouds{from{transform:translateX(-38px)}to{transform:translateX(43px)}}
+@keyframes sv-gulls{from{transform:translate(387px,18px)}to{transform:translate(-50px,47px)}}
+@keyframes sv-glide{0%,54%,100%{transform:scaleY(1)}27%{transform:scaleY(-.65)}}
+@keyframes sv-glint{50%{opacity:.43}}
+@media(prefers-reduced-motion:no-preference){
+  .sv-ferry{animation:sv-sail 35s -7s linear infinite}
+  .sv-marquee>svg:nth-of-type(2) .sv-ferry{animation-delay:-27s}
+  .sv-ferry>g{animation:sv-tide 2.5s ease-in-out infinite}
+  .sv-clouds{animation:sv-clouds 32s -8s ease-in-out infinite alternate}
+  .sv-gulls{animation:sv-gulls 27s -15s linear infinite}
+  .sv-marquee>svg:nth-of-type(2) .sv-gulls{animation-delay:-4s}
+  .sv-gulls path{animation:sv-glide 2.1s ease-in-out infinite}
+  .sv-gulls g:nth-child(2) path{animation-delay:-.37s}
+  .sv-gulls g:last-child path{animation-delay:-1.25s}
+  .sv-glint{animation:sv-glint 4.5s ease-in-out infinite alternate}
+}
+[data-still=true] .sv-marquee *{animation-play-state:paused}
+
+/* Only the wall and the fabric take the light. Skin and task markers retain
+   their own colours. A vacancy keeps its monitor and keyboard dark. */
+[data-light=dawn]{--sv-pool:#ffdfa1;--sv-fabric:#b7a5ac;--sv-carpet:#75656b}
+[data-light=sunset]{--sv-pool:#ffd492;--sv-fabric:#b28072;--sv-carpet:#70505a}
+[data-light=night]{--sv-pool:#bc9687;--sv-fabric:#403951;--sv-carpet:#3c354c}
+.team-stage[data-light=night] .floor-art{filter:brightness(.69) saturate(.75)}
+.team-stage[data-light=night] .floor-plate{color:#ffe2ac;text-shadow:0 1px #281927}
+.team-stage[data-light=sunset] .floor-art{filter:sepia(.18) saturate(1.23)}
+.sv-ferry{transform:translateX(96px)}
+.sv-marquee>svg:nth-of-type(2) .sv-ferry{transform:translateX(221px)}
+.sv-gulls{transform:translate(105px,21px)}
+.sv-bubble{opacity:0}
+.sv-pointer{transform:translate(20px,8px)}
+.sv-refresh{opacity:0}
+.sv-program{filter:drop-shadow(0 0 1px #90ffc53b)}
+@keyframes sv-blades{to{transform:rotate(120deg)}}
+@keyframes sv-coffee{to{stroke-dashoffset:-9}}
+@keyframes sv-bubbles{
+  0%{transform:none;opacity:0}
+  17%{opacity:.86}
+  43%{transform:translate(2px,-16px)}
+  76%{opacity:.75}
+  95%,100%{transform:translate(-1px,-33px);opacity:0}
+}
+@keyframes sv-readout{to{stroke-dashoffset:19}}
+@keyframes sv-keys{to{stroke-dashoffset:9}}
+@keyframes sv-scan{
+  0%,37%,98%,100%{opacity:0}
+  42%,86%{opacity:.18}
+  37%{transform:none}
+  98%{transform:translateY(25px)}
+}
+@keyframes sv-click{
+  0%,18%,100%{transform:translate(20px,8px)}
+  40%,66%{transform:translate(10px,13px)}
+  51%{transform:translate(10px,13px) scale(.73)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sv-fan{animation:sv-blades .78s linear infinite}
+  .sv-brew{animation:sv-coffee .86s linear infinite}
+  .sv-bubble{animation:sv-bubbles 3.1s ease-in infinite}
+  .sv-disks{animation:sv-readout 1.65s steps(5) infinite}
+  .sv-coin{animation:sv-lights 2.5s ease-in-out infinite}
+  .sv-keys{animation:sv-keys var(--beat) var(--phase) steps(3) infinite}
+  .sv-refresh{animation:sv-scan var(--breath) var(--phase) linear infinite}
+  .sv-pointer{animation:sv-click var(--breath) var(--phase) ease-in-out infinite}
+}
+
+/* Keep each turn on a dwell, with a short lift on the way back. */
+@keyframes sv-rounds{
+  0%,100%{transform:none}
+  50%{transform:translateX(var(--route))}
+}
+@keyframes sv-face-back{0%,100%{transform:none}50%{transform:scaleX(-1)}}
+@keyframes sv-stride{
+  0%,100%{transform:rotate(29deg)}
+  50%{transform:rotate(-29deg)}
+  74%{transform:translateY(-3px)}
+}
+@keyframes sv-trot{50%{transform:translateY(-1.5px)}}
+@keyframes sv-wag{50%{transform:rotate(30deg)}}
+@keyframes sv-cat-tail{50%{transform:rotate(-23deg)}}
+@keyframes sv-cat-blink{0%,53%,58%,100%{transform:none}55%,56%{transform:scaleY(.2)}}
+@keyframes sv-canopy{from{transform:skewX(-2deg)}to{transform:skewX(3deg)}}
+@keyframes sv-chimney{
+  from{transform:translate(0,5px);opacity:0}
+  25%{opacity:.6}
+  to{transform:translate(10px,-16px);opacity:0}
+}
+.sv-patrol{--route:216px;--loop:11.6s}
+.sv-sidewalk{--route:1780px;--loop:96s;--walk-start:-18s}
+.sv-smoke{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .sv-patrol,.sv-sidewalk{animation:sv-rounds var(--loop) var(--walk-start,0s) linear infinite}
+  .sv-turnaround{animation:sv-face-back var(--loop) var(--walk-start,0s) steps(1) infinite}
+  .sv-trot{animation:sv-trot .31s ease-in-out infinite}
+  .sv-tail{transform-origin:-17px -22px;animation:sv-wag .45s ease-in-out infinite}
+  .sv-paw-a,.sv-paw-b{animation:sv-stride .62s linear infinite}
+  .sv-paw-b{animation-delay:-.31s}
+  .sv-cat-tail{transform-origin:14px -3px;animation:sv-cat-tail 3.7s ease-in-out infinite}
+  .sv-cat-eyes{transform-origin:-13px -28px;animation:sv-cat-blink 5.3s ease-in-out infinite}
+  .sv-canopy{animation:sv-canopy 2.6s var(--wind) ease-in-out alternate infinite}
+  .sv-smoke{animation:sv-chimney 3.6s var(--wind) ease-out infinite}
+}
+[data-still=true] .sv-street *{animation-play-state:paused}

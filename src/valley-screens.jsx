@@ -1,4 +1,5 @@
 import React from "react";
+import {CommonRoom} from "./valley-fixtures.jsx";
 
 // Tiny decorative programs. No runtime inputs, file paths or task text.
 export function Meter({color}){
@@ -25,31 +26,29 @@ export function Phosphor({i}){
   const color=palette[i%6];
   return <g data-program={i+1}>
     <rect x="1" y="1" width="30" height="29" rx="3" fill={i%2?"#322936":"#1f3941"}/>
-    <g stroke={color} strokeWidth="1.2" fill="none">{programs[i]}</g>
+    <g className="sv-program" stroke={color} strokeWidth="1.2" fill="none">{programs[i]}</g>
+    {i===1||i===6||i===7?<path d="M0 0V8L2 6 5 9 6 8 4 5 7 5Z" fill={color} stroke="#203138" strokeWidth=".6" className="sv-pointer"/>:
+      i!==11&&<rect x="1" y="1" width="30" height="3" fill={color} className="sv-refresh"/>}
     <path d="M4 23h19" className="sv-line" stroke={color} strokeWidth="1.45"/>
     <rect x="4" y="25" width="4" height="2.5" fill={color} className="sv-cursor"/>
+  </g>;
+}
+
+export function Clock(){
+  return <g>
+    <circle r="31" fill="#84503e" stroke="#523440" strokeWidth="2"/>
+    <circle r="26" fill="#ffe4ad" stroke="#c89058" strokeWidth="2"/>
+    {Array.from({length:12},(_,i)=><path key={i} transform={`rotate(${i*30})`} d="M0-24v4" stroke="#5b3641" strokeWidth={i%3?1.4:2.8}/>)}
+    <path d="M-12-6L0 0 11-13" fill="none" stroke="#493038" strokeLinejoin="round" strokeLinecap="round" strokeWidth="3"/>
+    <path className="sv-second" d="M0 4V-19" stroke="#c15c42" strokeWidth="1.6"/>
+    <circle r="2.6" fill="#6d3440"/>
   </g>;
 }
 
 // Same coordinate system as the original floor. This overlay never takes clicks.
 export function ConsoleArt(){
   return <svg className="sv-console-art" aria-hidden="true" viewBox="0 0 1152 864">
-    <g transform="translate(216 105)">
-      <circle r="31" fill="#84503e" stroke="#523440" strokeWidth="2"/>
-      <circle r="26" fill="#ffe4ad" stroke="#c89058" strokeWidth="2"/>
-      {Array.from({length:12},(_,i)=><path key={i} transform={`rotate(${i*30})`} d="M0-24v4" stroke="#5b3641" strokeWidth={i%3?1.4:2.8}/>)}
-      <path d="M-12-6L0 0 11-13" fill="none" stroke="#493038" strokeLinejoin="round" strokeLinecap="round" strokeWidth="3"/>
-      <path className="sv-second" d="M0 4V-19" stroke="#c15c42" strokeWidth="1.6"/>
-      <circle r="2.6" fill="#6d3440"/>
-    </g>
-    <g transform="translate(940 105)">
-      <path d="M-27-30H27V30H-27Z" fill="#224649" stroke="#693f39" strokeWidth="4"/>
-      <path d="M-23-26H23V26H-23Z" fill="none" stroke="#dcb270" strokeWidth="1.4"/>
-      <g fill="none" stroke="#ffce74" strokeWidth="1.5">
-        {[0,30,60,90,120,150].map(a=><ellipse key={a} rx="18" ry="7.5" transform={`rotate(${a})`}/>)}
-      </g>
-      <circle r="4" fill="#fff4bd"/>
-    </g>
+    <CommonRoom/>
     <g transform="translate(473 446) scale(1.8 1.49)">
       <rect width="31" height="23" rx="1" fill="#18363a"/>
       <Meter color="#96e6ac"/>

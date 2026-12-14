@@ -1,4 +1,5 @@
 import React from "react";
+import {Cubicle} from "./valley-fixtures.jsx";
 import {Phosphor} from "./valley-screens.jsx";
 import {Steam} from "./valley-hands.jsx";
 import {Seated,rhythm,accent} from "./valley-cast.jsx";
@@ -39,6 +40,9 @@ function Furniture({i,on,action}){
     <Terminal {...{i,on}}/>
     <path d="M53 81L63 72H98L105 82H53Z" fill="#f3ead5"/>
     <path d="M64 75h34m-37 3h39" strokeDasharray="3 1.4" strokeWidth="1.8" stroke="#897469"/>
+    {on&&action==="type"&&<g className="sv-keys" stroke="#4b3845" strokeWidth="2" strokeDasharray="3 6">
+      <path d="M72 75H94M77 78H100"/>
+    </g>}
     <path d="M69 80h19" strokeWidth="1.3" stroke="#897469"/>
     {i%3===1||action==="coffee"?<g fill="#f6e6bc" strokeWidth="1">
       <path d="M9 76l17-6 14 1-3 8-18 1Z"/>
@@ -55,13 +59,7 @@ function Furniture({i,on,action}){
 }
 export function Workstation({i,occupied=true,backdrop=false,action="type"}){
   return <g className="sv-workstation" data-desk={i+1} style={rhythm(i)}>
-    {backdrop&&<>
-      <rect width="176" height="156" fill="#817466"/>
-      <path d="M0 0H176V106H0Z" fill="#d6c4a6"/>
-      <path d="M0 0H176M2 1V105M174 1V105" fill="none" stroke="#f6e6c9" strokeWidth="3"/>
-      <path d="M0 1H176V116H0ZM0 106H176" stroke="#634d47" strokeWidth="2" fill="none"/>
-      <path d="M0 108H176V115H0Z" fill="#ae7b58"/>
-    </>}
+    {backdrop&&<Cubicle {...{i,occupied}}/>}
     <ellipse cx="82" cy="140" rx="78" ry="7" fill="#2c1c31" opacity=".19"/>
     <Furniture i={i} on={occupied} action={action}/>
     {occupied?<Seated i={i} typing={action==="type"} action={action}/>:<VacantChair i={i}/>}

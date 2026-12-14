@@ -204,6 +204,7 @@ function DetailPanel({ repo, evidence, plan, audit, signal, cohort,
 }
 
 function App() {
+  const [bayLight,setBayLight]=useState("sunset");
   const [office,setOffice] = useState({enabled:false,revision:0});
   const [radio,setRadio]=useState({online:false,humor:false,log:[]});
   const inbox=useDeskInbox(nativeOffice&&office.enabled);
@@ -708,7 +709,7 @@ function App() {
               if(!nativeOffice||!office.enabled)return;
               setDeskBrief({room:"cognitive-foundry",visit:crypto.randomUUID()});
               setActiveTab("ThinkTank");setBoardOpen(false);
-            }} working={nativeOffice&&office.enabled}><TrustWorldLab /></WorldHub> : activeTab === "ThinkTank" ?
+            }} working={nativeOffice&&office.enabled}><TrustWorldLab light={bayLight} onLight={setBayLight}/></WorldHub> : activeTab === "ThinkTank" ?
             <ThinkTank key={deskBrief?.visit} office={office} initialBrief={deskBrief}
               inbox={office.enabled&&deskBrief?.revision===office.revision?inbox:null} rows={rows} catalogState={catalogState} signals={signals}
               signalsBusy={signalsBusy} missions={missions} reviewedJobs={reviewedJobs}
@@ -736,7 +737,7 @@ function App() {
               onVisit={jumpToRepo}
               onClose={() => { setBoardOpen(false); setActiveTab("Directory"); }} /> :
             <>
-              <TeamFloor radio={radio} setRadio={setRadio} onTable={()=>{
+              <TeamFloor light={bayLight} onLight={setBayLight} radio={radio} setRadio={setRadio} onTable={()=>{
                 if(!nativeOffice)return;
                 setDeskBrief({room:"round-table",visit:crypto.randomUUID()});
                 setActiveTab("ThinkTank");setBoardOpen(false);

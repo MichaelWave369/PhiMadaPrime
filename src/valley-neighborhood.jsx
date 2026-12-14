@@ -3,17 +3,20 @@ import {Walker} from "./office-team.jsx";
 import {ids,point,publicPlaces,colors} from "./neighborhood.mjs";
 import {pub} from "./pub.mjs";
 import {trafficLayout} from "./valley-traffic.mjs";
+import {DogWalk,WindowCat} from "./valley-animals.jsx";
 import {Roadster} from "./valley-props.jsx";
 
 function Tree({x,y,size=1,pine=false}){
   return <g transform={`translate(${x} ${y}) scale(${size})`} stroke="#3f3840" strokeWidth="1.6" strokeLinejoin="round">
     <ellipse cy="1" rx="16" ry="4" fill="#384540" opacity=".45" stroke="none"/>
     <path d="M-4 0L-2-28H2L4 0Z" fill="#966343"/>
+    <g className="sv-canopy" style={{"--wind":((x+y)%9)*.47+"s"}}>
     {pine?<><path d="M0-71L-14-39H-9L-19-20H-13L-21-9H21L13-20H19L9-39H14Z" fill="#357162"/>
       <path d="M0-65L-10-41H-1L-15-22H-3L-16-12H-7L6-26H-4L6-43H0Z" fill="#70a275" stroke="none"/></>:
       <><path d="M-2-51C-8-56-22-49-19-39Q-29-33-22-23Q-22-13-11-15Q0-5 10-15C23-12 28-25 21-34Q21-46 11-45Q8-54-2-51" fill="#4b8053"/>
         <path d="M-19-27Q-24-34-15-37Q-18-49-5-48Q5-53 10-44L2-41Q0-32-9-34Q-10-27-19-27" stroke="none" fill="#a1bd62"/>
         <path d="M0-7V-28M0-15L12-26M0-20L-9-29" fill="none" stroke="#503634" strokeWidth="2"/></>}
+    </g>
   </g>;
 }
 
@@ -24,6 +27,7 @@ function Cottage({roof,hobby,night,i,home}){
     <path d="M-44-54H43V-1H-44Z" fill={["#edc899","#e6b58d","#f7dbab"][i%3]}/>
     <path d="M-43-37H42M-43-31H42M-43-25H42M-43-19H42M-43-13H42M-43-7H42" stroke="#b38664" strokeWidth="1"/>
     <path d="M-45-1H44V4H-45Z" fill="#ab785d"/>
+    {home&&<path className="sv-smoke" style={{"--wind":-i*.65+"s"}} d="M27-86q-5-6 2-9t4-6" stroke="#fff2d8" strokeWidth="4" strokeLinecap="round" fill="none"/>}
     <path d="M23-65V-83H34V-64M21-80V-86H36V-80Z" fill="#ab6250"/>
     <path d="M-53-42L-37-76H36L53-42Z" fill={colors[roof]}/>
     <path d="M-37-70H38M-40-63H41M-44-56H44M-48-49H48" stroke="#543540" opacity=".38"/>
@@ -108,6 +112,8 @@ export function Street({homes,people,night,index}){
       <path d="M10-41H22L19-32H13Z" stroke="#604147" fill="#ffdf86" strokeWidth="1.6"/>
       {night&&<circle cx="16" cy="-36" r="17" fill="#ffd670" opacity=".3"/>}
     </g>)}
+    <DogWalk street/>
+    <WindowCat x={point("Park")[0]+30} y={304} size={.55}/>
     {selected.moving&&<polyline points={selected.path.map(([x,y])=>[x,y===340?290:y]).join(" ")} fill="none" stroke="#ffe480" strokeWidth="4"/>}
   </svg>;
 }

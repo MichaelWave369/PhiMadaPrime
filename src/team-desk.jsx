@@ -2,7 +2,9 @@ import {Tinkerer} from "./tinkerer.jsx";
 import {forDesk} from "./tinkerer.mjs";
 import React,{useLayoutEffect,useRef,useState} from "react";
 import {DeskAssignment} from "./desk-inbox.jsx";
+import {BayLight,Marquee} from "./valley-marquee.jsx";
 import {ConsoleArt} from "./valley-screens.jsx";
+import {Standing} from "./valley-cast.jsx";
 import {DeskPortrait} from "./valley-desk.jsx";
 import {AgentFigure} from "./office-team.jsx";
 import {signalsFresh} from "./signals.mjs";
@@ -30,8 +32,11 @@ export function readProfile(n){
   return fallback;
 }
 
-function WorkerCard({mail,scene,onScene,inbox,index,worker,repo,working,onSave,onBrief,onClose}){
+function WorkerCard({light,still,mail,scene,onScene,inbox,index,worker,repo,working,onSave,onBrief,onClose}){
   const dialog=useRef(null);
+  const [previewStill,freeze]=useState(still);
+  const [standing,portrait]=useState(false);
+  const canPreview=!!light&&scene!=="Idle",showDesk=canPreview&&!standing;
   const [name,setName]=useState(worker.name),[role,setRole]=useState(worker.role);
   const [brief,setBrief]=useState(""),[notice,setNotice]=useState("");
   useLayoutEffect(()=>{
@@ -49,11 +54,17 @@ function WorkerCard({mail,scene,onScene,inbox,index,worker,repo,working,onSave,o
       setName(profile.name);onSave(profile);setNotice("Saved on this device for desk "+serial(n)+".");
     }catch{setNotice("Could not save this profile. Local storage is unavailable.");}
   }
-  return <dialog ref={dialog} className="worker-card" aria-labelledby="worker-name"
+  return <dialog ref={dialog} className="worker-card" data-preview={canPreview} aria-labelledby="worker-name"
     onCancel={e=>{e.preventDefault();onClose();}}
     onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
     <div className="worker-card-inner">
-      <div className="worker-print"><AgentFigure index={index}/></div>
+      <div className="worker-print" data-light={light} data-still={previewStill}>
+        {showDesk?<DeskPortrait index={index} pose={scene}/>:<AgentFigure index={index}/>}
+        {canPreview&&<div className="worker-lens">
+          <button type="button" onClick={()=>portrait(!standing)}>{showDesk?"Show portrait":"Show desk"}</button>
+          {showDesk&&<button type="button" onClick={()=>freeze(!previewStill)}>{previewStill?"Resume preview":"Pause preview"}</button>}
+        </div>}
+      </div>
       <div className="worker-form">
         <div className="worker-top">
           <small>Φ &nbsp; OFFICE TEAM &nbsp; / &nbsp; DESK {serial(n)}</small>
@@ -66,7 +77,7 @@ function WorkerCard({mail,scene,onScene,inbox,index,worker,repo,working,onSave,o
         </div>
         <p>{repo?(repo.exampleOnly?"Example project · ":"Project · ")+repo.name:"No project assigned on this floor"}</p>
         <label className="citizen-state">Simulated pose
-          <select value={scene} onChange={e=>onScene(e.target.value)}>
+          <select value={scene} onChange={e=>{portrait(false);onScene(e.target.value);}}>
             {poses.map(p=><option key={p}>{p}</option>)}
           </select>
         </label>
@@ -115,7 +126,7 @@ function Personnel({profiles,scenes,onOpen,working,inbox}){
   </div>;
 }
 
-export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
+export function TeamFloor({light,onLight,radio,setRadio,onTable,wing,hasPlan,inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
   const [profiles,setProfiles]=useState(()=>Array.from({length:12},(_,i)=>readProfile(i+1)));
   const [active,setActive]=useState(null);
   const [theme,setTheme]=useState(initialTheme);
@@ -156,6 +167,7 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
         {seated?"Stand team":"Seat team"}
       </button>}
       {!foundry&&!living&&<button type="button" onClick={()=>freeze(value=>!value)}>{still?"Resume animation":"Pause animation"}</button>}
+      {!foundry&&!living&&<BayLight {...{light,onLight}}/>}
       <label>Zoom
         <select aria-label="Zoom" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>
           {[100,125,150].map(n=><option key={n} value={n}>{n}%</option>)}
@@ -175,12 +187,10 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
         <FoundryFloor stations={stations} floor={floor} wing={wing} working={working} hasPlan={hasPlan}
           observedPrs={observed} onRoom={onRoom} renderProject={renderProject}/>
       </div>:
-      <div data-still={still} className={"team-stage"+(people?" worker-labels":"")}>
+      <div data-still={still||active!==null} data-light={light} className={"team-stage"+(people?" worker-labels":"")}>
         <img className="floor-art" src={floorArt} alt="" width="1152" height="864" draggable="false"/>
         <ConsoleArt/>
-        <div className="wall-seal" aria-hidden="true">Φ</div>
-        <div className="wall-title" aria-hidden="true">ΦMADA PRIME</div>
-        <div className="wall-deck" aria-hidden="true"><small>DECK</small>{serial(floor)}</div>
+        <Marquee light={light} value={serial(floor)}/>
         <div className="break-sign" aria-hidden="true">COFFEE</div>
         <button type="button" className="team-console" onClick={()=>onRoom("ThinkTank")} aria-label="Open ThinkTank from the central console">
           <span>ThinkTank</span>
@@ -195,7 +205,7 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
               {renderProject(repo,index)}
               <button type="button" className="worker-button" data-citizen={PERSONNEL[index].id} data-pose={scenes[index]} aria-label={"Meet "+profile.name+", desk "+serial(index+1)}
                 title={profile.name+" · Desk "+serial(index+1)} onClick={()=>setActive(index)}>
-                {scenes[index]!=="Idle"?<DeskPortrait index={index} pose={scenes[index]}/>:<AgentFigure index={index}/>}
+                {scenes[index]!=="Idle"?<DeskPortrait index={index} pose={scenes[index]}/>:<Standing i={index}/>}
                 {working&&inbox.count(index+1)>0&&<span className="task-count" aria-hidden="true">{inbox.count(index+1)}</span>}
                 {!["Working","Idle"].includes(scenes[index])&&<span className="sim-pose">Sim · {scenes[index]}</span>}
                 <span className="worker-label">{profile.name}</span>
@@ -217,7 +227,7 @@ export function TeamFloor({radio,setRadio,onTable,wing,hasPlan,inbox,stations,wo
       </div>}
     </div>
     </>}
-    {active!==null&&<WorkerCard mail={forDesk(radio.log,active+1)} scene={scenes[active]}
+    {active!==null&&<WorkerCard light={!foundry&&!living?light:null} still={still} mail={forDesk(radio.log,active+1)} scene={scenes[active]}
       onScene={value=>setScenes(current=>current.map((p,i)=>i===active&&poses.includes(value)?value:p))}
       inbox={inbox} index={active} worker={profiles[active]} repo={stations[active]} working={working}
       onClose={()=>setActive(null)} onBrief={onBrief}

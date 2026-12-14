@@ -1,3 +1,4 @@
+import {Marquee} from "./valley-marquee.jsx";
 import {daylight} from "./valley-drive.jsx";
 import {Studio} from "./valley-studio.jsx";
 import {Street,Traffic} from "./valley-neighborhood.jsx";
@@ -16,7 +17,7 @@ export function WorldHub({children,working,onReview}){
   const [town,set]=useState(false);
   const [lab,open]=useState(false);
   const [tv,tune]=useState(false);
-  return <><div className="town-nav">
+  return <><div className="town-nav world-rooms" role="group" aria-label="Φ World rooms">
     <button aria-pressed={!tv&&!town&&!lab} onClick={()=>{tune(false);open(false);set(false);}}>Trust Gauntlet</button>
     <button aria-pressed={!tv&&town&&!lab} onClick={()=>{tune(false);open(false);set(true);}}>Neighborhood</button>
     <button aria-pressed={!tv&&lab} onClick={()=>{tune(false);open(true);}}>ΦFoundry</button>
@@ -81,7 +82,8 @@ function Town({working}){
   useEffect(()=>{if(replay&&minute===world.minute)run(false);},[replay,minute,world.minute]);
   const earliest=Math.max(360,world.minute-1440);
   function customize(change){set(s=>edit(s,{...home,...change}));}
-  return <section className="town" aria-label="Persistent neighborhood">
+  return <section className="town" data-still={!running} data-light={daylight(minute)} aria-label="Persistent neighborhood">
+    <Marquee light={daylight(minute)} title="Φ WORLD" subtitle="NEIGHBORHOOD   •   1995" badge="HOMES" value="12"/>
     <small>Φ WORLD / FICTIONAL CLOCK · {replay?"REPLAY":running?"RUNNING":"PAUSED"}</small>
     <div className="town-nav">
       <h2>Day {1+Math.floor(minute/1440)} · {clock(minute)}</h2>
