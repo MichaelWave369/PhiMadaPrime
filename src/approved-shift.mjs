@@ -52,7 +52,7 @@ export async function execute(plan,{read,sessions,run,link,stopped,progress,capa
        c?.kind!=="replied"||c.jobId!==j.job_id||!pin(c.digest))
       throw Error("Link unconfirmed. Inspect the inbox and Dream Desk before proceeding.");
     head=next.head;
-    progress(index,"Linked for review",c.digest,head);
+    progress(index,"Linked for review",c.digest,head,result.runtime);
     guard();
     if(paused()&&index+1<ids.length)return "paused";
   }

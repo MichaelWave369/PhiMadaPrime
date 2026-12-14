@@ -1,3 +1,5 @@
+import {Routing} from "./model-routing.jsx";
+import {metrics} from "./model-routing.mjs";
 import {snapshot,loadShift,saveShift,reconcile} from "./shift-checkpoint.mjs";
 import React,{useEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
@@ -33,7 +35,7 @@ export function ApprovedShift({inbox}){
   useEffect(()=>{stop.current=false;return ()=>{stop.current=true;cancel.current().catch(()=>{});};},[]);
   const click=fn=>e=>{if(e.nativeEvent.isTrusted&&!active.current)fn();};
   async function load(){
-    active.current=true;lock(true);show(null);pick("");inventory([]);say("Checking installed models…");
+    stop.current=false;active.current=true;lock(true);show(null);pick("");inventory([]);say("Checking installed models…");
     try{
       const list=await invoke("native_local_models");
       inventory(list);say(list.length?"Choose a model for this shift.":"No eligible model found.");
@@ -73,7 +75,7 @@ export function ApprovedShift({inbox}){
         read:()=>invoke("native_desk_inbox",{request:null}),sessions:()=>invoke("dream_sessions"),
         capacity,run:params=>job.run("native_shift_plan",{...params,budget:plan.budget}),
         link:inbox.update,stopped:()=>stop.current,
-        progress:(i,state,digest,head)=>{
+        progress:(i,state,digest,head,runtime)=>{
           if(state==="Requesting local reply"||state==="Linked for review"){
             const next=structuredClone(current);
             const row=next.rows[offset+i];
@@ -82,7 +84,7 @@ export function ApprovedShift({inbox}){
             else row.state="pending";
             saveShift(localStorage,current,next);current=next;setSaved(next);
           }
-          record(old=>[...old.slice(0,i),{state,digest}]);
+          record(old=>[...old.slice(0,i),{state,digest,stats:metrics(runtime,plan)}]);
         }
       });
       say(outcome==="paused"?"Paused after linking. Recheck the saved shift to continue.":"Shift finished. Open each task’s Activity to read the proposals.");
@@ -118,6 +120,9 @@ export function ApprovedShift({inbox}){
         <option value="">Choose installed model</option>
         {models.map((m,i)=><option key={i} value={i}>{m.name}</option>)}
       </select>{" "}
+      {!!models.length&&<Routing key={JSON.stringify([choice,ram,vram,ids])} models={models} choice={choice} choose={v=>{show(null);pick(v);}}
+        roles={ids.map(id=>tasks.find(t=>t.id===id)?.role).filter(Boolean)} ram={ram} vram={vram} resumeDigest={resume?saved.digest:null}
+        active={active} busy={busy} lock={lock} stop={stop} job={job} say={say}/>}
       {choice&&<div className="shift-budget">
         <strong>Memory budget · one brief at a time</strong>
         <p>Model file {gib(models[choice].bytes)} GiB + 2 GiB overhead + RAM reserve. Estimated only. Automatic device placement.</p>
@@ -144,7 +149,8 @@ export function ApprovedShift({inbox}){
       <AgentFigure index={t.desk-1}/>
       <span><strong>{ids.includes(t.id)?"#"+(ids.indexOf(t.id)+1)+" · ":""}Desk {t.desk} · {t.worker} · {t.role}</strong>
         <pre>{t.brief}</pre>
-        {plan&&<small>{log[i]?.state??"Not started"} {log[i]?.digest}</small>}</span>
+        {plan&&<small>{log[i]?.state??"Not started"} {log[i]?.digest}</small>}
+        {plan&&log[i]?.stats&&<small>{log[i].stats}</small>}</span>
     </label>)}
   </section>;
 }
