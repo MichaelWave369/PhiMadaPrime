@@ -22,7 +22,7 @@ try{
       calls.push(cmd);
       if(cmd==="native_set_working_office")return args.enabled;
       if(cmd==="native_desk_inbox"&&!args.request)return {head:"f".repeat(64),count:0,tasks:[]};
-      if(cmd==="native_local_models")return [{name:"fixture-only",digest,bytes:6*2**30},{name:"fixture-two",digest:"d".repeat(64),bytes:1024}];
+      if(cmd==="native_local_models")return [{name:"fixture-only",digest:"b".repeat(64),bytes:6*2**30},{name:"fixture-two",digest:"d".repeat(64),bytes:1024}];
       if(cmd==="dream_sessions")return structuredClone(history);
       if(cmd==="dream_recover")return records[args.jobId];
       if(cmd==="native_shift_resources")return {available:16*2**30,required:12*2**30,gpu:[8*2**30,12*2**30],hold:window.low?"Low RAM":null};
@@ -87,6 +87,16 @@ try{
   await compare();
   await high.waitFor();
   assert.equal(await high.innerText(),first);
+  await button("Return to Aptitude").click();
+  await button("Open Right Fit").click();
+  await page.getByLabel("Other candidate").selectOption("0");
+  await button("Review twelve desks").click();
+  const fit=page.getByRole("region",{name:"Right Fit"});
+  await fit.getByText(/^1 \/ 12 suggested/).waitFor();
+  assert.equal(await fit.locator("article").count(),12);
+  assert.ok((await fit.locator("article strong").first().innerText()).includes(first.split(" · ")[1]));
+  assert.ok(await fit.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  assert.doesNotMatch(await fit.locator("textarea").inputValue(),/Restart the queue|stable publication/);
   assert.equal(await count(),2);
   assert.deepEqual(failures,[]);
   console.log("PASS Aptitude simulated pair, blind review and replay");
