@@ -1,3 +1,4 @@
+import {RightFit} from "./right-fit.jsx";
 import {BlindReview} from "./aptitude.jsx";
 import React,{useEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
@@ -57,6 +58,7 @@ export function FirstBreath({profiles,readProfile,close,aptitude=false}){
       throw Error("No matching completed test confirmed.");
     say("Desk "+desk+" · "+checked.status+". Review the retained receipt.");
   }
+  if(blind==="fit")return <RightFit readProfile={readProfile} models={models} model={model} close={()=>compare(false)}/>;
   if(blind)return <BlindReview desk={desk} readProfile={readProfile} models={models} model={model} close={()=>compare(false)}/>;
   return <section className="mission breath" aria-label={aptitude?"Aptitude":"First Breath"}>
     <small>LOCAL QUALIFICATION　 /　 ONE DESK PER APPROVAL</small>
@@ -76,6 +78,7 @@ export function FirstBreath({profiles,readProfile,close,aptitude=false}){
       <strong>{i+1} · {p.name}</strong><span>{jobs[i][0]}</span><small>{rows?.[i].status??"Unchecked"}</small></button>)}</div>
     <h3>Desk {desk} · {worker.name} · {worker.role}</h3>
     {aptitude&&model&&!plan&&<button disabled={busy} onClick={()=>compare(true)}>Compare saved answers</button>}
+    {aptitude&&model&&!plan&&<button disabled={busy} onClick={()=>compare("fit")}>Open Right Fit</button>}
     {!aptitude&&rows?.[index]?.finish&&<div className="shift-budget">
       <p>{new Date(rows[index].at).toLocaleString()} · {rows[index].stats}</p>
       <p>Fresh request · no prior turns · job {rows[index].job}</p>

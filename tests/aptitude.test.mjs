@@ -64,3 +64,33 @@ test("Complete scores persist in reveal order without answer text and refuse inc
   value=value.replace('"points":8','"points":0');
   assert.throws(()=>locked(rows,store));
 });
+
+import {recommend,roster} from "../src/right-fit.mjs";
+test("Right Fit holds close, low or incomplete answers in either order",()=>{
+  const row=(...points)=>({model:"candidate",points:points.reduce((a,b)=>a+b),criteria:points.map(points=>({points}))});
+  const six=row(2,2,1,1),four=row(1,1,1,1);
+  assert.equal(recommend([four,six]).suggestion,"candidate");
+  for(const pair of [[six,six],[six,row(2,1,1,1)],[row(2,2,2,0),four],[row(2,1,1,1),row(0,0,0,0)]]){
+    assert.equal(recommend(pair).suggestion,undefined);
+  }
+});
+test("Roster replays current receipts, excludes private replies and never falls back",async()=>{
+  const {a,b,history,read}=await setup(),models=[model,other];
+  let value=null;
+  const store={getItem:()=>value,setItem:(_,x)=>value=x};
+  const review=(inventory=models)=>roster(models,inventory,()=>worker,history,id=>id===a.summary.job_id?a.bundle:b.bundle,store);
+  await assert.rejects(review([model]));
+  assert.equal((await review()).desks[0].reason,"Blind scoring required");
+  commit(await read(),[[2,2,2,2],[1,1,1,1]],store);
+  const report=await review();
+  assert.equal(report.desks.length,12);
+  assert.deepEqual(report.desks.filter(d=>d.suggestion).map(d=>d.suggestion),[model.name]);
+  assert.equal(report.authority,"none");
+  assert.ok(!JSON.stringify(report).includes("private example"));
+  const valid=value;
+  value="bad";
+  assert.ok(!(await review()).desks[0].suggestion);
+  value=valid;
+  history.unshift({...a.summary,session_id:"fa1201later",outcome:"failed"});
+  assert.ok(!(await review()).desks[0].suggestion);
+});
