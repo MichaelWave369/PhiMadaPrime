@@ -60,3 +60,44 @@ test("stop during generation, stale head and uncertain commits halt remaining wo
     assert.ok(f.calls.length<=1);assert.equal(f.links.length,0);
   }
 });
+
+import {snapshot,saveShift,loadShift,reconcile} from "../src/shift-checkpoint.mjs";
+test("pause drains one link and preserves order without replay",async()=>{
+  const f=fixture(),s=snapshot(f.plan);
+  const result=await execute(f.plan,{...f.io,paused:()=>true,progress(i,state,digest,head){
+    if(head){s.head=head;s.rows[i]={id:f.plan.tasks[i].id,state:"linked",receipt:digest};}
+  }});
+  assert.equal(result,"paused");
+  assert.equal(f.calls.length,1);
+  const board=await f.io.read();
+  assert.deepEqual(reconcile(s,board,[]).ids,["one"]);
+  assert.deepEqual(reconcile(s,board,[{session_id:"one"}]).ids,[]);
+  assert.deepEqual(reconcile(s,f.board,[]).ids,[]);
+  assert.throws(()=>reconcile(s,board,Array(64).fill({session_id:"other"})));
+});
+test("pending work holds the entire tail even without a saved session",()=>{
+  const f=fixture(),s=snapshot(f.plan);
+  s.rows[0].state="pending";
+  assert.deepEqual(reconcile(s,f.board,[]).ids,[]);
+  assert.throws(()=>reconcile(s,f.board,[{}]));
+});
+test("checkpoint failure before provider request stops the shift",async()=>{
+  const f=fixture();
+  await assert.rejects(execute(f.plan,{...f.io,progress(i,state){
+    if(state==="Requesting local reply")throw Error("quota");
+  }}),/quota/);
+  assert.equal(f.calls.length,0);
+});
+test("checkpoint roundtrip excludes private text and rejects drift or corruption",()=>{
+  let raw=null;
+  const store={getItem:()=>raw,setItem:(_,s)=>{raw=s;},removeItem:()=>{raw=null;}};
+  const f=fixture(),s=snapshot(f.plan);
+  saveShift(store,null,s);
+  assert.deepEqual(loadShift(store),s);
+  assert.doesNotMatch(raw,/brief|role|worker|response|fixture/);
+  assert.throws(()=>saveShift(store,null,s));
+  saveShift(store,s,null);
+  assert.equal(loadShift(store),null);
+  s.rows[1].state="pending";raw=JSON.stringify(s);
+  assert.throws(()=>loadShift(store));
+});

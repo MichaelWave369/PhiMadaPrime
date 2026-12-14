@@ -19,7 +19,7 @@ try{
     window.isTauri=true;
     window.calls=[];
     const digest="b".repeat(64);
-    const board={head:"a".repeat(64),count:3,tasks:[
+    const board=JSON.parse(sessionStorage.getItem("fixture"))??{head:"a".repeat(64),count:3,tasks:[
       ["Mire","gaia","List three offline checks for a new workstation."],
       ["Ren","brainc","Draft a handoff checklist for the evening shift."],
       ["Jun","vessie","Write a short welcome for the morning crew."]
@@ -33,14 +33,14 @@ try{
           const {id,action,head}=args.request;
           if(head!==board.head||action.kind!=="reply")throw Error("invalid link");
           board.tasks[id].history.push({at:1,change:{kind:"replied",jobId:action.jobId,digest}});
-          board.head=String(++board.count).repeat(64);
+          board.head=String(++board.count).repeat(64);sessionStorage.fixture=JSON.stringify(board);
         }
         return structuredClone(board);
       }
       if(cmd==="native_local_models")return [{name:"local-fixture",digest}];
       if(cmd==="native_shift_plan"){
         if(args.head!==board.head||args.digest!==digest||args.idea)throw Error("wrong plan");
-        const t=board.tasks[args.taskId];
+        const t=board.tasks[args.taskId];if(t.id==="0")await new Promise(resolve=>window.release=resolve);
         return {job_receipt:{schema:"phimada.admission.receipt.v1",lane:"ollama",outcome:"succeeded",cancel_requested:false,job_id:args.jobId},
           result:{classification:"OLLAMA_RESPONSE_UNVERIFIED_PROPOSAL",role:t.role,model:args.model,
             completion:"STOP_REPORTED",requested_tokens:2048,observed_model_digest:digest,
@@ -63,14 +63,32 @@ try{
   assert.equal(await count(),0);
   if(process.env.SHOT)await page.locator(".inbox-dialog").screenshot({path:process.env.SHOT});
   await button("Approve and run 3").click();
+  await page.waitForFunction(()=>!!window.release);
+  await button("Pause after brief").click();
+  await page.evaluate(()=>window.release());
+  await page.getByText(/Paused after linking/).waitFor();
+  assert.equal(await count(),1);
+  await page.reload();
+  await page.getByRole("switch",{name:"Working Office"}).click();
+  await page.locator(".inbox-launch").click();
+  await button("Approved shift").click();
+  await button("Recheck saved shift").click();
+  await button("Resume untouched briefs").waitFor();
+  if(process.env.RECOVERY)await page.locator(".inbox-dialog").screenshot({path:process.env.RECOVERY});
+  await button("Resume untouched briefs").click();
+  await button("Check local models").click();
+  await page.getByLabel("Shift model").selectOption("0");
+  await button("Review shift").click();
+  assert.equal(await count(),0);
+  await button("Approve and run 2").click();
   await page.getByText(/Shift finished/).waitFor();
-  assert.equal(await count(),3);
-  assert.equal(await page.getByText(/Linked for review/).count(),3);
+  assert.equal(await count(),2);
+  assert.equal(await page.getByText(/Linked for review/).count(),2);
   await page.setViewportSize({width:375,height:790});
   assert.ok(await page.locator(".shift").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await button("Back to tasks").click();
   await button("Approved shift").click();
   assert.equal(await page.locator(".shift input").count(),0);
   assert.deepEqual(failures,[]);
-  console.log("PASS no automatic planning, review, three ordered links, narrow viewport and no replay");
+  console.log("PASS pause, reload, fresh approval, no automatic planning, review, three ordered links, narrow viewport and no replay");
 }finally{await browser.close();}
