@@ -5,3 +5,9 @@
 .breath select,.breath button{max-width:100%;margin:4px 0}
 .breath textarea{width:100%;box-sizing:border-box}
 .breath summary{color:#ffdc97;cursor:pointer;margin:14px 0}
+.breath .breath-review{scroll-margin:12px}
+.breath-review:focus-visible,.breath [role=status]:focus-visible{outline:2px solid #ffe4af;outline-offset:3px}
+.breath-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr));gap:8px;margin-top:12px}
+.breath-checks div{font:600 12px system-ui,sans-serif;padding:10px 12px;color:#ffe2b6;border:1px solid #7f715f;background:#172e32;border-radius:6px}
+.breath-checks b{display:block;font:700 15px/1.4 monospace;color:#a5f3db;margin-top:4px}
+.breath-grid button[aria-pressed=true]{border-color:#f5c684;background:#523440;box-shadow:inset 0 -3px #e0a269}

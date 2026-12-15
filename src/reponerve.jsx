@@ -77,7 +77,7 @@ export function RepoNervePanel({ catalog, catalogState }) {
         <p className="reponerve-kicker">Φ REPOSITORY NERVE / OBSERVATION BAY</p>
         <h2 id="reponerve-title">RepoNerve · Fleet Signals</h2>
         <p>Import a reviewed, redacted JSON snapshot exported by Agentora from your local RepoNerve.
-          This public GitHub Pages tower never accesses localhost, a private database, or GitHub credentials.</p>
+          This viewer reads the selected snapshot without contacting a local service or using GitHub credentials.</p>
       </div>
       <span className="reponerve-status">READ ONLY</span>
     </div>

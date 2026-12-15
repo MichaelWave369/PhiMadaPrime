@@ -216,6 +216,7 @@ function App() {
   const [floor, setFloor] = useState(1);
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState(TABS[0]);
+  const [toolsTab,setToolsTab]=useState(null);
   const [deskBrief, setDeskBrief] = useState(null);
   function visitDesk(assignment){
     if(!nativeOffice||!office.enabled)return;
@@ -559,10 +560,15 @@ function App() {
           <nav className="side-tabs" aria-label="Side panel">
             {TABS.map(tab => <button type="button" key={tab} aria-pressed={activeTab === tab}
               className={activeTab === tab ? "selected" : ""} onClick={() => {
-                setActiveTab(tab);
+                setActiveTab(tab);setToolsTab(null);
                 setBoardOpen(tab === "Missions");
               }}><TowerIcon tab={tab}/>{tab}</button>)}
           </nav>
+          <button type="button" className="tower-tools-toggle" aria-controls="tower-tools"
+            aria-expanded={toolsTab===activeTab} onClick={()=>setToolsTab(toolsTab===activeTab?null:activeTab)}>
+            {toolsTab===activeTab?"Hide":"Show"} {activeTab} tools
+          </button>
+          <div id="tower-tools">
           {activeTab === "Directory" ? <>
             <label className="search-label" htmlFor="fleet-search">FIND A REPOSITORY</label>
             <input id="fleet-search" className="search-box" value={query}
@@ -691,6 +697,7 @@ function App() {
             <button type="button" className="refresh-button" onClick={refreshCatalog}>{nativeOffice ? "Load public GitHub catalog" : "↻ Refresh catalog"}</button>
             <small>Public pilot and rolling cohort observations are published by GitHub Pages.
               Local report imports are session-only. No automatic job dispatch or completed-product claims.</small>
+          </div>
           </div>
         </aside>
         <main className="main-area" data-tower={towerScene||activeTab==="PhiStream"?activeTab:undefined}>

@@ -135,8 +135,10 @@ export function TeamFloor({section,light,onLight,radio,setRadio,onTable,wing,has
   const [terminal,show]=useState(false);
   const [roster,setRoster]=useState(false);
   const [scenes,setScenes]=useState(()=>PERSONNEL.map(()=>theme==="foundry"?"Idle":"Working"));
-  const [zoom,setZoom]=useState(100);
+  const [zoom,setZoom]=useState(0);
   const foundry=theme==="foundry";
+  const fit=!foundry&&!living&&zoom===0;
+  const scale=zoom||100;
   const seated=scenes.some(pose=>pose!=="Idle");
   function changeTheme(e){
     const id=e.target.value;
@@ -169,7 +171,8 @@ export function TeamFloor({section,light,onLight,radio,setRadio,onTable,wing,has
       {!foundry&&!living&&<button type="button" onClick={()=>freeze(value=>!value)}>{still?"Resume animation":"Pause animation"}</button>}
       {!foundry&&!living&&<BayLight {...{light,onLight}}/>}
       <label>Zoom
-        <select aria-label="Zoom" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>
+        <select aria-label="Zoom" value={fit?0:scale} onChange={e=>setZoom(Number(e.target.value))}>
+          {!foundry&&!living&&<option value={0}>Fit</option>}
           {[100,125,150].map(n=><option key={n} value={n}>{n}%</option>)}
         </select>
       </label>
@@ -180,9 +183,9 @@ export function TeamFloor({section,light,onLight,radio,setRadio,onTable,wing,has
       {roster&&<Personnel profiles={profiles} scenes={scenes} onOpen={setActive} working={working} inbox={inbox}/>}
     </div>
     {living?<LivingOffice profiles={profiles} inbox={inbox} working={working} desktop={nativeOffice}
-      retro={!foundry} onProfile={setActive} onTable={onTable} zoom={zoom}/>:<>
+      retro={!foundry} onProfile={setActive} onTable={onTable} zoom={scale}/>:<>
     <div className="floor-scroll" key={theme}>
-      <div style={{width:zoom+"%",minWidth:(foundry?780:700)*zoom/100}}>
+      <div style={{width:scale+"%",minWidth:fit?0:(foundry?780:700)*scale/100}}>
       {foundry?<div className="foundry-view">
         <FoundryFloor stations={stations} floor={floor} wing={wing} working={working} hasPlan={hasPlan}
           observedPrs={observed} onRoom={onRoom} renderProject={renderProject}/>

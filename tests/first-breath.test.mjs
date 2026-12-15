@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {prepareTest,prompt,assess,dashboard} from "../src/first-breath.mjs";
+import {prepareTest,prompt,assess,dashboard,reviewPreview} from "../src/first-breath.mjs";
 const worker={name:"Sample worker",role:"gaia"},model={name:"fixture",bytes:1024,digest:"a".repeat(64)};
 async function fixture(desk=1){
   const t=await prepareTest(desk,worker,model);
@@ -45,5 +45,21 @@ test("no reuse, stale profile credit or fallback to an older success",async()=>{
   for(const [p,h] of [[worker,[summary,summary]],[{...worker,name:"Renamed"},[summary]],[worker,[{...summary,outcome:"failed",session_id:"fb1101-other"},summary]]]){
     const [result]=await dashboard([p],model,h,async()=>bundle);
     assert.equal(result.status,"Recheck history");
+  }
+});
+
+test("approval requires this model, session and a consistent native preview",async()=>{
+  const t=await prepareTest(1,worker,model);
+  const result={schema:"phimada.first-breath.preview.v1",session:t.session,
+    model:t.model,digest:t.digest,authority:"none",free_slots:1,
+    sample:{available:16*2**30,total:32*2**30,required:model.bytes+6*2**30,gpu:null,hold:null}};
+  assert.deepEqual(reviewPreview(t,result),{test:t,sample:result.sample,slots:1});
+  for(const bad of [{authority:"run"},{schema:"wrong"},{model:"another"},{digest:"f".repeat(64)},
+    {session:"old"},{free_slots:65},{free_slots:0},{free_slots:1.5},{sample:null}]){
+    assert.throws(()=>reviewPreview(t,{...result,...bad}));
+  }
+  for(const bad of [{hold:"low"},{available:0},{available:2**36},{required:-1},
+    {total:NaN},{gpu:[12,9]},{gpu:[1]},{gpu:[null,5]}]){
+    assert.throws(()=>reviewPreview(t,{...result,sample:{...result.sample,...bad}}));
   }
 });

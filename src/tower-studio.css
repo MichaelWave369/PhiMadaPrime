@@ -1,4 +1,20 @@
 /* A pair of physical keys per row, in the same order as the tab stops. */
+.feed-local .feed-light{background:#70ddb5}
+#tower-tools{display:contents}
+.tower-tools-toggle{display:none}
+@media(max-width:680px){
+  .shell .sidebar{padding:10px 12px;gap:8px}
+  .shell .sidebar-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px}
+  .sidebar .tower-tools-toggle{display:flex;align-items:center;justify-content:space-between;
+    color:#ffe6bc;background:#382836;border:1px solid #966954;padding:8px 10px;
+    font:600 13px system-ui,sans-serif;border-radius:6px}
+  .tower-tools-toggle::after{content:"+"}
+  .tower-tools-toggle[aria-expanded=true]::after{content:"−"}
+  .tower-tools-toggle[aria-expanded=false]+#tower-tools{display:none}
+  .shell .topbar .top-metrics>div{padding-block:3px}
+  .shell .topbar .top-metrics strong{font-size:15px}
+  .shell .topbar{row-gap:8px;padding-block:9px}
+}
 .sidebar .side-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px 0}
 .sidebar .side-tabs button{
   display:flex;align-items:center;gap:7px;text-align:left;min-height:41px;

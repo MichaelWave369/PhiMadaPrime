@@ -25,7 +25,15 @@ try{
       if(cmd==="native_local_models")return [{name:"fixture-only",digest:"b".repeat(64),bytes:6*2**30},{name:"fixture-two",digest:"d".repeat(64),bytes:1024}];
       if(cmd==="dream_sessions")return structuredClone(history);
       if(cmd==="dream_recover")return records[args.jobId];
-      if(cmd==="native_shift_resources")return {available:16*2**30,required:12*2**30,gpu:[8*2**30,12*2**30],hold:window.low?"Low RAM":null};
+      if(cmd==="native_preview_first_breath"){
+        if(window.low)throw Error("Low RAM");
+        if(window.occupied)throw Error("Another job is using the local slot.");
+        if(window.unsupported)throw Error("Ollama must confirm a local text completion model.");
+        const {model,digest,session,budget}=args.test;
+        return {schema:"phimada.first-breath.preview.v1",authority:"none",model,digest,session,
+          free_slots:64-history.length,sample:{available:16*2**30,total:32*2**30,
+            required:budget.modelBytes+6*2**30,gpu:[8*2**30,12*2**30],hold:null}};
+      }
       if(cmd==="native_first_breath"){
         const {test:t,jobId}=args;digest=t.digest;
         const idea=document.querySelector(".breath pre")?.textContent??window.preview;
