@@ -1,3 +1,4 @@
+import {ExternalOffices,officeRooms} from "./external-offices.jsx";
 import React,{useEffect,useMemo,useState} from "react";
 import {OPERATORS,ORI_COUNCIL,BOT_BLUEPRINTS,thinktankSnapshot} from "./thinktank-model.mjs";
 import {handoffText} from "./missions.mjs";
@@ -93,6 +94,7 @@ export function ThinkTank({light="sunset",onLight,office,initialBrief,inbox,rows
   const [paused,setPaused]=useState(false),[scene,setScene]=useState(true);
   const [dreamRole,setDreamRole]=useState(initialBrief?.role??"brainc");
   const working=nativeOffice&&office?.enabled===true;
+  useEffect(()=>{if(!working&&page.startsWith("office-"))setPage("native");},[working,page]);
   const [brief,setBrief]=useState(""),[handoff,setHandoff]=useState(initialBrief??null);
   const [showFleet,setShowFleet]=useState(()=>{
     if(!nativeOffice||working)return true;
@@ -129,7 +131,8 @@ export function ThinkTank({light="sunset",onLight,office,initialBrief,inbox,rows
     }catch{setNotice("Clipboard unavailable; no proposal sent or executed.");}
   }
   function open(pageName,data=null){setHandoff(data);setOriFocus(false);setPage(pageName);setNotice("");}
-  const title=[...LOCAL_ROOMS,...PAGES].find(([id])=>id===page)?.[1]??"ThinkTank";
+  const offices=working&&!import.meta.env.VITE_PUBLIC_PAGES?officeRooms:[];
+  const title=[...offices,...LOCAL_ROOMS,...PAGES].find(([id])=>id===page)?.[1]??"ThinkTank";
   const who=page==="native"?OPERATORS.find(p=>p.id===dreamRole):
     page==="overview"?focusOperator:page==="ori"?focusOri:null;
   return <div className="tt-root tt-valley" data-light={light} data-still={paused||!scene} data-room={page}>
@@ -148,10 +151,11 @@ export function ThinkTank({light="sunset",onLight,office,initialBrief,inbox,rows
       </div>
     </header>
     {!nativeOffice&&<p className="tt-reality" role="status">{summaryText}</p>}
-    <nav className="tt-nav" data-local={nativeOffice&&!showFleet} aria-label="ThinkTank rooms">{(nativeOffice?[...LOCAL_ROOMS,...(showFleet?PAGES:[])]:PAGES).map(([id,label,glyph])=>
+    <nav className="tt-nav" data-local={nativeOffice&&!showFleet} aria-label="ThinkTank rooms">{(nativeOffice?[...LOCAL_ROOMS,...(showFleet?PAGES:[])]:PAGES).concat(offices).map(([id,label,glyph])=>
       <button type="button" key={id} className={page===id?"active":""}
         aria-current={page===id?"page":undefined} onClick={()=>open(id)}>
         <span aria-hidden="true">{glyph}</span>{label}</button>)}</nav>
+    {!import.meta.env.VITE_PUBLIC_PAGES&&offices.some(([id])=>id===page)&&<ExternalOffices key={page} page={page} open={open}/>}
     {page==="native"&&nativeOffice&&<NativePlanning onRoleChange={setDreamRole} assignment={handoff} inbox={inbox}
       onDraft={working?text=>open("project",{text}):null}/>}
     {page==="project"&&nativeOffice&&<ProjectStudy office={office} initialBody={handoff?.text} assignment={inbox?handoff:null}/>}

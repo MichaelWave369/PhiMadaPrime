@@ -1,3 +1,4 @@
+import {Staffing} from "./staffing.jsx";
 import {FirstBreath} from "./first-breath.jsx";
 import {Rehearsal} from "./rehearsal.jsx";
 import {Mission,Handoff,PeerReview} from "./mission.jsx";
@@ -168,6 +169,7 @@ export function InboxDialog({inbox,onVisit,profiles,readProfile}){
   const current=list.find(t=>t.id===selected)??list[0];
   return <dialog ref={dialog} className="inbox-dialog" aria-labelledby="inbox-heading" onCancel={e=>{e.preventDefault();inbox.close();}}>
     <header><div><small>Φ &nbsp; PRIVATE OFFICE &nbsp; / &nbsp; ON THIS PC</small><h2 id="inbox-heading">Task inbox</h2></div>
+      {!import.meta.env.VITE_PUBLIC_PAGES&&!mission&&!shift&&!rehearsal&&<button disabled={inbox.busy} onClick={clicked(()=>simulate("staff"))}>Auto-Assign Brain Models</button>}
       {!mission&&!shift&&!rehearsal&&<button type="button" disabled={inbox.busy}
         onClick={clicked(()=>{preview(true);simulate("test");})}>First Breath</button>}
       {!rehearsal&&!shift&&<button disabled={inbox.busy} onClick={()=>preview(!mission)}>{mission?"Back to tasks":"Mission prep"}</button>}
@@ -175,9 +177,10 @@ export function InboxDialog({inbox,onVisit,profiles,readProfile}){
       {!shift&&!rehearsal&&<button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>}
       <button type="button" aria-label="Close task inbox" onClick={inbox.close}>×</button></header>
     {inbox.error&&<p role="alert">{inbox.error}</p>}
+    {!import.meta.env.VITE_PUBLIC_PAGES&&rehearsal==="staff"&&<Staffing readProfile={readProfile} close={()=>simulate(false)}/>}
     {(rehearsal==="test"||rehearsal==="aptitude")&&<FirstBreath aptitude={rehearsal==="aptitude"} readProfile={readProfile} profiles={profiles} close={()=>simulate(false)}/>}
     {rehearsal===true&&<Rehearsal close={()=>simulate(false)}/>}
-    {mission?<Mission hidden={!!rehearsal} aptitude={()=>simulate("aptitude")} qualify={()=>simulate("test")} simulate={()=>simulate(true)} inbox={inbox} profiles={profiles} visit={(id,text)=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setAgenda(text?{id,text}:null);setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
+    {rehearsal==="staff"?null:mission?<Mission hidden={!!rehearsal} aptitude={()=>simulate("aptitude")} qualify={()=>simulate("test")} simulate={()=>simulate(true)} inbox={inbox} profiles={profiles} visit={(id,text)=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setAgenda(text?{id,text}:null);setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
       <section className="inbox-list" aria-label="Saved tasks">
         <select aria-label="Filter by desk" value={desk} onChange={e=>{setDesk(Number(e.target.value));setSelected(null);}}>
           {Array.from({length:13},(_,n)=><option value={n} key={n}>{n?"Desk "+number(n):"All desks"}</option>)}

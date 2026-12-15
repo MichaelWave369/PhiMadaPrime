@@ -188,3 +188,16 @@ fn broken_stream_and_changed_identity_never_reach_review() {
         assert_eq!(seen.iter().filter(|p| *p=="POST /api/generate").count(),1);
     }
 }
+
+#[test]
+fn staffing_checks_only_tags_and_show() {
+    for mode in ["local", "unsupported"] {
+        let seen = with_office(mode, |root, _, _, _| {
+            let models = crate::local_runtime::staffing_inventory().unwrap();
+            assert_eq!(models.len(), 1);
+            assert_eq!(models[0]["compatible"], mode == "local");
+            assert!(dream_history::list(root, None).unwrap().is_empty());
+        });
+        assert_eq!(seen, ["GET /api/tags", "POST /api/show"]);
+    }
+}

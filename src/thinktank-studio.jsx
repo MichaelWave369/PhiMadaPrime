@@ -14,6 +14,9 @@ export const faces={
   "ori-prime":1,"scout-ori":8,"forge-ori":11,"guardian-ori":7,"pocket-ori":4
 };
 const rooms={
+  ...(!import.meta.env.VITE_PUBLIC_PAGES?{
+  "office-Mikey":[0,6,"coffee"],"office-Relay":[6,0,"read"],
+  "office-Ori":[1,0,"read"],"office-Astra":[11,0,"type"]}:{}),
   native:[0,10,"read"],overview:[0,6,"coffee"],ori:[1,9,"read"],
   "round-table":[1,2,"read"],project:[8,6,"type"],foundry:[2,7,"type"],
   registry:[4,1,"read"],monday:[10,3,"coffee"],mpfb:[11,4,"read"],

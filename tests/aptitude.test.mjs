@@ -94,3 +94,78 @@ test("Roster replays current receipts, excludes private replies and never falls 
   history.unshift({...a.summary,session_id:"fa1201later",outcome:"failed"});
   assert.ok(!(await review()).desks[0].suggestion);
 });
+
+import {preview,apply,propose,readRoster,deskDefault,rosterKey} from "../src/staffing.mjs";
+async function office(){
+  const {a,b,history,read}=await setup();
+  const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+  const tags=[model,other,{...model,name:"qwen3:4b",digest:"c".repeat(64)}];
+  const invoke=async(cmd,args)=>{
+    if(cmd==="native_staffing_inventory")return tags.map(m=>({...m,compatible:m.name!=="gemma3:1b"}));
+    if(cmd==="native_local_models")return structuredClone(tags);
+    if(cmd==="dream_sessions")return structuredClone(history);
+    if(cmd==="dream_recover")return args.jobId===a.summary.job_id?a.bundle:b.bundle;
+    throw Error("Unexpected command "+cmd);
+  };
+  return {tags,history,read,data,env:{invoke,store,readProfile:()=>worker}};
+}
+test("Preview is read-only, including empty inventory, no scores and First Breath",async()=>{
+  const {tags,env,data,history}=await office();
+  history.unshift({session_id:"fb1101",model:model.name});
+  tags.push({...model,name:"gemma3:1b"});
+  const p=await preview(env);
+  assert.equal(p.history.length,2);
+  assert.equal(p.models.length,3);
+  assert.equal(p.desks[0].reason,"Blind scoring required");
+  assert.ok(p.desks.every(d=>!d.next.pin));
+  tags.length=0;
+  assert.ok((await preview(env,{defaults:true})).desks.every(d=>!d.next.pin));
+  assert.equal(data.size,0);
+});
+test("Aptitude precedes defaults, locks and overrides persist, rollback is one replacement",async()=>{
+  const {env,data,read}=await office();
+  commit(await read(),[[2,2,1,1],[1,1,1,1]],env.store);
+  const initial=new Map(data);
+  const p=await preview(env,{defaults:true,edits:{1:{locked:true},2:{override:{name:other.name,digest:other.digest}}}});
+  assert.deepEqual(data,initial);
+  assert.equal(p.desks[0].next.pin.name,model.name);
+  assert.equal(p.desks[1].next.pin,null);
+  assert.equal(p.desks[2].next.pin.name,other.name);
+  assert.ok(p.desks.slice(3).every(d=>d.next.pin.name==="qwen3:4b"&&d.reason.includes("Untested")));
+  await apply(env,p);
+  const reboot={...env,store:{...env.store}};
+  assert.equal(deskDefault(reboot.store,"01").digest,model.digest);
+  assert.deepEqual(readRoster(reboot.store).current,p.desks.map(d=>d.next));
+  assert.equal((await preview(reboot,{defaults:true})).desks[1].next.pin,null);
+  assert.deepEqual(new Map([...data].filter(([k])=>k!==rosterKey)),initial);
+  await assert.rejects(apply(env,p),/changed/);
+  await apply(reboot,await preview(reboot,{rollback:true}));
+  assert.deepEqual(readRoster(env.store).current,p.saved.current);
+});
+test("Interrupted save, stale scores, forged plan and digest drift preserve entire prior roster",async()=>{
+  const {env,tags,data,read}=await office();
+  await apply(env,await preview(env,{defaults:true}));
+  const p=await preview(env);
+  const edit=propose(p,{edits:{0:{clear:true}}});
+  const before=new Map(data);
+  await assert.rejects(apply({...env,store:{...env.store,setItem(){throw Error("quota");}}},edit),/quota/);
+  const forged=structuredClone(edit);
+  forged.desks[3].next.pin=null;
+  await assert.rejects(apply(env,forged),/changed/);
+  tags[2]={...tags[2],digest:"f".repeat(64)};
+  await assert.rejects(apply(env,edit),/changed/);
+  assert.deepEqual(data,before);
+  tags[2]={...tags[2],digest:"c".repeat(64)};
+  commit(await read(),[[2,2,2,2],[1,1,1,1]],env.store);
+  await assert.rejects(apply(env,edit),/changed/);
+  assert.equal(data.get(rosterKey),before.get(rosterKey));
+});
+test("A score arriving during final tag verification invalidates apply",async()=>{
+  const {env,read,data}=await office(),rows=await read();
+  const plan=await preview(env,{defaults:true});
+  await assert.rejects(apply({...env,invoke:(cmd,args)=>{
+    if(cmd==="native_local_models")commit(rows,[[2,2,2,2],[1,1,1,1]],env.store);
+    return env.invoke(cmd,args);
+  }},plan),/changed/);
+  assert.ok(!data.has(rosterKey));
+});

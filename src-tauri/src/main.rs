@@ -76,6 +76,13 @@ async fn native_local_models() -> Result<Vec<Value>,String> {
 }
 
 #[tauri::command]
+async fn native_staffing_inventory(state:tauri::State<'_,OfficeState>) -> Result<Vec<Value>,String> {
+    state.working.working_epoch()?;
+    tauri::async_runtime::spawn_blocking(phimadaprime::local_runtime::staffing_inventory).await
+        .map_err(|_| "Staffing metadata check interrupted.")?
+}
+
+#[tauri::command]
 async fn native_residency(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>, job_id:String,
                           model:String,digest:String,load:bool)->Result<Value,String>{
     let admission=state.admission.clone();
@@ -435,7 +442,7 @@ fn main() {
         .manage(OfficeState::default())
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
-        .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_local_models,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
+        .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_local_models,native_staffing_inventory,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
             social_ipc::native_social_capacity,social_ipc::native_social_turn,
             native_job_cancel,native_residents,native_project_snapshot,native_set_working_office,native_create_document,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
