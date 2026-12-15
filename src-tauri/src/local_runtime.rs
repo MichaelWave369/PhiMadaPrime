@@ -52,8 +52,23 @@ impl Settings {
     }
 }
 
+// Tests exercise the real HTTP client against an ephemeral local fixture.
+// Nothing in the desktop build can supply a port, URL or transport override.
+#[cfg(test)]
+thread_local! {
+    pub(crate) static FIXTURE_PORT: std::cell::Cell<Option<u16>> = const { std::cell::Cell::new(None) };
+}
+
+fn loopback() -> std::borrow::Cow<'static, str> {
+    #[cfg(test)]
+    if let Some(port) = FIXTURE_PORT.with(|p| p.get()) {
+        return format!("http://127.0.0.1:{port}").into();
+    }
+    BASE.into()
+}
+
 pub fn inventory() -> Result<Vec<Value>, String> {
-    Ok(local_tags(BASE)?
+    Ok(local_tags(&loopback())?
         .into_iter()
         .filter(eligible)
         .map(|m| {
@@ -67,7 +82,7 @@ pub fn inventory() -> Result<Vec<Value>, String> {
 }
 
 fn checked_model(name: &str, digest: &str) -> Result<(), String> {
-    if !local_tags(BASE)?
+    if !local_tags(&loopback())?
         .iter()
         .any(|m| m.name == name && m.digest.eq_ignore_ascii_case(digest) && eligible(m))
     {
@@ -78,9 +93,9 @@ fn checked_model(name: &str, digest: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn check_completion(name: &str, digest: &str) -> Result<(), String> {
+pub(crate) fn check_completion(name: &str, digest: &str) -> Result<(), String> {
     checked_model(name, digest)?;
-    require_completion(BASE, name)
+    require_completion(&loopback(), name)
 }
 
 pub(super) fn require_completion(base: &str, name: &str) -> Result<(), String> {
@@ -260,7 +275,7 @@ async fn read_stream(
     mut emit: impl FnMut(String),
 ) -> Result<(Generation, Option<u64>), String> {
     let mut response = http
-        .post(format!("{BASE}/api/generate"))
+        .post(format!("{}/api/generate",loopback()))
         .json(body)
         .send()
         .await
@@ -372,7 +387,7 @@ pub fn generate(
         first_text_ms,
         provider_timing_ns: timing,
         generation_tokens_per_second: speed,
-        provider_reported_residency: resident_snapshot(BASE, &r.model, &s.digest),
+        provider_reported_residency: resident_snapshot(&loopback(), &r.model, &s.digest),
     });
     Ok(out)
 }

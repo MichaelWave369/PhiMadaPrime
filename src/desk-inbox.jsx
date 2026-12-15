@@ -168,6 +168,8 @@ export function InboxDialog({inbox,onVisit,profiles,readProfile}){
   const current=list.find(t=>t.id===selected)??list[0];
   return <dialog ref={dialog} className="inbox-dialog" aria-labelledby="inbox-heading" onCancel={e=>{e.preventDefault();inbox.close();}}>
     <header><div><small>Φ &nbsp; PRIVATE OFFICE &nbsp; / &nbsp; ON THIS PC</small><h2 id="inbox-heading">Task inbox</h2></div>
+      {!mission&&!shift&&!rehearsal&&<button type="button" disabled={inbox.busy}
+        onClick={clicked(()=>{preview(true);simulate("test");})}>First Breath</button>}
       {!rehearsal&&!shift&&<button disabled={inbox.busy} onClick={()=>preview(!mission)}>{mission?"Back to tasks":"Mission prep"}</button>}
       {!mission&&!rehearsal&&<button type="button" disabled={inbox.busy} onClick={clicked(()=>showShift(!shift))}>{shift?"Back to tasks":"Approved shift"}</button>}
       {!shift&&!rehearsal&&<button type="button" onClick={clicked(inbox.reload)} disabled={inbox.busy}>Refresh</button>}

@@ -3,7 +3,6 @@
 .team-open .brand-mark{font-size:43px}
 .team-open .top-metrics>div{padding:4px 12px}
 .team-open .top-metrics strong{font-size:17px}
-.team-open .feed-local .feed-light{background:#70ddb5}
 .team-open .main-area{padding:9px 16px 14px;background:radial-gradient(ellipse at 50% 20%,#362234,#120e19 78%)}
 .team-open .elevator-bar{margin:0 auto 4px;gap:8px}
 .team-open .elevator-bar small{display:none}
@@ -14,10 +13,10 @@
 .team-open .mission-open-button{padding:8px 12px}
 .team-open .sidebar{padding-top:16px;gap:13px}
 .team-open .banner-status{margin:4px auto 10px}
-.team-office,.team-open .elevator-bar,.team-open .banner-status{max-width:max(800px,calc((100dvh - 164px) * 4 / 3))}
+.team-office,.team-open .elevator-bar,.team-open .banner-status{max-width:max(700px,calc((100dvh - 222px) * 4 / 3))}
 .team-office{margin:0 auto 6px}
 .floor-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:#b59276 #211923}
-.team-stage{position:relative;isolation:isolate;container-type:inline-size;min-width:700px;aspect-ratio:4/3;color:#f6dfa6;user-select:none}
+.team-stage{position:relative;isolation:isolate;container-type:inline-size;aspect-ratio:4/3;color:#f6dfa6;user-select:none}
 .floor-art{display:block;width:100%;height:auto;pointer-events:none}
 .team-stage button{background:transparent;color:inherit;border:0;box-shadow:none;padding:0;border-radius:4px}
 .team-stage .team-console,.team-stage .team-arcade,

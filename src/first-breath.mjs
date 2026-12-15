@@ -22,6 +22,19 @@ export async function prepareTest(desk,worker,m,aptitude=false){
   return {desk,profile:await identity(desk,worker),role:worker.role,session:prefix(desk,aptitude)+crypto.randomUUID().slice(6),
     model:m.name,digest:m.digest,budget:{modelBytes:m.bytes,ramGib:4,vramGib:0}};
 }
+// Never show an approval for a stale model, session or inconsistent capacity.
+export function reviewPreview(test,reply){
+  const s=reply?.sample;
+  const pair=(free,total)=>Number.isSafeInteger(total)&&total>0&&Number.isSafeInteger(free)&&free>=0&&free<=total;
+  if(reply?.schema!=="phimada.first-breath.preview.v1"||reply.authority!=="none"||
+     reply.session!==test.session||reply.digest!==test.digest||reply.model!==test.model||
+     !Number.isInteger(reply.free_slots)||reply.free_slots<1||reply.free_slots>64||
+     s?.hold!==null||!pair(s.available,s.total)||!Number.isSafeInteger(s.required)||
+     s.required<test.budget.modelBytes||s.available<s.required||
+     !(s.gpu===null||(Array.isArray(s.gpu)&&s.gpu.length===2&&pair(...s.gpu))))
+    throw Error("Local checks could not be confirmed. Refresh models and preview again.");
+  return {test,sample:s,slots:reply.free_slots};
+}
 export function assess(test,summary,bundle,aptitude=false){
   const {role,model,session,digest,desk}=test;
   const r=bundle?.start?.data?.request,s=r?.settings,p=bundle?.finish?.data?.proposal;

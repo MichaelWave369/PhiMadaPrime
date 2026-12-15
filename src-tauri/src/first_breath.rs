@@ -63,6 +63,48 @@ impl Test {
     }
 }
 
+// An observation only. No admission, history reservation or generation.
+// The approved request still goes through the independent live checks below.
+pub fn preview(
+    root: &Path,
+    office: &WorkingOffice,
+    epoch: u64,
+    admission: &OfficeAdmission,
+    test: Test,
+    capacity: impl FnOnce(&Test) -> Result<crate::shift_resources::Sample, String>,
+) -> Result<serde_json::Value, String> {
+    dream_history::validate_request(&test.request()?)?;
+    let check_slot = || -> Result<(), String> {
+        if office.working_epoch()? != epoch {
+            return Err("Working Office changed. Open a fresh preview.".into());
+        }
+        if admission.status(root)?.active.is_some() {
+            return Err("Another job is using the local slot. Wait for it to finish.".into());
+        }
+        Ok(())
+    };
+    check_slot()?;
+    let history = dream_history::list(root, None)?;
+    if history.len() >= dream_history::MAX_JOBS {
+        return Err("Dream Desk history full.".into());
+    }
+    if history.iter().any(|row| row.session_id == test.session) {
+        return Err("Session already used. Inspect history.".into());
+    }
+    let sample = capacity(&test)?;
+    if let Some(reason) = sample.hold {
+        return Err(reason.into());
+    }
+    check_slot()?;
+    crate::local_runtime::check_completion(&test.model, &test.digest)?;
+    check_slot()?;
+    Ok(serde_json::json!({
+        "schema":"phimada.first-breath.preview.v1","session":test.session,
+        "model":test.model,"digest":test.digest,"sample":sample,
+        "free_slots":dream_history::MAX_JOBS-history.len(),"authority":"none"
+    }))
+}
+
 pub fn probe(
     root: &Path,
     office: &WorkingOffice,
@@ -83,6 +125,12 @@ pub fn probe(
                 return Err("Office changed.".into());
             }
             capacity(&test)?;
+            if revoked() {
+                return Err("Office changed.".into());
+            }
+            // An alias can change after preview. Refuse incompatible models
+            // before spending a history slot. Generation rechecks identity.
+            crate::local_runtime::check_completion(&test.model, &test.digest)?;
             if revoked() {
                 return Err("Office changed.".into());
             }
@@ -195,3 +243,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "first_breath_http_tests.rs"]
+mod http_tests;

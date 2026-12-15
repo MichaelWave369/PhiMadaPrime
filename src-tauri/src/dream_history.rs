@@ -8,7 +8,7 @@ use std::{fs, path::{Path, PathBuf}, time::{SystemTime, UNIX_EPOCH}};
 
 const DIR: &str = "dream-desk-v1";
 const VERSION: &str = "phimada.dream-desk.history.v1";
-const MAX_JOBS: usize = 64;
+pub(crate) const MAX_JOBS: usize = 64;
 const MAX_RESULT: usize = 1_100_000;
 const MAX_REQUEST: usize = 64 * 1024;
 type Res<T> = Result<T, String>;
@@ -94,7 +94,7 @@ fn valid_id(id:&str)->bool {
     id.len()==36 && id.bytes().enumerate().all(|(i,c)|
         if [8,13,18,23].contains(&i) { c==b'-' } else { c.is_ascii_digit() || (b'a'..=b'f').contains(&c) })
 }
-fn validate_request(r:&Request)->Res<()> {
+pub(crate) fn validate_request(r:&Request)->Res<()> {
     if !valid_id(&r.session_id) || r.model.is_empty() || r.model.len()>160 || r.model.chars().any(char::is_control) {
         return Err("Dream Desk session or installed model identifier refused.".into());
     }
