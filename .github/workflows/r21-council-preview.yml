@@ -7,6 +7,8 @@ on:
       - 'src/**'
       - 'scripts/r21_preview_council_browser.mjs'
       - 'scripts/office-native-ui-smoke.mjs'
+      - 'scripts/private-office-smoke.mjs'
+      - 'scripts/first-breath-smoke.mjs'
       - 'scripts/ori-desk-smoke.mjs'
       - 'scripts/round-table-smoke.mjs'
       - 'scripts/workforce-desk-smoke.mjs'
@@ -27,6 +29,8 @@ on:
       - 'src/**'
       - 'scripts/r21_preview_council_browser.mjs'
       - 'scripts/office-native-ui-smoke.mjs'
+      - 'scripts/private-office-smoke.mjs'
+      - 'scripts/first-breath-smoke.mjs'
       - 'scripts/ori-desk-smoke.mjs'
       - 'scripts/round-table-smoke.mjs'
       - 'scripts/workforce-desk-smoke.mjs'
@@ -84,6 +88,10 @@ jobs:
         run: node scripts/cognitive-foundry-smoke.mjs
       - name: Check native Office IPC UI and public isolation using mock IPC
         run: node scripts/office-native-ui-smoke.mjs
+      - name: Check private staffing, office handoffs and First Breath with mocked IPC
+        run: |
+          node scripts/private-office-smoke.mjs
+          node scripts/first-breath-smoke.mjs
       - name: Launch loopback-only production Vite preview
         shell: bash
         run: |
