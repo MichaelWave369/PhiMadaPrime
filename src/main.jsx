@@ -9,6 +9,8 @@ import { fetchRepoSignals, signalsFresh } from "./signals.mjs";
 import { ChiefOfStaff, SignalInspector, WingRibbon } from "./office-parts.jsx";
 import { MissionBoard } from "./mission-board.jsx";
 import { RepoNervePanel } from "./reponerve.jsx";
+import {PhiStream} from "./phistream.jsx";
+import {TowerIcon,TowerStudio} from "./tower-studio.jsx";
 import { XiRoomDesk } from "./xi-room.jsx";
 import {useDeskInbox,InboxDialog} from "./desk-inbox.jsx";
 import {FoundryScene} from "./foundry-floor.jsx";
@@ -40,10 +42,11 @@ import "./scheduler.css";
 import "./evidence-bay.css";
 import "./browser-evidence.css";
 import "./team-floor.css";
+import "./tower-studio.css";
 
 // Set at Vite build time. Empty local builds must never pretend to be deployed.
 const PUBLIC_BUILD_SHA = __PHIMADA_BUILD_SHA__;
-const TABS = ["Directory", "Signals", "Coverage", "Contracts", "Missions", "RepoNerve", "Φ World", "ThinkTank", "Xi-Room"];
+const TABS = ["Directory", "Signals", "Coverage", "Contracts", "Missions", "RepoNerve", "Φ World", "ThinkTank", "Xi-Room", "PhiStream"];
 function deriveState(repo, report, cohort) {
   if (!repo) return { label: "AVAILABLE", kind: "empty" };
   if (repo.exampleOnly) return { label: "EXAMPLE", kind: "example" };
@@ -220,6 +223,7 @@ function App() {
     setDeskBrief({...assignment,revision:office.revision,visit:crypto.randomUUID()});
     setActiveTab("ThinkTank");setBoardOpen(false);
   }
+  const towerScene=["Xi-Room","RepoNerve","Missions"].includes(activeTab);
   const floorVisible = ["Directory","Signals","Coverage","Contracts"].includes(activeTab);
   useEffect(() => {if(activeTab!=="ThinkTank")setDeskBrief(null);},[activeTab]);
   const [selectedId, setSelectedId] = useState(null);
@@ -501,13 +505,13 @@ function App() {
   }
   useEffect(() => {
     function keypress(e) {
-      if (document.querySelector(".worker-card[open],.inbox-dialog[open]") || selected || boardOpen || activeTab === "Φ World" || activeTab === "ThinkTank" || activeTab === "Xi-Room" || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (document.querySelector(".worker-card[open],.inbox-dialog[open]") || selected || boardOpen || !floorVisible || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
       if (e.key === "ArrowRight" && activeFloor < floors) setFloor(f => Math.min(floors, f + 1));
       if (e.key === "ArrowLeft" && activeFloor > 1) setFloor(f => Math.max(1, f - 1));
     }
     window.addEventListener("keydown", keypress);
     return () => window.removeEventListener("keydown", keypress);
-  }, [selected, boardOpen, activeTab, activeFloor, floors]);
+  }, [selected, boardOpen, floorVisible, activeFloor, floors]);
   const banner = (
           <div className="banner-status" role="status" aria-live="polite">
             <span className={catalogState === "live" ? "status-dot-live" : "status-dot-muted"} />
@@ -523,7 +527,7 @@ function App() {
               catalogState === "local" ? "Local Office · Example projects until you load the public GitHub catalog." :
               catalogState === "loading" ? "Checking the public GitHub directory…" :
               "GitHub inventory unavailable. Curated examples only; no live statuses."}
-            <span className="help-key">← → to change floors</span>
+            {floorVisible&&!boardOpen&&<span className="help-key">← → to change floors</span>}
           </div>
   );
   return (
@@ -557,7 +561,7 @@ function App() {
               className={activeTab === tab ? "selected" : ""} onClick={() => {
                 setActiveTab(tab);
                 setBoardOpen(tab === "Missions");
-              }}>{tab}</button>)}
+              }}><TowerIcon tab={tab}/>{tab}</button>)}
           </nav>
           {activeTab === "Directory" ? <>
             <label className="search-label" htmlFor="fleet-search">FIND A REPOSITORY</label>
@@ -600,7 +604,13 @@ function App() {
               <p>Explore forbidden operations, resource pressure, and audit evidence without live model calls.</p>
               <small>Isolated browser simulation. Nothing dispatched, authorized or merged.</small>
             </div>
-          </> : activeTab === "Xi-Room" ? <div className="signal-feed"><h3>Xi-Room</h3><p>Offline synthetic preview. No real room access.</p></div> : activeTab === "ThinkTank" && nativeOffice ? <OfficeMonitor/> : activeTab === "ThinkTank" ? <>
+          </> : activeTab === "PhiStream" ? (
+            <div className="signal-feed ps-side">
+              <h3>PhiStream</h3>
+              <p>Explore one layer at a time, then compare saved memory readings.</p>
+              <small>Local review only. Opening this room never starts inference or probes hardware.</small>
+            </div>
+          ) : activeTab === "Xi-Room" ? <div className="signal-feed"><h3>Xi-Room</h3><p>Offline synthetic preview. No real room access.</p></div> : activeTab === "ThinkTank" && nativeOffice ? <OfficeMonitor/> : activeTab === "ThinkTank" ? <>
             <div className="signal-feed">
               <h3>Φ ThinkTank</h3>
               <p>Core operators, separate Ori Council, PhiBots, repo evidence and local review.</p>
@@ -683,28 +693,30 @@ function App() {
               Local report imports are session-only. No automatic job dispatch or completed-product claims.</small>
           </div>
         </aside>
-        <main className="main-area">
+        <main className="main-area" data-tower={towerScene||activeTab==="PhiStream"?activeTab:undefined}>
           <div className="elevator-bar">
             <div><small>ΦMADA PRIME / VIRTUAL OFFICE</small>
-              <h1>{activeTab === "Xi-Room" ? "Φ Xi-Room Desk" : activeTab === "RepoNerve" ? "Φ RepoNerve · Fleet Observations" : activeTab === "ThinkTank" ? "Φ The ThinkTank" : activeTab === "Φ World" ? "Φ World · Trust Gauntlet" : boardOpen ? "Fleet Mission Board" : "Deck " + String(activeFloor).padStart(2, "0")}
-                {!boardOpen && activeTab !== "Φ World" && activeTab !== "ThinkTank" && activeTab !== "Xi-Room" && <span> · {currentFloor.title}</span>}</h1>
+              <h1>{activeTab === "PhiStream" ? "Φ PhiStream" : activeTab === "Xi-Room" ? "Φ Xi-Room Desk" : activeTab === "RepoNerve" ? "Φ RepoNerve · Fleet Observations" : activeTab === "ThinkTank" ? "Φ The ThinkTank" : activeTab === "Φ World" ? "Φ World · Trust Gauntlet" : boardOpen ? "Fleet Mission Board" : "Deck " + String(activeFloor).padStart(2, "0")}
+                {!boardOpen && floorVisible && <span> · {currentFloor.title}</span>}</h1>
             </div>
             <div className="mission-top-actions">
               <button type="button" className="mission-open-button"
                 onClick={() => { setBoardOpen(open => !open); setActiveTab(boardOpen ? "Directory" : "Missions"); }}>
                 {boardOpen ? "← Return to desks" : "✦ Mission Board (" + taskCount + ")"}
               </button>
-            <div className="elevator-controls" aria-label="Floor elevator">
+            {floorVisible&&<div className="elevator-controls" aria-label="Floor elevator">
               <button type="button" onClick={() => setFloor(Math.max(1, activeFloor - 1))}
-                disabled={activeFloor <= 1 || boardOpen || activeTab === "Φ World" || activeTab === "ThinkTank" || activeTab === "Xi-Room"} aria-label="Previous floor">↑</button>
+                disabled={activeFloor <= 1 || boardOpen} aria-label="Previous floor">↑</button>
               <span>FLOOR {activeFloor} / {floors}</span>
               <button type="button" onClick={() => setFloor(Math.min(floors, activeFloor + 1))}
-                disabled={activeFloor >= floors || boardOpen || activeTab === "Φ World" || activeTab === "ThinkTank" || activeTab === "Xi-Room"} aria-label="Next floor">↓</button>
-            </div>
+                disabled={activeFloor >= floors || boardOpen} aria-label="Next floor">↓</button>
+            </div>}
             </div>
           </div>
           {(!floorVisible||boardOpen)&&banner}
-          {activeTab === "Xi-Room" ? <XiRoomDesk /> : activeTab === "RepoNerve" ? <RepoNervePanel catalog={rows} catalogState={catalogState} /> :
+          {towerScene&&<TowerStudio room={activeTab} light={bayLight} onLight={setBayLight}/>}
+          {activeTab === "PhiStream" ? <PhiStream light={bayLight} onLight={setBayLight}/> :
+            activeTab === "Xi-Room" ? <XiRoomDesk /> : activeTab === "RepoNerve" ? <RepoNervePanel catalog={rows} catalogState={catalogState} /> :
             activeTab === "Φ World" ? <WorldHub onReview={()=>{
               if(!nativeOffice||!office.enabled)return;
               setDeskBrief({room:"cognitive-foundry",visit:crypto.randomUUID()});
@@ -737,7 +749,7 @@ function App() {
               onVisit={jumpToRepo}
               onClose={() => { setBoardOpen(false); setActiveTab("Directory"); }} /> :
             <>
-              <TeamFloor light={bayLight} onLight={setBayLight} radio={radio} setRadio={setRadio} onTable={()=>{
+              <TeamFloor section={activeTab} light={bayLight} onLight={setBayLight} radio={radio} setRadio={setRadio} onTable={()=>{
                 if(!nativeOffice)return;
                 setDeskBrief({room:"round-table",visit:crypto.randomUUID()});
                 setActiveTab("ThinkTank");setBoardOpen(false);
