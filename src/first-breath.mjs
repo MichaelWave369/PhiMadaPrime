@@ -53,10 +53,15 @@ export function assess(test,summary,bundle,aptitude=false){
   return {status,session,profile:test.profile,job:record.jobId,finish:record.digest,
     at:summary.requested_unix_ms,model,digest,stats:metrics(p.runtime,test)};
 }
-export async function dashboard(profiles,m,history,recover,aptitude=false){
+export async function dashboard(profiles,model,history,recover,aptitude=false){
   const rows=[];
   for(const [i,worker] of profiles.entries()){
     const desk=i+1;
+    const m=Array.isArray(model)?model[i]:model;
+    if(!m){
+      rows.push({desk,worker:worker.name,role:worker.role,status:"Unavailable"});
+      continue;
+    }
     const recent=history.find(h=>h.session_id.startsWith(prefix(desk,aptitude))&&h.model===m.name);
     let result={status:"Untested"};
     if(recent){

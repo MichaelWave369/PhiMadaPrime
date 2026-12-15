@@ -24,7 +24,9 @@ Leave external networking disconnected and allow local loopback. Start from the 
 ## 3 · Preflight without generation
 
 1. Turn on **Working Office** and open **Task inbox → First Breath**. Opening this screen never generates text. The original Mission prep route remains available.
-2. Select **Check local Ollama**. Choose an installed local text model and **01 · Chief Architect** by desk number. The desk’s saved name can differ. Check the model name and digest. Keep enough room in the shared 64-request history. Never delete records to free a slot.
+2. If you already applied a [private roster](private-office.md), select **Check saved roster**. This checks all twelve saved fingerprints and replays matching First Breath history. It selects the first compatible untested desk. Choose any assigned desk to see its saved SHA-256 and selection basis. Resolve missing tags, changed digests and unsupported models in Auto-Assign Brain Models. A lock protects staffing edits and does not approve a test. A roster change invalidates an open preview.
+
+   For manual selection, choose **Check local Ollama** (or **Choose a model manually** from the roster). Choose an installed local text model and **01 · Chief Architect** by desk number. The desk’s saved name can differ. Check the model name and digest. Keep enough room in the shared 64-request history. Never delete records to free a slot.
 3. Choose **Preview desk test**. Preview checks the office session, job slot, history, selected model identity, Ollama completion support and RAM estimate. It queries local metadata without starting generation. An idle slot and free memory can change. GPU memory is informational.
 4. Choose **Discard preview**. Confirm history and the task inbox are unchanged. Stop here if this visit is for inspection only.
 
