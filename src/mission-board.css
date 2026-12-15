@@ -110,6 +110,7 @@
 .one-repo-lane{margin:18px 0;padding:18px;border:1px solid #b48c5a;
   border-radius:9px;background:linear-gradient(140deg,#283240,#242233);
   box-shadow:0 5px 18px #0004;color:#e9e6e5}
+.one-repo-lane input[type="file"]{max-width:100%;min-width:0}
 .one-repo-lane-title{display:flex;justify-content:space-between;align-items:flex-start;
   gap:12px;flex-wrap:wrap}
 .one-repo-lane-title small{color:#a7cdeb;font:10px monospace;letter-spacing:.12em}

@@ -126,7 +126,7 @@ function Personnel({profiles,scenes,onOpen,working,inbox}){
   </div>;
 }
 
-export function TeamFloor({light,onLight,radio,setRadio,onTable,wing,hasPlan,inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
+export function TeamFloor({section,light,onLight,radio,setRadio,onTable,wing,hasPlan,inbox,stations,working,floor,signals,onBrief,onRoom,renderProject}){
   const [profiles,setProfiles]=useState(()=>Array.from({length:12},(_,i)=>readProfile(i+1)));
   const [active,setActive]=useState(null);
   const [theme,setTheme]=useState(initialTheme);
@@ -190,7 +190,8 @@ export function TeamFloor({light,onLight,radio,setRadio,onTable,wing,hasPlan,inb
       <div data-still={still||active!==null} data-light={light} className={"team-stage"+(people?" worker-labels":"")}>
         <img className="floor-art" src={floorArt} alt="" width="1152" height="864" draggable="false"/>
         <ConsoleArt/>
-        <Marquee light={light} value={serial(floor)}/>
+        <Marquee light={light} value={serial(floor)}
+          title={section&&section!=="Directory"?section.toUpperCase():undefined}/>
         <div className="break-sign" aria-hidden="true">COFFEE</div>
         <button type="button" className="team-console" onClick={()=>onRoom("ThinkTank")} aria-label="Open ThinkTank from the central console">
           <span>ThinkTank</span>
