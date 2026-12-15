@@ -112,7 +112,8 @@ try{
   assert.equal(await publicPage.getByRole("button",{name:"Model Foundry"}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Monday Local",exact:true}).count(),0);
   assert.equal(await publicPage.getByRole("button",{name:"Personality Lab",exact:true}).count(),0);
-  for(const name of ["ΦEpisteme","Project review","Cognitive Foundry"]){
+  const offices=["Mikey’s office","Relay’s office","Ori’s office","Astra’s office"];
+  for(const name of ["ΦEpisteme","Project review","Cognitive Foundry",...offices]){
     assert.equal(await publicPage.getByRole("button",{name,exact:true}).count(),0);
   }
   assert.equal(await publicPage.getByRole("switch",{name:"Working Office"}).count(),0);
@@ -489,7 +490,10 @@ try{
   assert.equal((await callsTo("native_set_working_office")).length,0);
   await toggle.click();
   await room("ThinkTank").click();
-  assert.equal(await rooms.getByRole("button").count(),23);
+  const workingRooms=[...local,...fleet,...offices];
+  assert.equal(await rooms.getByRole("button").count(),workingRooms.length);
+  for(const name of workingRooms)assert.ok(await room(name).isVisible(),name);
+  await assertRoomLabelsFit(native,[1440,1000,600]);
   await native.locator(".tt-persona").filter({hasText:"Gaia"}).click();
   await native.getByLabel("Brief for Gaia").fill("Fixture completed");
   await button("Open in Dream Desk").click();
@@ -558,7 +562,8 @@ try{
   await native.reload();
   await native.getByRole("button",{name:"ThinkTank",exact:true}).first().click();
   assert.equal(await toggle.getAttribute("aria-checked"),"false");
-  assert.equal(await rooms.getByRole("button").count(),23);
+  assert.equal(await rooms.getByRole("button").count(),local.length+fleet.length);
+  for(const name of offices)assert.equal(await room(name).count(),0,name);
   assert.equal((await callsTo("native_create_document")).length,0);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
