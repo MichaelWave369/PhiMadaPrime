@@ -1,0 +1,117 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv=Content-Security-Policy content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>First local day · ΦMada Prime</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+html{background:#171421;color-scheme:dark}
+body{margin:auto;width:min(94%,1050px);padding:24px 0 52px;color:#f7e8dd;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header,footer,nav,.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header,footer,small,output{font:700 14px/1.5 monospace;color:#ffd78f}
+header{border-bottom:1px solid #936751;padding:2px 0 16px;letter-spacing:.04em}
+h1,h2{font:clamp(38px,6vw,60px)/1.1 Georgia;color:#ffe1aa;margin:22px 0 6px}
+h2{font-size:26px;margin:0 0 10px}
+nav{justify-content:start;margin:20px 0 12px}
+a,.good{color:#94eed8;text-underline-offset:4px}
+button,input,select{font:inherit;max-width:100%;cursor:pointer}
+button,select,.get{padding:8px 16px;border:1px solid #b393ae;background:#372841;color:#fff1e2;border-radius:5px}
+[aria-pressed=true],.get{background:#ffce89;color:#301c20;border-color:#ffe9bc}
+.get{display:inline-block;text-decoration:none;font-weight:bold;margin-right:12px}
+:focus-visible{outline:3px solid #7cffda;outline-offset:3px}
+section{background:linear-gradient(150deg,#412938,#242033 58%);border:1px solid #956b77;border-top:4px solid #da9f69;border-radius:8px;padding:clamp(12px,3vw,26px)}
+p{margin:9px 0 15px;color:#e7d7d4}
+label{display:grid;grid-template-columns:1fr 35%;gap:14px;align-items:center;margin:8px 0;padding:13px;background:#1c1928;border:1px solid #574860;border-radius:6px}
+b,code,output{display:block}
+b{color:#ffdfa7}
+code{color:#d5c8d9;font:14px/1.48 monospace;margin:5px 0}
+output{margin-top:5px}
+.bad{color:#ff9d9d}
+footer{margin:18px 0}
+#live{margin-top:23px}
+@media(max-width:700px){label{grid-template-columns:1fr}nav{gap:6px}button{padding:8px}label{gap:6px}}
+</style>
+<header><span>Φ &nbsp; PHI369 LABS &nbsp; / &nbsp; WAVELAB</span><a href="https://github.com/MichaelWave369/PhiMadaPrime/pull/130">PR #130 · v0.30.1</a></header>
+<main>
+<h1>First local day</h1>
+<p>Use a disposable Windows profile. Leave projects closed and start with one desk.</p>
+<nav aria-label="Checklist sections"><button aria-pressed=true aria-controls=build>01 &nbsp; Build</button><button aria-pressed=false aria-controls=office>02 &nbsp; Office</button><button aria-pressed=false aria-controls=test>03 &nbsp; Desk test</button></nav>
+<noscript>Open this file in a browser with JavaScript to check your files.</noscript>
+<section id=build>
+<div class=bar><h2>Verify the Windows build</h2><small>UNSIGNED &nbsp; / &nbsp; x64</small></div>
+<p><a class=get href="https://github.com/MichaelWave369/PhiMadaPrime/actions/runs/49505488304/artifacts/16862857022">Download ZIP ↓</a><a href="https://github.com/MichaelWave369/PhiMadaPrime/actions/runs/49505488304">Build record</a></p>
+<p>Sign in to GitHub and download before December 29, 2026 at 01:23 Pacific time. Several builds share this version number. These SHA-256 values identify the exact build from #130. Files stay in your browser.</p>
+<p>Keep your previous installer and verify your closed-app backup of both profiles. Check the ZIP before extraction, then check the witness and the installer under <code>src-tauri\target\release\bundle\nsis</code>. Follow the <a href="https://github.com/MichaelWave369/PhiMadaPrime/blob/5d450be01bb470ff79bfcfdb764604b083e9988f/docs/working-office.md#identify-the-candidate-independently">independent checks</a> before installing. Stop on any mismatch or unexplained warning.</p>
+<small>REVIEWED PR HEAD</small><code>077fcee2c857c39adeb564f29321c779d19efabc</code>
+<div id=before></div>
+<p>After installation use the app and worker from the installed folder. The standalone app in the ZIP has a different hash. A match confirms identical bytes only.</p>
+<div id=after></div><output id=status></output></section>
+<section id=office hidden>
+<h2>Walk the office</h2>
+<p>Disconnect external networking, keep local loopback available and leave the public catalog closed. Check each view at your usual Windows scaling.</p>
+<div id=tour></div></section>
+<section id=test hidden>
+<h2>Preview one desk</h2>
+<p>Open Working Office → Task inbox → First Breath. The preview checks local metadata without generating text. A saved roster is optional.</p>
+<div id=preview></div>
+<div id=live><h2>Optional live test</h2>
+<p>Only with your approval. If the result differs, preserve the records and stop before retrying.</p></div></section>
+<footer><a href="https://github.com/MichaelWave369/PhiMadaPrime/blob/5d450be01bb470ff79bfcfdb764604b083e9988f/docs/first-local-day.md">One-desk walkthrough</a><a href="https://github.com/MichaelWave369/PhiMadaPrime/blob/5d450be01bb470ff79bfcfdb764604b083e9988f/docs/private-office.md">Staffing guide</a><a href="https://github.com/MichaelWave369/PhiMadaPrime/blob/5d450be01bb470ff79bfcfdb764604b083e9988f/docs/working-office.md#independent-wavelab-acceptance">Nine field checks</a></footer>
+<div class=bar><span>Keep results private. Save before closing.</span><button id=save>Save local results</button></div>
+<output id=count></output></main>
+<script>
+const el=id=>document.getElementById(id),checks=[],hashes=[];
+const buttons=document.querySelectorAll("nav button");
+for(const b of buttons)b.onclick=()=>{
+ for(const n of buttons){
+  n.setAttribute('aria-pressed',n===b);
+  el(n.getAttribute('aria-controls')).hidden=n!==b;
+ }
+};
+function updateFiles(){
+ const ok=hashes.filter(v=>v.status==='Match').length;
+ el('status').textContent=ok+' of 5 hashes matched'+(hashes.some(v=>v.status==='Mismatch')?' · Stop and verify the source.':'');
+}
+for(const [i,[name,hash]] of [["Windows ZIP", "f1ee117897e315cc7006ad6722e63ed3c5169ca50681ca4ef17b247fe91964ee"], ["windows-installer-witness.json", "c0aa607776e1f305cee0844c8050bb0d3794d56bfc6f0be859cdd5fa3dce98c8"], ["PhiMadaPrime_0.30.1_x64-setup.exe", "d491d196e1d2654379612b7478009a3bf4757c2e173109342fdede27812ea23f"], ["Installed PhiMadaPrime.exe", "3b2bd5f5066bd10a5e32cd4f5767776bad62986b28c36820f5ecbea62cd7d4af"], ["Installed foundry-worker.exe", "f7d26374e3a06bd24af18dcab2148f9cf0a6cb85ad38650eb05150fa64250499"]].entries()){
+ const l=document.createElement('label');el(i<3?'before':'after').append(l);
+ l.innerHTML='<span><b>'+(i+1)+' · '+name+'</b><code>'+hash+'</code></span><span><input type=file aria-label="'+name+'"><output>No file chosen</output></span>';
+ const f=l.querySelector('input'),o=l.querySelector('output');
+ const h={name,expected:hash,status:'Unchecked'};hashes.push(h);
+ const set=(text,css='')=>{h.status=o.textContent=text;o.className=css;updateFiles()};
+ let gen=0;
+ f.onchange=async()=>{
+  const key=++gen,file=f.files[0];
+  if(!file)return set('Unchecked');
+  if(file.size>180000000)return set('Too large to check','bad');
+  set('Checking…');
+  try{
+   const d=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');
+   if(key===gen)d===hash?set('Match','good'):set('Mismatch','bad');
+  }catch{if(key===gen)set('Unavailable · verify in Windows','bad')}
+ }
+}
+updateFiles();
+function add(id,title,tip){
+ const row=document.createElement('label');el(id).append(row);
+ row.innerHTML='<span><b>'+title+'</b>'+tip+'</span><select aria-label="'+title+'"><option>Unchecked</option><option>Observed</option><option>Issue</option><option>Skipped</option></select>';
+ const sel=row.querySelector('select');checks.push([title,sel]);sel.onchange=refresh
+}
+add('tour','Directory','Working Office starts off. Fit shows twelve desks. Change zoom and open a worker with the keyboard.');
+add('tour','Signals · Coverage · Contracts','Check each title and the twelve figures. Try changing light, pausing and resuming.');
+add('tour','Missions · RepoNerve','Check the planning board and patch panel. Leave file imports closed.');
+add('tour','Φ World','Visit Trust Gauntlet, Neighborhood, ΦFoundry and Director Mode. The world runs as a simulation.');
+add('tour','ThinkTank','Check Dream Desk and Round Table. Turn on Working Office and show fleet rooms. Look for Mikey, Relay, Ori and Astra. These offices use manual file exchange.');
+add('tour','Xi-Room · PhiStream','Leave the receiver offline. Find PhiStream on its right and step through the simulated layers.');
+add('preview','Check saved roster','If already assigned, match the selected desk, model and digest to the saved assignment. Resolve any hold before continuing.');
+add('preview','Check local Ollama','For manual selection choose a compatible local text model and desk 01. Verify the model name and digest.');
+add('preview','Preview desk test','Look for text completion, an idle slot, free history and sufficient RAM. Stop on any hold.');
+add('preview','Discard preview','Leave consent unchecked. Confirm history, inbox and staffing stayed unchanged. You can finish here.');
+add('live','Run one live test','Preview again and check the prompt. Approve once. For desk 01 expect the exact FB-… marker followed by a space and 10.');
+add('live','Review the receipt','Match job, raw reply, normal stop and model digest in Dream Desk. One answer only checks this example.');
+add('live','Restart twice','Check Working Office starts off each time. Reopen the same model’s test history. Expect one added request and no new task.');
+function results(){return checks.map(([step,e])=>({step,status:e.value}))}
+function refresh(){const r=results();el('count').textContent=r.filter(x=>x.status==='Observed').length+' of '+r.length+' observed · '+r.filter(x=>x.status==='Issue').length+' issues · Field review pending'}
+refresh();
+el('save').onclick=()=>{
+ const report={version:'0.30.1',head:'077fcee2c857c39adeb564f29321c779d19efabc',run:'https://github.com/MichaelWave369/PhiMadaPrime/actions/runs/49505488304',tree:'afc193589abb0d087fb3934aed5a0fc147aded0e',fieldAccepted:false,hashes,observations:results()};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.download='WaveLab-PR130-local-observations.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2300)
+}
+</script></html>
