@@ -1,3 +1,4 @@
+import {deskDefault} from "./staffing.mjs";
 import React,{useEffect,useState} from "react";
 import {Channel,invoke,isTauri} from "@tauri-apps/api/core";
 import {AttachEvidence} from "./desk-inbox.jsx";
@@ -55,7 +56,7 @@ export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
     try {const rows=await invoke("dream_sessions");if(!Array.isArray(rows))throw Error("Local history unavailable.");setHistory(rows);setHistoryError("");}
     catch(e){setHistoryError(String(e));}
   }
-  useEffect(()=>{void reloadHistory();void refresh(defaults);},[]);
+  useEffect(()=>{void reloadHistory();void refresh((!import.meta.env.VITE_PUBLIC_PAGES&&assignment?.desk?deskDefault(localStorage,assignment.desk):null)??defaults);},[]);
   async function continueWith(jobId){
     setBusy(true);
     try{

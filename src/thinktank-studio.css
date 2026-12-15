@@ -175,3 +175,8 @@
   .tt-valley .tt-grid-brief h4{font-size:20px}
   .tt-valley .tt-portrait span{font-size:10px}
 }
+.tt-valley .office-wing{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:16px}
+.tt-valley .office-wing button{display:grid;justify-items:center;min-width:0;background:#38212a;color:#ffdda6;padding:6px}
+.tt-valley .office-wing button[aria-current]{border-color:#92ffdb;color:#92ffdb;background:#173738}
+.tt-valley .office-wing .sv-bay{position:static;width:100%;height:auto;max-width:130px}
+@media(max-width:680px){.tt-valley .office-wing{grid-template-columns:repeat(2,minmax(0,1fr))}}

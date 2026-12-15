@@ -81,6 +81,17 @@ pub fn inventory() -> Result<Vec<Value>, String> {
         .collect())
 }
 
+// Metadata only. Tags can omit capabilities, so never infer text support from a name.
+pub fn staffing_inventory() -> Result<Vec<Value>, String> {
+    let mut rows = inventory()?;
+    for row in &mut rows {
+        let name = row["name"].as_str().ok_or("Missing local model name.")?;
+        let compatible = require_completion(&loopback(), name).is_ok();
+        row["compatible"] = json!(compatible);
+    }
+    Ok(rows)
+}
+
 fn checked_model(name: &str, digest: &str) -> Result<(), String> {
     if !local_tags(&loopback())?
         .iter()
