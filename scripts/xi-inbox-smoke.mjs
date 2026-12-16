@@ -76,8 +76,19 @@ try{
   await page.getByLabel("Saved XI inbox head").fill("e".repeat(64));
   await click("Verify saved inbox head");await page.getByText(/XI inbox refused/).waitFor();
   assert.equal(board.head,saved);
+  const ipcBefore=calls.length, stateBefore=JSON.stringify(board);
+  await page.getByText("Addressed Seat · synthetic rehearsal",{exact:true}).click();
+  assert.equal(await page.getByRole("list",{name:"Synthetic address outcomes"}).count(),0);
+  await click("Run synthetic address review");
+  await status("Synthetic address review complete. Nothing was routed.");
+  assert.equal(await page.getByRole("list",{name:"Synthetic address outcomes"}).getByRole("listitem").count(),22);
+  await status("Row 13 · Conflicting source ID");
+  await status("Row 10 · Self echo refused");
+  assert.equal(calls.length,ipcBefore);
+  assert.equal(JSON.stringify(board),stateBefore);
   await enable();
   await page.getByText("Permanent Inbox · synthetic only",{exact:true}).waitFor({state:"detached"});
+  await page.getByText("Addressed Seat · synthetic rehearsal",{exact:true}).waitFor({state:"detached"});
   assert.deepEqual(problems,[]);
   console.log("XI01 built UI passed: manual synthetic load, inert text, transitions, replay, pin refusal, Office off.");
 }finally{await browser.close();}

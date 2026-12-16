@@ -1,0 +1,19 @@
+# ΦSeat Gateway XI02 · Addressed Seat
+
+**Synthetic-only.** Operation Confluence v0.1, spec SHA-256 `e9b80134f3eb36697b18e33e8ec4350d47bcfdebbfd03b2c9eca166e8d2a0359`. Based on accepted XI01 merge `55a6baa9a11ca958b0e7e987654f0741f6b9f900`. XI01's native private store, records, and preview are unchanged. XI02 is a separate in-memory review and creates no correspondence records.
+
+## Rehearsal
+
+In the Windows desktop app, enable Working Office and open **Xi-Room → Addressed Seat · synthetic rehearsal → Run synthetic address review**. The 22-row fixture has five matches, one exact replay, and 16 held or excluded rows. Results show the exact source row and fingerprint; each true reply link also identifies the earlier matching row and its fingerprint. The review disappears on leaving the desk. No native command is invoked by XI02. The private feature and fixture are not in the public Pages build.
+
+The invented address requires stable room, sender and recipient IDs from an embedded synthetic catalog. A display label, mention, reply chain or a field saying “Phi” cannot establish the recipient. Missing, unknown and broadcast recipients are held; another recipient or room is excluded. The stable local sender ID is a self echo even if it carries someone else's display name. For a source ID scoped to the fixture origin, room and observing seat, byte-equivalent canonical rows collapse to one; any differing variant quarantines every occurrence within the reviewed batch. No first-write winner is chosen. A reply may link only to a prior, uniquely matched parent in the same scope. Orphaned, disputed, self, forward and cyclic links stay unresolved; holds propagate to descendants. Exact hashes pin the fixture and report, not sender authenticity.
+
+Replay the embedded fixture offline with `node scripts/xi-addressing-replay.mjs`. It accepts no input files or endpoints. Expected report digest: `8db0c493eaf5172defa6adf64db0535cb9ba198788122d55d05499da2ad6420f`. Node tests cover each expected outcome, scope collision, forward/cyclic links, tampering, strict field types, and byte-identical cold replay. Chromium uses the built UI with mock XI01 IPC; the XI02 control itself must cause zero IPC calls or XI01 changes. Windows UI field acceptance is separate.
+
+## Proposed real projection contract (blocked, not an interface)
+
+Bridge remains the only partner transport owner. Its reviewed First Arrival source (`3aa974c57747c4d964fe3cf71197f149e0fcaa40`) does not demonstrate an authoritative per-message destination. A literal page-level seat field is not proof that the stream or any message is addressed to that seat.
+
+Before any real projection, independently agree the stable room, observing seat, sender, recipient and message-ID namespaces; whether a stream is addressed or broadcast; whether replies go to a room or a seat; deletion/edit and conflicting-revision rules; the exact local-seat identity and echo marker; and the observation order and reconciliation rule across pages/restarts. Require positive recipient evidence rather than a text fallback. If the partner cannot provide it, keep real addressing unresolved.
+
+A future consented, selected projection should carry one scoped message with exact byte/source fingerprints, the independently pinned mapping revision and its recipient evidence, bounded body, explicit reply reference if available and the original observation provenance. Produce it outside the Office from an independently reviewed cold snapshot. Do not provide raw Observer database handles, cursor mutation, credentials, unrelated rows, or carry context. Real held/accepted classifications must survive restart and reconcile against earlier evidence; this bounded synthetic review does not prove that behavior for the live service. Both live ingress and any egress stay blocked. No contact, transport, inference, real design authorization or XI03 work is implied by the rehearsal.
