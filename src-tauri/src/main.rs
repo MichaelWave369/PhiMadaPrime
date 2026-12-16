@@ -125,9 +125,12 @@ async fn dream_sessions(app:tauri::AppHandle, state:tauri::State<'_,OfficeState>
     }).await.map_err(|_|"Dream Desk history read interrupted.")?
 }
 #[tauri::command]
-async fn dream_recover(app:tauri::AppHandle, job_id:String) -> Result<Value,String> {
-    tauri::async_runtime::spawn_blocking(move ||
-        phimadaprime::dream_history::recover(&data_root(&app)?,&job_id))
+async fn dream_recover(app:tauri::AppHandle, job_id:String, education_witness:Option<bool>) -> Result<Value,String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let root=data_root(&app)?;
+        if education_witness==Some(true) { phimadaprime::dream_history::recover_education(&root,&job_id) }
+        else { phimadaprime::dream_history::recover(&root,&job_id) }
+    })
         .await.map_err(|_|"Dream Desk recovery interrupted.")?
 }
 #[tauri::command]

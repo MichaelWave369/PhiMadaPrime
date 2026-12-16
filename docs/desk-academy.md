@@ -23,3 +23,5 @@ Plan storage contains only course indices, stage and one previous plan per desk.
 The course selector activates at most two prompt modules. It does not change model weights, install adapters, measure internal neuron usage or authorize actions. There is no new service, external sync, payroll transfer or automatic role change. Existing Aptitude, Right Fit and ANC rules remain separate.
 
 Run `npm test`, `npm run build` and `node scripts/academy-smoke.mjs` with Chromium to exercise the deterministic lessons and simulated desktop flow. Actual model behavior and Windows performance require a local run.
+
+For explicit transcript capture and offline backup, see [M01 · The Permanent Student](metamorphosis-m01.md).
