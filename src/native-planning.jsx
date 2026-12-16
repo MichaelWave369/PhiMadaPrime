@@ -4,6 +4,7 @@ import {Channel,invoke,isTauri} from "@tauri-apps/api/core";
 import {AttachEvidence} from "./desk-inbox.jsx";
 import {useOfficeJob} from "./office-jobs.jsx";
 import {DreamMarkdown} from "./dream-markdown.jsx";
+import {DreamConsolidation} from "./dream-consolidation.jsx";
 import {OPERATORS} from "./thinktank-model.mjs";
 
 import {readDefaults,saveDefaults,chooseModel,asContext} from "./dream-settings.mjs";
@@ -263,6 +264,7 @@ export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
     </article>}
     <section aria-label="Local Dream Desk history">
       <h4>Local session history</h4>
+      {!import.meta.env.VITE_PUBLIC_PAGES&&<DreamConsolidation history={history} disabled={busy}/>}
       <button type="button" disabled={busy} onClick={()=>{setOriginDesk(null);setSessionId(crypto.randomUUID());setIdea("");setReceipt(null);setPrior([]);setInstructions("");setReviewObjective("");setNotice("New local session. Earlier requests are retained.");}}>New session</button>
       <button type="button" disabled={busy} onClick={reloadHistory}>Refresh session history</button>
       {historyError&&<p role="alert">{historyError}</p>}
