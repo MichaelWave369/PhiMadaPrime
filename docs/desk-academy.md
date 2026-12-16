@@ -29,3 +29,5 @@ For explicit transcript capture and offline backup, see [M01 · The Permanent St
 To exchange a built-in curriculum without exchanging student records, see [M02 · Portable ΦSkillPacks](metamorphosis-m02.md).
 
 For the separate, examiner-held transfer protocol, see [M03 independent transfer examinations](metamorphosis-m03.md).
+
+See [M04 formation manifests](metamorphosis-m04.md) to export a description of a desk, model, and curriculum without applying it.
