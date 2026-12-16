@@ -1,0 +1,17 @@
+.inbox-dialog .academy{background:linear-gradient(140deg,#432835,#201b2b 70%);overflow-wrap:anywhere}
+.academy-sign{margin:12px 0 18px;background:linear-gradient(120deg,#193f39,#10282b);text-align:center;border:6px ridge #b37851;padding:12px;box-shadow:0 3px #120c17}
+.academy-sign small{letter-spacing:.16em}
+.academy fieldset{min-width:0;border:none;padding:0;margin:0}
+.academy-layout{display:grid;grid-template-columns:30% minmax(0,1fr);gap:20px}
+.academy-layout .sv-bay{position:static;width:100%;height:auto;max-width:190px;display:block;margin:auto}
+.academy-courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:6px;margin-top:8px}
+.academy .academy-courses button{display:grid;text-align:left;gap:4px;padding:12px;border-left:5px solid #b97f64}
+.academy .academy-courses button[aria-pressed=true]{background:#14423d;border-color:#80d6bb;color:#fff5da;opacity:1}
+.academy button{margin:3px;max-width:100%}
+.academy label{display:grid;gap:6px;font-weight:600;color:#ffdb9f}
+.academy select,.academy textarea{width:100%;min-width:0;box-sizing:border-box}
+.academy h3{padding-top:18px}
+.academy summary{cursor:pointer;padding:10px 0;color:#ffdda9}
+.academy-results{background:#152c33;padding:14px;margin-top:12px}
+.academy-results code{display:block}
+@media(max-width:650px){.academy-layout{grid-template-columns:100%}}

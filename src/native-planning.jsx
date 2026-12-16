@@ -25,12 +25,13 @@ export function installNativeLinks() {
 }
 
 export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
-  const [defaults]=useState(readDefaults);
+  const academy=import.meta.env.VITE_PUBLIC_PAGES?null:assignment?.academy;
+  const [defaults]=useState(()=>academy?.session?{...readDefaults(),temperature:0,conversation:true,mode:"automatic",outputTokens:2048,context:8192}:readDefaults());
   const [originDesk,setOriginDesk]=useState(assignment?.desk?assignment:null);
   const [context,setContext]=useState(defaults?.context??8192);
   const [temperature,setTemperature]=useState(defaults?.temperature??3);
-  const [conversation,setConversation]=useState(defaults?.conversation??false);
-  const [instructions,setInstructions]=useState("");
+  const [conversation,setConversation]=useState(academy?true:defaults?.conversation??false);
+  const [instructions,setInstructions]=useState(academy?.instructions??"");
   const [prior,setPrior]=useState([]);
   const [partial,setPartial]=useState("");
   const [completedPrompt,setCompletedPrompt]=useState("");
@@ -41,7 +42,7 @@ export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
   const [idea,setIdea]=useState(assignment?.idea??"");
   const [outputTokens,setOutputTokens]=useState(defaults?.outputTokens??4096);
   const [mode,setMode]=useState(defaults?.mode??"cpu");
-  const [sessionId,setSessionId]=useState(()=>assignment?.id??crypto.randomUUID());
+  const [sessionId,setSessionId]=useState(()=>academy?.session??assignment?.id??crypto.randomUUID());
   const [reviewObjective,setReviewObjective]=useState("");
   const [history,setHistory]=useState([]);
   const [historyError,setHistoryError]=useState("");
@@ -56,7 +57,7 @@ export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
     try {const rows=await invoke("dream_sessions");if(!Array.isArray(rows))throw Error("Local history unavailable.");setHistory(rows);setHistoryError("");}
     catch(e){setHistoryError(String(e));}
   }
-  useEffect(()=>{void reloadHistory();void refresh((!import.meta.env.VITE_PUBLIC_PAGES&&assignment?.desk?deskDefault(localStorage,assignment.desk):null)??defaults);},[]);
+  useEffect(()=>{void reloadHistory();void refresh((!import.meta.env.VITE_PUBLIC_PAGES&&assignment?.desk?deskDefault(localStorage,assignment.desk):null)??(defaults?.model?defaults:null));},[]);
   async function continueWith(jobId){
     setBusy(true);
     try{
@@ -161,6 +162,10 @@ export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
     <header className="tt-panel-head"><small>SOVEREIGN OFFICE · LOCAL MODELS</small>
       <h3>Dream Desk</h3></header>
     {originDesk&&<p className="desk-handoff">From desk {originDesk.desk} · {originDesk.worker}. Review the role, model and brief before sending.</p>}
+    {!import.meta.env.VITE_PUBLIC_PAGES&&originDesk?.academy&&<details open className="desk-handoff">
+      <summary>Academy · {originDesk.academy.arm} · Review before sending</summary>
+      <p>{instructions||"Baseline · no course instructions."}</p>
+    </details>}
     {originDesk?.id&&inbox&&<p className="desk-handoff">A normally stopped reply to the saved role and exact brief can be linked back to this task.</p>}
     <div className="sovereign-body">
     <div className="sovereign-status">

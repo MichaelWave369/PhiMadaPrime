@@ -1,5 +1,7 @@
 # ΦMada Prime
 
+[Desk Academy](docs/desk-academy.md) lets each desk combine two teaching modules, try a practice set with and without guidance, and compare retained local replies.
+
 [Operation First Paycheck](docs/first-paycheck.md) adds local simulated ANC accounts for twelve desks. Review paired work and approve a single award from the office treasury.
 
 [Right Fit](docs/right-fit.md) · [Aptitude](docs/aptitude.md) · [First Breath](docs/first-breath.md) · [Dress rehearsal](docs/rehearsal.md) · [Collective synthesis](docs/synthesis.md) · [Workforce coordination](docs/coordination.md) · [Shared model planner](docs/model-routing.md) · [Shift resources](docs/shift-resources.md) · [Shift recovery](docs/shift-recovery.md) · [Implementation follow-up](docs/implementation.md) · [Peer review and correction](docs/peer-review.md) · [Mission prep and peer handoffs](docs/mission-prep.md) · [Approved Shift](docs/approved-shift.md) · [0.12.0 qualification archive](docs/qualification.md) · [Director Mode](docs/director.md) · [ΦFoundry](docs/phi-foundry.md) · [Living Intelligence](docs/living-intelligence.md) · [Social Civilization](docs/social-civilization.md) · [Persistent World](docs/neighborhood.md) · [The Infinite Tinkerer](docs/tinkerer.md) · [Living Office walkthrough](docs/living-office.md) · [Working Office 0.30.1 and WaveLab verification](docs/working-office.md) · [0.2.0 local setup](docs/sovereign-office.md) · [Independent WaveLab acceptance](docs/WaveLab-acceptance.md) · [Integration audit](docs/sovereign-office-audit.md)
