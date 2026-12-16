@@ -1,3 +1,4 @@
+import {Payroll} from "./payroll.jsx";
 import {Staffing} from "./staffing.jsx";
 import {FirstBreath} from "./first-breath.jsx";
 import {Rehearsal} from "./rehearsal.jsx";
@@ -45,7 +46,7 @@ export function useDeskInbox(enabled){
   const tasks=enabled&&board?board.tasks:[];
   return {board,tasks,busy,error,panel,close:()=>setPanel(null),
     count:n=>openCount(tasks,n),reload:()=>request(),
-    open:(desk=0,id=null)=>setPanel({desk,id}),
+    open:(desk=0,id=null,payroll=false)=>setPanel({desk,id,payroll}),
     update:(id,action,head=board?.head)=>request({id,head,action})};
 }
 
@@ -155,7 +156,7 @@ function TaskDetail({task:t,inbox,onVisit,profiles,agenda}){
 export function InboxDialog({inbox,onVisit,profiles,readProfile}){
   const dialog=useRef(null);
   const [mission,preview]=useState(false);
-  const [rehearsal,simulate]=useState(false);
+  const [rehearsal,simulate]=useState(inbox.panel.payroll?"payroll":false);
   const [agenda,setAgenda]=useState(null);
   const [shift,showShift]=useState(false);
   const [desk,setDesk]=useState(inbox.panel.desk),[selected,setSelected]=useState(inbox.panel.id);
@@ -170,6 +171,7 @@ export function InboxDialog({inbox,onVisit,profiles,readProfile}){
   return <dialog ref={dialog} className="inbox-dialog" aria-labelledby="inbox-heading" onCancel={e=>{e.preventDefault();inbox.close();}}>
     <header><div><small>Φ &nbsp; PRIVATE OFFICE &nbsp; / &nbsp; ON THIS PC</small><h2 id="inbox-heading">Task inbox</h2></div>
       {!import.meta.env.VITE_PUBLIC_PAGES&&!mission&&!shift&&!rehearsal&&<button disabled={inbox.busy} onClick={clicked(()=>simulate("staff"))}>Auto-Assign Brain Models</button>}
+      {!import.meta.env.VITE_PUBLIC_PAGES&&!mission&&!shift&&!rehearsal&&<button className="gold" onClick={clicked(()=>simulate("payroll"))}>ANC payroll</button>}
       {!mission&&!shift&&!rehearsal&&<button type="button" disabled={inbox.busy}
         onClick={clicked(()=>{preview(true);simulate("test");})}>First Breath</button>}
       {!rehearsal&&!shift&&<button disabled={inbox.busy} onClick={()=>preview(!mission)}>{mission?"Back to tasks":"Mission prep"}</button>}
@@ -180,7 +182,8 @@ export function InboxDialog({inbox,onVisit,profiles,readProfile}){
     {!import.meta.env.VITE_PUBLIC_PAGES&&rehearsal==="staff"&&<Staffing readProfile={readProfile} close={()=>simulate(false)}/>}
     {(rehearsal==="test"||rehearsal==="aptitude")&&<FirstBreath aptitude={rehearsal==="aptitude"} readProfile={readProfile} profiles={profiles} close={()=>simulate(false)}/>}
     {rehearsal===true&&<Rehearsal close={()=>simulate(false)}/>}
-    {rehearsal==="staff"?null:mission?<Mission hidden={!!rehearsal} aptitude={()=>simulate("aptitude")} qualify={()=>simulate("test")} simulate={()=>simulate(true)} inbox={inbox} profiles={profiles} visit={(id,text)=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setAgenda(text?{id,text}:null);setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
+    {!import.meta.env.VITE_PUBLIC_PAGES&&rehearsal==="payroll"&&<Payroll inbox={inbox} profiles={profiles} close={()=>simulate(false)}/>}
+    {rehearsal==="staff"||rehearsal==="payroll"?null:mission?<Mission hidden={!!rehearsal} aptitude={()=>simulate("aptitude")} qualify={()=>simulate("test")} simulate={()=>simulate(true)} inbox={inbox} profiles={profiles} visit={(id,text)=>{const t=inbox.tasks.find(x=>x.id===id);if(t){setAgenda(text?{id,text}:null);setSelected(id);setDesk(t.desk);setArchived(t.stage==="archived");preview(false);}}}/>:shift?<ApprovedShift inbox={inbox}/>:<div className="inbox-body">
       <section className="inbox-list" aria-label="Saved tasks">
         <select aria-label="Filter by desk" value={desk} onChange={e=>{setDesk(Number(e.target.value));setSelected(null);}}>
           {Array.from({length:13},(_,n)=><option value={n} key={n}>{n?"Desk "+number(n):"All desks"}</option>)}

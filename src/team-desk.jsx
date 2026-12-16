@@ -1,3 +1,4 @@
+import {WalletLink} from "./payroll.jsx";
 import {Tinkerer} from "./tinkerer.jsx";
 import {forDesk} from "./tinkerer.mjs";
 import React,{useLayoutEffect,useRef,useState} from "react";
@@ -95,6 +96,7 @@ function WorkerCard({light,still,mail,scene,onScene,inbox,index,worker,repo,work
         {working?<div className="worker-brief">
           <label>Local brief<textarea value={brief} rows={3} maxLength={8192}
             disabled={inbox.busy} onChange={e=>setBrief(e.target.value)} placeholder="What should we work on?"/></label>
+          {!import.meta.env.VITE_PUBLIC_PAGES&&<WalletLink desk={n} open={()=>{onClose();inbox.open(n,null,true);}}/>}
           <DeskAssignment inbox={inbox} number={n} worker={worker} brief={brief} changed={changed} onClose={onClose}/>
           <button type="button" className="worker-go" disabled={!brief.trim()||changed||inbox.busy}
             onClick={e=>{if(e.nativeEvent.isTrusted)onBrief({role,idea:brief,desk:serial(n),worker:worker.name});}}>
