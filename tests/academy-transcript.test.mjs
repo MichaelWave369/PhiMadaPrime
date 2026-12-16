@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
+import {execFile} from "node:child_process";
+import {mkdtemp,writeFile,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {promisify} from "node:util";
+import {identity} from "../src/first-breath.mjs";
+import {exportFormation} from "../src/academy-formation.mjs";
+import {reviewContinuity} from "../src/academy-continuity.mjs";
 import {defaults,exercise,savePlan,key} from "../src/academy.mjs";
 import {appendTranscript,canonical,examEvent,parseTranscript,readTranscript,
   restoreTranscript,snapshotEvents,transcriptKey} from "../src/academy-transcript.mjs";
@@ -98,4 +106,83 @@ test("failed saves and canceled commits preserve previous bytes; rollback is an 
   const c=await appendTranscript(store,1,b.raw,[{kind:"correction",target,note:"Review withdrawn"}]);
   assert.deepEqual(c.data.events.slice(0,-1),b.data.events);
   await assert.rejects(appendTranscript(store,1,c.raw,[{kind:"correction",target,note:"duplicate"}]));
+});
+
+async function formationFor(store,model,options={}){
+  const {data}=await readTranscript(store,1);
+  const raw=await exportFormation({desk:1,role:profile.role,profile:await identity(1,profile),
+    config:plan,moduleIds:[],transcriptHead:data.events.at(-1)?.sha256??null,transferVerdict:null,
+    model:{name:"demo:local",digest:model.repeat(64)},...options});
+  return {raw,pin:JSON.parse(raw).sha256};
+}
+const reviewPair=(before,after,transcriptRaw)=>reviewContinuity({beforeRaw:before.raw,beforePin:before.pin,
+  afterRaw:after.raw,afterPin:after.pin,transcriptRaw});
+
+test("replacement starts without inherited attempts, preserves and replays exact prior transcript prefix",async()=>{
+  const store=memory(),v=await snapshot(store);
+  const old=await appendTranscript(store,1,v.raw,[await verified(1),await verified(2,{guided:true})]);
+  const prior=await formationFor(store,"a"),replacement=await formationFor(store,"b");
+  const frozen=await reviewPair(prior,replacement,old.raw),report=JSON.parse(frozen).body;
+  assert.equal(report.before.evidence.baselineExact,1);
+  assert.equal(report.before.evidence.guidedExact,1);
+  assert.equal(report.replacement.evidence.baselineExact,0);
+  assert.equal(report.replacement.evidence.priorSnapshot,0);
+  assert.equal(report.creditTransferred,false);
+  assert.equal(report.qualification,"none");
+  const cold=memory();
+  const restored=await restoreTranscript(cold,1,null,old.raw);
+  assert.equal(await reviewPair(prior,replacement,restored.raw),frozen);
+  assert.equal(store.getItem(transcriptKey(1)),old.raw);
+  const newRun=await appendTranscript(store,1,old.raw,[await verified(3,{char:"b"})]);
+  const later=JSON.parse(await reviewPair(prior,replacement,newRun.raw)).body;
+  assert.equal(later.replacement.evidence.addedSinceSnapshot,1);
+  assert.equal(later.replacement.evidence.baselineExact,1);
+  assert.equal(later.before.evidence.baselineExact,1);
+  assert.equal(later.qualification,"none");
+});
+test("later corrections, separate curricula, and signer-free milestones stay distinct",async()=>{
+  const store=memory(),first=await snapshot(store);
+  const recorded=await appendTranscript(store,1,first.raw,[await verified(1),await verified(2,{char:"b",reply:"bad"})]);
+  const old=await formationFor(store,"a"),newer=await formationFor(store,"b",{config:{stage:1,modules:[0]}});
+  const oldExam=recorded.data.events.at(-2).sha256;
+  const annotated=await appendTranscript(store,1,recorded.raw,[{kind:"milestone",target:oldExam,note:"Reviewed exact answer"}]);
+  const fixed=await appendTranscript(store,1,annotated.raw,[{kind:"correction",target:oldExam,note:"Evidence withdrawn"}]);
+  const before=JSON.parse(await reviewPair(old,newer,annotated.raw)).body;
+  assert.equal(before.before.evidence.activeMilestones,1);
+  assert.equal(before.replacement.evidence.incompatibleCurriculum,1);
+  assert.equal(before.replacement.evidence.mismatch,0);
+  assert.equal(before.changes.curriculum,true);
+  const result=JSON.parse(await reviewPair(old,newer,fixed.raw)).body;
+  assert.equal(result.before.evidence.activeMilestones,0);
+  assert.equal(result.before.evidence.withdrawn,1);
+  assert.equal(result.before.evidence.baselineExact,0);
+  assert.deepEqual(fixed.data.events.slice(0,-1),annotated.data.events);
+});
+test("refuses tag-only substitutions, changed profile, stale archive, reverse snapshots and tampering",async()=>{
+  const store=memory(),previous=await snapshot(store),early=await formationFor(store,"b");
+  const latest=await appendTranscript(store,1,previous.raw,[await verified(1)]);
+  const old=await formationFor(store,"a"),other=await formationFor(store,"b");
+  await assert.rejects(reviewPair(old,early,latest.raw),/predates/);
+  await assert.rejects(reviewPair(old,other,previous.raw),/not in this validated archive/);
+  await assert.rejects(reviewPair(old,other,latest.raw.replace("demo:local","altered")),/evidence/);
+  await assert.rejects(reviewPair({...old,pin:"f".repeat(64)},other,latest.raw),/digest/);
+  await assert.rejects(reviewPair(old,await formationFor(store,"a",{model:{name:"renamed",digest:"a".repeat(64)}}),latest.raw),/different model digests/);
+  await assert.rejects(reviewPair(old,await formationFor(store,"b",{transcriptHead:"d".repeat(64)}),latest.raw),/missing or predates/);
+  await assert.rejects(reviewPair(old,await formationFor(store,"b",{profile:"e".repeat(64)}),latest.raw),/profile pins/);
+  const changed=await snapshot(store,1,shift,plan);
+  await assert.rejects(reviewPair(old,other,changed.raw),/stable desk profile/);
+});
+
+test("fresh-process verifier reproduces exact packet bytes and refuses an unmatching review pin",async()=>{
+  const store=memory(),v=await snapshot(store),saved=await appendTranscript(store,1,v.raw,[await verified(1)]);
+  const prior=await formationFor(store,"a"),replacement=await formationFor(store,"b");
+  const raw=await reviewPair(prior,replacement,saved.raw),pin=JSON.parse(raw).sha256;
+  const dir=await mkdtemp(join(tmpdir(),"academy-continuity-"));
+  try{
+    const [a,b,t]=["prior.phigenome","replacement.phigenome","archive.json"].map(n=>join(dir,n));
+    await Promise.all([writeFile(a,prior.raw),writeFile(b,replacement.raw),writeFile(t,saved.raw)]);
+    const run=expected=>promisify(execFile)(process.execPath,["scripts/academy-continuity.mjs",a,prior.pin,b,replacement.pin,t,expected]);
+    assert.equal((await run(pin)).stdout,raw);
+    await assert.rejects(run("0".repeat(64)),/Recomputed continuity digest differs/);
+  }finally{await rm(dir,{recursive:true,force:true});}
 });
