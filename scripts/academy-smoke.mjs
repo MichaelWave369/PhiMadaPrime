@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {createTransferExam,gradeTransfer} from "../src/academy-transfer.mjs";
-import {inspectFormation} from "../src/academy-formation.mjs";
+import {reviewContinuity} from "../src/academy-continuity.mjs";
+import {exportFormation,inspectFormation} from "../src/academy-formation.mjs";
 import {identity} from "../src/first-breath.mjs";
 import {resolve,sep} from "node:path";
 import {chromium} from "playwright";
@@ -147,6 +148,8 @@ try{
   await page.getByText(/Transfer exam already attempted/).waitFor();
   assert.equal(await page.evaluate(()=>sent.length),1);
   await open();
+  await page.getByLabel("Practice brief").fill("GPU scheduling and memory buffers");
+  await click("Use suggestion");
   const formationBefore=await storage();
   await page.getByText("ΦGenome · private formation manifest",{exact:true}).click();
   await click("Read formation model inventory");
@@ -176,6 +179,31 @@ try{
   await page.getByText(/Model: advertised_match/).waitFor();
   assert.equal(await page.evaluate(()=>sent.length),1);
   assert.equal(await storage(),formationBefore);
+  const continuation=await exportFormation({desk:1,profile,role:worker.role,config:formation.body.curriculum.config,
+    model:{name:"qwen3:4b",digest:"c".repeat(64)},moduleIds:formation.body.genome.modules.map(m=>m.id),
+    transcriptHead:formation.body.evidence.transcriptHead,transferVerdict:null});
+  const replacementPin=JSON.parse(continuation).sha256;
+  await page.getByText("Model replacement · educational continuity",{exact:true}).click();
+  const selectFormation=(label,raw)=>page.getByLabel(label+" formation file").setInputFiles({
+    name:"fixture.phigenome",mimeType:"application/json",buffer:Buffer.from(raw)});
+  await selectFormation("Prior",formationRaw);await selectFormation("Replacement",continuation);
+  await page.getByLabel("Prior formation digest").fill(formationDigest);
+  await page.getByLabel("Replacement formation digest").fill(replacementPin);
+  const noInventory=await page.evaluate(()=>window.inventoryReads);
+  const beforeReview=await storage();
+  await click("Review replacement continuity");
+  await page.getByText(/No credit transferred/).waitFor();
+  const [continuity]=await Promise.all([page.waitForEvent("download"),click("Download private continuity record")]);
+  const saved=await readFile(await continuity.path(),"utf8");
+  const transcriptRaw=await page.evaluate(()=>localStorage.getItem("phimada.academy.transcript.v1.1"));
+  assert.equal(saved,await reviewContinuity({beforeRaw:formationRaw,beforePin:formationDigest,
+    afterRaw:continuation,afterPin:replacementPin,transcriptRaw}));
+  const result=JSON.parse(saved).body;
+  assert.equal(result.before.evidence.guidedExact,1);
+  assert.equal(result.replacement.evidence.guidedExact,0);
+  assert.equal(await page.evaluate(()=>window.inventoryReads),noInventory);
+  assert.equal(await page.evaluate(()=>sent.length),1);
+  assert.equal(await storage(),beforeReview);
   assert.deepEqual(problems,[]);
   console.log("Academy passed · routing, layouts, reload, separate sends, evidence and rollback");
 }finally{await browser.close()}

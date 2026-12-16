@@ -7,6 +7,7 @@ import {AcademyTranscript} from "./academy-transcript.jsx";
 import {AcademySkillPack} from "./academy-skillpack.jsx";
 import {AcademyTransfer} from "./academy-transfer.jsx";
 import {AcademyFormation} from "./academy-formation.jsx";
+import {AcademyContinuity} from "./academy-continuity.jsx";
 import "./academy.css";
 
 function initial(desk){
@@ -97,6 +98,7 @@ function Studio({desk,worker,visit}){
     {!import.meta.env.VITE_PUBLIC_PAGES&&<AcademySkillPack plan={plan} loadDraft={edit}/>}
     {!import.meta.env.VITE_PUBLIC_PAGES&&<AcademyTransfer desk={desk} worker={worker} visit={visit}/>}
     {!import.meta.env.VITE_PUBLIC_PAGES&&<AcademyFormation desk={desk} worker={worker} plan={plan}/>}
+    {!import.meta.env.VITE_PUBLIC_PAGES&&<AcademyContinuity desk={desk} worker={worker}/>}
     {!import.meta.env.VITE_PUBLIC_PAGES&&<AcademyTranscript desk={desk} worker={worker} plan={plan}/>}
     {report&&<section className="academy-results">
       <h4>Set {setNumber} · Expected answer {report.answer}</h4>

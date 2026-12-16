@@ -31,3 +31,5 @@ To exchange a built-in curriculum without exchanging student records, see [M02 Â
 For the separate, examiner-held transfer protocol, see [M03 independent transfer examinations](metamorphosis-m03.md).
 
 See [M04 formation manifests](metamorphosis-m04.md) to export a description of a desk, model, and curriculum without applying it.
+
+See [M05 model-replacement continuity](metamorphosis-m05.md) to verify preserved transcript history without transferring credit.
