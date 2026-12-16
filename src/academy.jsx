@@ -4,6 +4,7 @@ import {DeskPortrait} from "./valley-desk.jsx";
 import {jobs} from "./mission.mjs";
 import {courses,stages,suggest,key,readPlan,savePlan,lesson,exercise,compare,progression} from "./academy.mjs";
 import {AcademyTranscript} from "./academy-transcript.jsx";
+import {AcademySkillPack} from "./academy-skillpack.jsx";
 import "./academy.css";
 
 function initial(desk){
@@ -91,6 +92,7 @@ function Studio({desk,worker,visit}){
       <button onClick={run(()=>open("guided"))}>Stage guided</button>
       <button className="gold" onClick={run(results)}>Compare saved runs</button>
     </fieldset>
+    {!import.meta.env.VITE_PUBLIC_PAGES&&<AcademySkillPack plan={plan} loadDraft={edit}/>}
     {!import.meta.env.VITE_PUBLIC_PAGES&&<AcademyTranscript desk={desk} worker={worker} plan={plan}/>}
     {report&&<section className="academy-results">
       <h4>Set {setNumber} · Expected answer {report.answer}</h4>

@@ -1,9 +1,8 @@
 // Private, append-only educational evidence. No execution, payroll or staffing interface.
-import {exercise,evaluate,lesson,readPlan,courses} from "./academy.mjs";
+import {exercise,evaluate,lesson,readPlan,courses,CURRICULUM,COURSE_IDS} from "./academy.mjs";
 import {identity} from "./first-breath.mjs";
 
-const schema="phimada.academy.transcript.v1", version="academy-v1";
-const ids=["systems","statistics","scheduling","memory","experiments","verification"];
+const schema="phimada.academy.transcript.v1";
 const hex=/^[0-9a-f]{64}$/, uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const terminal=new Set(["failed","timed_out","timed_out_child_stopped","canceled_before_start",
   "canceled_child_stopped","canceled_worker_drained","canceled_worker_unconfirmed",
@@ -46,9 +45,9 @@ function profileOK(profile){
   check(keys(profile,profileKeys)&&line(profile.name,96)&&profile.name.length<=24&&line(profile.role,32));
 }
 function curriculum(config){
-  check(keys(config,"modules,stage")&&Array.isArray(config.modules)&&courses.length===ids.length);
+  check(keys(config,"modules,stage")&&Array.isArray(config.modules)&&courses.length===COURSE_IDS.length);
   lesson(config);
-  return {version,courseIds:config.modules.map(i=>ids[i]),config};
+  return {version:CURRICULUM,courseIds:config.modules.map(i=>COURSE_IDS[i]),config};
 }
 
 export async function examEvent(desk,profile,config,set,row,bundle){

@@ -29,6 +29,8 @@ export const courses=[
     example:"Five original events plus two retries of existing IDs still count as five.",
     lab:(n,k)=>["A log has "+(n*2+k)+" rows, including "+k+" retries and "+n+" invalid rows. The groups are disjoint. Other rows are unique and valid. Count them.",n]}
 ];
+export const CURRICULUM="academy-v1";
+export const COURSE_IDS=Object.freeze(["systems","statistics","scheduling","memory","experiments","verification"]);
 export const stages=[
   ["Foundation","Study a worked example for each method."],
   ["Apprentice","Apply each method without a worked example."],
@@ -80,11 +82,16 @@ export function savePlan(store,desk,raw,config){
 
 // Keep the same task and decoding controls across the two arms.
 // The session prefix filters recovery to this desk's academy requests.
+export function practiceItems(config,set){
+  const {stage,modules}=validate(config);
+  if(!Number.isInteger(set)||set<1||set>9)throw Error("Unknown practice set.");
+  return modules.map((m,i)=>courses[m].lab(9+stage*13+set*2+i,3+stage+set%3));
+}
 export async function exercise(desk,worker,config,set){
   const {stage,modules}=validate(config);
   if(!validDesk(desk)||!Number.isInteger(set)||set<1||set>9)throw Error("Unknown practice set.");
   const profile=await identity(desk,worker);
-  const items=modules.map((m,i)=>courses[m].lab(9+stage*13+set*2+i,3+stage+set%3));
+  const items=practiceItems(config,set);
   const code="ac"+String(desk).padStart(2,"0")+stage+modules[0]+(modules[1]??"f")+set;
   const idea=["Academy v1 · desk "+desk+" · "+profile+" · set "+set,
     ...items.map(([q],i)=>(i+1)+". "+q),
