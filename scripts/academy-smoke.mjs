@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {createTransferExam,gradeTransfer} from "../src/academy-transfer.mjs";
+import {inspectFormation} from "../src/academy-formation.mjs";
 import {identity} from "../src/first-breath.mjs";
 import {resolve,sep} from "node:path";
 import {chromium} from "playwright";
@@ -19,14 +20,14 @@ try{
     return route.fulfill({path:file});
   });
   await page.addInitScript(()=>{
-    window.isTauri=true;window.sent=[];
+    window.isTauri=true;window.sent=[];window.inventoryReads=0;window.inventoryDigest="b".repeat(64);
     const history=[],records={},digest="b".repeat(64);
     window.__TAURI_INTERNALS__={transformCallback:()=>42,invoke:async(cmd,a)=>{
       if(cmd==="native_set_working_office")return a.enabled;
       if(cmd==="native_desk_inbox"&&!a.request)return {head:"a".repeat(64),count:0,tasks:[]};
       if(cmd==="dream_sessions")return structuredClone(history);
       if(cmd==="dream_recover")return a.educationWitness?records[a.jobId]:{...records[a.jobId],education_witness:undefined};
-      if(cmd==="native_local_models")return [{name:"qwen3:4b",bytes:12345,digest}];
+      if(cmd==="native_local_models"){window.inventoryReads++;return [{name:"qwen3:4b",bytes:12345,digest:window.inventoryDigest}];}
       if(cmd!=="native_plan")throw Error(cmd);
       const {sessionId:session_id,jobId:job_id,model,settings,role,mode,idea,outputTokens:output_tokens}=a;
       const request={session_id,model,settings,role,mode,idea,output_tokens};
@@ -145,6 +146,36 @@ try{
   await click("Send local message");
   await page.getByText(/Transfer exam already attempted/).waitFor();
   assert.equal(await page.evaluate(()=>sent.length),1);
+  await open();
+  const formationBefore=await storage();
+  await page.getByText("ΦGenome · private formation manifest",{exact:true}).click();
+  await click("Read formation model inventory");
+  await page.getByText(/1 model manifests reported/).waitFor();
+  await page.getByLabel("Formation model").selectOption({label:"qwen3:4b · bbbbbbbbbbbb"});
+  await page.getByLabel(/Uncertainty ·/).check();
+  await page.getByLabel(/Identity transparency ·/).check();
+  await page.getByLabel("Reference current private transcript head").check();
+  await click("Preview formation");await page.getByText(/Formation preview ready/).waitFor();
+  await page.evaluate(()=>window.inventoryDigest="c".repeat(64));
+  await click("Download private formation");await page.getByText(/Model manifest changed/).waitFor();
+  await page.evaluate(()=>window.inventoryDigest="b".repeat(64));
+  const [formed]=await Promise.all([page.waitForEvent("download"),click("Download private formation")]);
+  const formationRaw=await readFile(await formed.path(),"utf8"),formationDigest=JSON.parse(formationRaw).sha256;
+  const formation=await inspectFormation(formationRaw,formationDigest);
+  assert.match(formation.body.evidence.transcriptHead,/^[0-9a-f]{64}$/);
+  assert(!formationRaw.includes("Agent 01"));
+  const reads=await page.evaluate(()=>window.inventoryReads);
+  await page.getByLabel("Choose a formation file").setInputFiles({
+    name:"fixture.phigenome",mimeType:"application/json",buffer:Buffer.from(formationRaw)});
+  await page.getByLabel("Expected formation digest").fill(formationDigest);
+  await click("Inspect formation offline");
+  await page.getByText(/Canonical formation verified/).waitFor();
+  assert.equal(await page.evaluate(()=>window.inventoryReads),reads);
+  await page.getByText(/current_head_match/).waitFor();
+  await click("Compare advertised model pin");
+  await page.getByText(/Model: advertised_match/).waitFor();
+  assert.equal(await page.evaluate(()=>sent.length),1);
+  assert.equal(await storage(),formationBefore);
   assert.deepEqual(problems,[]);
   console.log("Academy passed · routing, layouts, reload, separate sends, evidence and rollback");
 }finally{await browser.close()}
