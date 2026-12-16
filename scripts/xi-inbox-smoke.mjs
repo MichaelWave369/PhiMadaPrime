@@ -23,6 +23,7 @@ try{
     calls.push([cmd,a]);
     if(cmd==="native_set_working_office"){working=a.enabled;return working;}
     if(cmd==="native_desk_inbox"&&!a.request)return {head:"a".repeat(64),count:0,tasks:[]};
+    if(cmd==="native_local_models")return [{name:"fixture:local",digest:"c".repeat(64),bytes:1024}];
     if(cmd!=="native_xi_synthetic_inbox"){problems.push(cmd);throw Error("Unexpected IPC");}
     const {kind,expected_head,id}=a.request;
     if(!working||(expected_head!==null&&expected_head!==board.head))throw Error("Refused");
@@ -86,6 +87,25 @@ try{
   await status("Row 10 · Self echo refused");
   assert.equal(calls.length,ipcBefore);
   assert.equal(JSON.stringify(board),stateBefore);
+  await page.getByText("Formation Board · planning only",{exact:true}).click();
+  await click("Read planning roster");
+  await status("Planning roster observed. No one was contacted.");
+  await page.getByLabel("Formation source").selectOption("1");
+  await page.getByLabel("Formation mode").selectOption("full");
+  assert.equal(await page.getByRole("list",{name:"Formation participants"}).getByRole("listitem").count(),16);
+  await click("Preview formation plan");
+  await status("Formation preview · Full office · 16 selected · authority none");
+  await click("Seal formation locally");
+  await page.getByText(/^Formation sealed locally/).waitFor();
+  assert.equal(JSON.stringify(board),stateBefore);
+  await page.reload();await enable();await open();
+  await page.getByText("Addressed Seat · synthetic rehearsal",{exact:true}).click();
+  await click("Run synthetic address review");
+  await status("Synthetic address review complete. Nothing was routed.");
+  await page.getByText("Formation Board · planning only",{exact:true}).click();
+  await click("Read saved formations");
+  await status("Read 1 historical formations. No authority restored.");
+  assert.equal(await page.getByRole("list",{name:"Historical formations"}).count(),1);
   await enable();
   await page.getByText("Permanent Inbox · synthetic only",{exact:true}).waitFor({state:"detached"});
   await page.getByText("Addressed Seat · synthetic rehearsal",{exact:true}).waitFor({state:"detached"});

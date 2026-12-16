@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from "react";
+import {XiFormationBoard} from "./xi-formation.jsx";
 import raw from "./fixtures/xi-addressing-v1.json?raw";
 import {reviewPinnedAddressing} from "./xi-addressing.mjs";
 
@@ -35,6 +36,7 @@ export function XiAddressingRehearsal(){
     {report&&<>
       <p>{report.body.results.filter(r=>r.status==="address_matched").length} address matches out of {report.body.results.length} observed rows · Posting authority: none</p>
       <p>Review SHA-256 <code>{report.sha256}</code></p>
+      <XiFormationBoard key={report.sha256} report={report}/>
       <ol aria-label="Synthetic address outcomes">
         {report.body.results.map(r=><li key={r.row}>
           <details>
