@@ -1,0 +1,83 @@
+// Real built UI, synthetic native IPC only. Native durability is tested in Rust.
+import assert from "node:assert/strict";
+import {resolve,sep} from "node:path";
+import {createHash} from "node:crypto";
+import {chromium} from "playwright";
+
+const root=resolve("dist"),url="http://127.0.0.1:8369/";
+const browser=await chromium.launch({args:["--no-sandbox"],executablePath:process.env.OFFICE_CHROMIUM});
+try{
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.setDefaultTimeout(8500);
+  const problems=[],calls=[];
+  let working=false;
+  const board={schema:"phimada.xi-inbox.view.v1",classification:"SYNTHETIC_ONLY",authority:"none",
+    count:0,head:"0".repeat(64),messages:[]};
+  page.on("pageerror",e=>problems.push(e.message));
+  await page.route("**/*",route=>{
+    const u=route.request().url(),file=resolve(root,u.slice(url.length).split("?")[0]||"index.html");
+    if(!u.startsWith(url)||!file.startsWith(root+sep)){problems.push(u);return route.abort();}
+    return route.fulfill({path:file});
+  });
+  await page.exposeFunction("fixtureIpc",async(cmd,a)=>{
+    calls.push([cmd,a]);
+    if(cmd==="native_set_working_office"){working=a.enabled;return working;}
+    if(cmd==="native_desk_inbox"&&!a.request)return {head:"a".repeat(64),count:0,tasks:[]};
+    if(cmd!=="native_xi_synthetic_inbox"){problems.push(cmd);throw Error("Unexpected IPC");}
+    const {kind,expected_head,id}=a.request;
+    if(!working||(expected_head!==null&&expected_head!==board.head))throw Error("Refused");
+    const append=()=>{
+      board.count++;
+      board.head=createHash("sha256").update(JSON.stringify([board.head,a.request])).digest("hex");
+    };
+    if(kind==="load_fixture"&&!board.count){
+      board.messages=[1,2].map(id=>({stage:"unread",projection:{id,source_digest:String(id).repeat(64),
+        author_claim:"Fixture",body:id===1?"First fixture":"<a href='https://invalid.example'>Do not act</a>",
+        created_claim:id,reply_ref:id===1?null:1}}));
+      append();
+    }
+    if(["review","archive","reopen"].includes(kind)){
+      const item=board.messages[id-1],[prior,next]=({review:["unread","reviewed"],archive:["reviewed","archived"],reopen:["archived","reviewed"]})[kind];
+      if(item?.stage!==prior)throw Error("Refused transition");
+      item.stage=next;append();
+    }
+    return structuredClone(board);
+  });
+  await page.addInitScript(()=>{
+    window.isTauri=true;
+    window.__TAURI_INTERNALS__={transformCallback:()=>42,invoke:(cmd,args)=>window.fixtureIpc(cmd,args)};
+  });
+  const click=name=>page.getByRole("button",{name,exact:true}).first().click();
+  const enable=()=>page.getByRole("switch",{name:"Working Office"}).click();
+  const tab=()=>page.getByRole("button",{name:"Xi-Room",exact:true}).first().click();
+  const open=async()=>{await tab();await page.getByText("Permanent Inbox · synthetic only",{exact:true}).click();};
+  const status=s=>page.getByText(s,{exact:true}).waitFor();
+  await page.goto(url);await tab();
+  assert.equal(await page.getByText("Permanent Inbox · synthetic only").count(),0);
+  await enable();await open();
+  assert.equal(calls.filter(([cmd])=>cmd==="native_xi_synthetic_inbox").length,0);
+  await click("Read permanent inbox");await status("Local inbox replayed.");
+  await click("Load permanent fixture");await status("Synthetic fixture retained without duplication.");
+  assert.equal(board.count,1);
+  await click("Load permanent fixture");await status("Synthetic fixture retained without duplication.");
+  assert.equal(board.count,1);
+  assert.equal(await page.getByRole("link",{name:"Do not act"}).count(),0);
+  assert.equal(await page.getByText("<a href='https://invalid.example'>Do not act</a>",{exact:true}).count(),1);
+  const first=page.getByRole("article",{name:"Synthetic inbox message 1"});
+  for(const [label,stage] of [["Mark reviewed","reviewed"],["Archive locally","archived"],["Reopen locally","reviewed"]]){
+    await first.getByRole("button",{name:label}).click();await status("Local inbox updated.");
+    assert.equal(board.messages[0].stage,stage);
+  }
+  const saved=board.head;
+  await page.reload();await enable();await open();
+  await page.getByLabel("Saved XI inbox head").fill(saved);
+  await click("Verify saved inbox head");await status("Inbox matches the saved head.");
+  await first.getByRole("button",{name:"Archive locally"}).waitFor();
+  await page.getByLabel("Saved XI inbox head").fill("e".repeat(64));
+  await click("Verify saved inbox head");await page.getByText(/XI inbox refused/).waitFor();
+  assert.equal(board.head,saved);
+  await enable();
+  await page.getByText("Permanent Inbox · synthetic only",{exact:true}).waitFor({state:"detached"});
+  assert.deepEqual(problems,[]);
+  console.log("XI01 built UI passed: manual synthetic load, inert text, transitions, replay, pin refusal, Office off.");
+}finally{await browser.close();}

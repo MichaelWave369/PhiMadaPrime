@@ -438,6 +438,15 @@ fn native_xi_synthetic_snapshot() -> Result<serde_json::Value, String> {
     phimadaprime::xi_roundtable::snapshot()
 }
 
+#[tauri::command]
+async fn native_xi_synthetic_inbox(app: tauri::AppHandle, state: tauri::State<'_, OfficeState>,
+    request: phimadaprime::xi_inbox::Request) -> Result<phimadaprime::xi_inbox::Board, String> {
+    let office = state.working.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        phimadaprime::xi_inbox::access(&office, || ori_ipc::root(&app), request)
+    }).await.map_err(|_| "XI inbox update interrupted. Reload before retrying.".to_string())?
+}
+
 fn main() {
     phimadaprime::office_monday::initialize_process_pair();
     tauri::Builder::default()
@@ -445,7 +454,7 @@ fn main() {
         .manage(OfficeState::default())
         .manage(FoundryObservation::default())
         .manage(monday_ipc::MondayState::default())
-        .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_models,native_local_models,native_staffing_inventory,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
+        .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_xi_synthetic_inbox,native_models,native_local_models,native_staffing_inventory,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
             social_ipc::native_social_capacity,social_ipc::native_social_turn,
             native_job_cancel,native_residents,native_project_snapshot,native_set_working_office,native_create_document,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,

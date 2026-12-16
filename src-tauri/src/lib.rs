@@ -2,6 +2,7 @@
 pub mod first_breath;
 pub mod shift_resources;
 pub mod xi_roundtable;
+pub mod xi_inbox;
 pub mod model_registry;
 pub mod foundry;
 pub mod research;

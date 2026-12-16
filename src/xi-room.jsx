@@ -2,9 +2,10 @@ import React, {useRef, useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {nativeOffice} from "./native-planning.jsx";
 import {inspectFixture, previewRoute, routes, transition} from "./xi-room.mjs";
+import {XiSyntheticInbox} from "./xi-inbox.jsx";
 import "./xi-room.css";
 
-export function XiRoomDesk() {
+export function XiRoomDesk({working=false}) {
   const [state,setState]=useState("idle"), [ledger,setLedger]=useState(null);
   const [selected,setSelected]=useState(1), [route,setRoute]=useState(routes[0]);
   const [receipt,setReceipt]=useState(null), [draft,setDraft]=useState(""), [notice,setNotice]=useState("");
@@ -27,6 +28,8 @@ export function XiRoomDesk() {
     <p><strong>Synthetic qualification only.</strong> No live ledger, credential, polling, POST, inference, memory promotion or export access.</p>
     <p role="status">Preview: {state} · Connection: offline · JoyVein369 policy preview: deny external actions</p>
     {!nativeOffice&&<p>Native desktop required to load the embedded fixture.</p>}
+    {!import.meta.env.VITE_PUBLIC_PAGES&&nativeOffice&&(working?<XiSyntheticInbox/>:
+      <p>Enable Working Office to open the private synthetic inbox.</p>)}
     <details>
       <summary>First Window · isolated native companion</summary>
       <p>First Window runs separately from this Office. The Office never receives private ledger rows, paths, credentials or snapshot handles. It cannot launch or control the reader.</p>
