@@ -8,6 +8,7 @@ import {join} from "node:path";
 import {promisify} from "node:util";
 import {identity} from "../src/first-breath.mjs";
 import {exportFormation} from "../src/academy-formation.mjs";
+import {reviewActivation} from "../src/academy-activation.mjs";
 import {reviewContinuity} from "../src/academy-continuity.mjs";
 import {defaults,exercise,savePlan,key} from "../src/academy.mjs";
 import {appendTranscript,canonical,examEvent,parseTranscript,readTranscript,
@@ -19,8 +20,8 @@ const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k
 const uuid=n=>"00000000-0000-0000-0000-"+String(n).padStart(12,"0");
 const seal=data=>{const raw=JSON.stringify(data);
   return [{data,sha256:createHash("sha256").update(raw).digest("hex")},raw];};
-async function fixture(n=1,{guided=false,char="a",outcome="succeeded",reply=null}={}){
-  const lab=await exercise(1,profile,plan,1),model="demo:local",digest=char.repeat(64);
+async function fixture(n=1,{guided=false,char="a",outcome="succeeded",reply=null,model="demo:local"}={}){
+  const lab=await exercise(1,profile,plan,1),digest=char.repeat(64);
   const session_id=lab.code+"-"+(guided?"a":"b")+"000-0000-0000-"+String(n).padStart(12,"0");
   const source={job_id:uuid(n),session_id,model,outcome};
   const [start,start_json]=seal({job_id:source.job_id,requested_unix_ms:n,request:{
@@ -184,5 +185,68 @@ test("fresh-process verifier reproduces exact packet bytes and refuses an unmatc
     const run=expected=>promisify(execFile)(process.execPath,["scripts/academy-continuity.mjs",a,prior.pin,b,replacement.pin,t,expected]);
     assert.equal((await run(pin)).stdout,raw);
     await assert.rejects(run("0".repeat(64)),/Recomputed continuity digest differs/);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+const models=[{name:"demo:local",digest:"a".repeat(64)},{name:"challenger:local",digest:"b".repeat(64)}];
+async function activationFixture(records){
+  const store=memory(),v=await snapshot(store);
+  const t=await appendTranscript(store,1,v.raw,await Promise.all(records));
+  const a=await formationFor(store,"a");
+  const b=await formationFor(store,"b",{model:models[1],moduleIds:["reasoningPreferences"],transferVerdict:"e".repeat(64)});
+  const options={files:[a,b],desk:1,worker:profile,config:plan,set:1,transcriptRaw:t.raw,inventory:models};
+  const run=async overrides=>JSON.parse(await reviewActivation({...options,...overrides}));
+  return {store,t,options,run};
+}
+test("M08 only recommends the exact retained baseline; guided, module and verdict evidence cannot qualify",async()=>{
+  const {options,run,store,t}=await activationFixture([verified(1),verified(2,{model:models[1].name,char:"b",guided:true})]);
+  const r=await run();
+  assert.equal(r.body.recommendation,options.files[0].pin);
+  assert.equal(r.body.decision,"one_candidate_for_manual_review");
+  assert.equal(r.body.genomeEffects,"not_tested");
+  assert.equal(r.body.authority,"none");
+  assert.equal(r.body.activation,"not_attempted");
+  assert(!JSON.stringify(r).includes("response"));
+  assert.deepEqual(await run({files:options.files.toReversed(),inventory:models.toReversed()}),r);
+  assert.equal((await run({set:2})).body.decision,"insufficient_baseline_evidence");
+  assert.equal(store.getItem(transcriptKey(1)),t.raw);
+});
+test("M08 abstains on a tie, conflicting or failed baselines, and withdrawn evidence",async()=>{
+  const {run,store,t}=await activationFixture([verified(1),verified(2,{model:models[1].name,char:"b"})]);
+  assert.equal((await run()).body.decision,"no_preference_equal_gate");
+  const target=t.data.events.at(-1).sha256;
+  const next=await appendTranscript(store,1,t.raw,[await verified(3,{outcome:"timed_out"}),
+    {kind:"correction",target,note:"Withdraw this examination"}]);
+  const reviewed=(await run({transcriptRaw:next.raw})).body;
+  assert.equal(reviewed.decision,"insufficient_baseline_evidence");
+  assert.equal(reviewed.candidates.find(x=>x.model.digest===models[1].digest).evidence[0].withdrawn,true);
+  assert.equal(reviewed.candidates.find(x=>x.model.digest===models[0].digest).result,"baseline_inconsistent_or_incomplete");
+});
+test("M08 refuses missing, duplicate or changed model observations and missing manifest custody",async()=>{
+  const {run,options,store}=await activationFixture([verified(1)]);
+  for(const inventory of [[models[0]], [models[0],...models], [{...models[0],digest:"f".repeat(64)},models[1]]])
+    assert.equal((await run({inventory})).body.decision,"candidate_pins_unconfirmed");
+  await assert.rejects(run({inventory:[{...models[0],digest:null}]}),/inventory/);
+  const untethered=await formationFor(store,"a",{transcriptHead:null});
+  assert.equal((await run({files:[untethered,options.files[1]]})).body.decision,"candidate_pins_unconfirmed");
+  await assert.rejects(run({files:[{...options.files[0],pin:"e".repeat(64)},options.files[1]]}),/digest/);
+  await assert.rejects(run({transcriptRaw:options.transcriptRaw.replace("demo:local","renamed")}));
+  await assert.rejects(run({config:{stage:1,modules:[0]}}),/curriculum/);
+  const second=await snapshot(store,1,shift),third=await snapshot(store,1,profile);
+  assert.notEqual(second.raw,third.raw);
+  assert.equal((await run({transcriptRaw:third.raw})).body.decision,"candidate_pins_unconfirmed");
+});
+test("M08 report replays byte for byte in a fresh process with recorded inventory, but not a substituted pin",async()=>{
+  const {options,run}=await activationFixture([verified(1)]);
+  const report=await run(),raw=canonical(report);
+  const dir=await mkdtemp(join(tmpdir(),"academy-activation-"));
+  try{
+    const [a,b,t,r]=["a.phigenome","b.phigenome","transcript.json","review.json"].map(n=>join(dir,n));
+    await Promise.all([writeFile(a,options.files[0].raw),writeFile(b,options.files[1].raw),
+      writeFile(t,options.transcriptRaw),writeFile(r,raw)]);
+    const replay=pin=>promisify(execFile)(process.execPath,["scripts/verify-academy-activation.mjs",
+      a,options.files[0].pin,b,options.files[1].pin,t,r,pin,profile.name]);
+    assert.equal((await replay(report.sha256)).stdout,raw);
+    await assert.rejects(replay("e".repeat(64)),/pin/);
   }finally{await rm(dir,{recursive:true,force:true});}
 });

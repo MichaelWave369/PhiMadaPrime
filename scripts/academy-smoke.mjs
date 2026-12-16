@@ -29,7 +29,8 @@ try{
       if(cmd==="native_desk_inbox"&&!a.request)return {head:"a".repeat(64),count:0,tasks:[]};
       if(cmd==="dream_sessions")return structuredClone(history);
       if(cmd==="dream_recover")return a.educationWitness?records[a.jobId]:{...records[a.jobId],education_witness:undefined};
-      if(cmd==="native_local_models"){window.inventoryReads++;return [{name:"qwen3:4b",bytes:12345,digest:window.inventoryDigest}];}
+      if(cmd==="native_local_models"){window.inventoryReads++;return [{name:"qwen3:4b",bytes:12345,digest:window.inventoryDigest},
+        ...(window.activationCandidate?[{name:"alternate:local",digest:window.activationCandidate}]:[])];}
       if(cmd!=="native_plan")throw Error(cmd);
       const {sessionId:session_id,jobId:job_id,model,settings,role,mode,idea,outputTokens:output_tokens}=a;
       const request={session_id,model,settings,role,mode,idea,output_tokens};
@@ -232,6 +233,25 @@ try{
   assert.equal(record.body.execution,"not_attempted");
   assert.deepEqual(record.body.plan.body.seats.map(s=>s.formationSha256),[formationDigest,replacementPin]);
   assert.equal(await page.evaluate(()=>window.inventoryReads),noInventory);
+  assert.equal(await page.evaluate(()=>sent.length),1);
+  assert.equal(await storage(),beforeReview);
+  const alternate=await exportFormation({desk:1,profile,role:worker.role,config:formation.body.curriculum.config,
+    model:{name:"alternate:local",digest:"c".repeat(64)},moduleIds:[],
+    transcriptHead:formation.body.evidence.transcriptHead,transferVerdict:null});
+  await page.evaluate(()=>window.activationCandidate="c".repeat(64));
+  await page.getByText("Adaptive activation · evidence review only",{exact:true}).click();
+  for(const [j,raw] of [formationRaw,alternate].entries()){
+    await page.getByLabel("Candidate "+(j+1)+" formation").setInputFiles({
+      name:"candidate.phigenome",mimeType:"application/json",buffer:Buffer.from(raw)});
+    await page.getByLabel("Candidate "+(j+1)+" SHA-256").fill(JSON.parse(raw).sha256);
+  }
+  await click("Review activation evidence");
+  await page.getByText("No recommendation: neither candidate has sufficient active baseline evidence.",{exact:true}).waitFor();
+  const [activation]=await Promise.all([page.waitForEvent("download"),click("Download private activation review")]);
+  assert.equal(JSON.parse(await readFile(await activation.path(),"utf8")).body.activation,"not_attempted");
+  await page.evaluate(()=>window.activationCandidate="d".repeat(64));
+  await click("Download private activation review");
+  await page.getByText(/Model inventory or evidence changed/).waitFor();
   assert.equal(await page.evaluate(()=>sent.length),1);
   assert.equal(await storage(),beforeReview);
   await page.reload();await enable();await open();
