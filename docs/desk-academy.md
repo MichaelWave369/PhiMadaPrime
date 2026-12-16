@@ -35,3 +35,5 @@ See [M04 formation manifests](metamorphosis-m04.md) to export a description of a
 See [M05 model-replacement continuity](metamorphosis-m05.md) to verify preserved transcript history without transferring credit.
 
 See [M06 temporary formations](metamorphosis-m06.md) to review two pinned configurations together without running either one.
+
+For reviewed Dream Desk experience exports, see [M07](metamorphosis-m07.md).

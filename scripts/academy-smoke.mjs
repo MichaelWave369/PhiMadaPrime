@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {createTransferExam,gradeTransfer} from "../src/academy-transfer.mjs";
+import {verifyDreamExperience} from "../src/dream-consolidation.mjs";
 import {reviewContinuity} from "../src/academy-continuity.mjs";
 import {exportFormation,inspectFormation} from "../src/academy-formation.mjs";
 import {identity} from "../src/first-breath.mjs";
@@ -39,12 +40,12 @@ try{
       const admission={schema:"phimada.admission.receipt.v1",job_id,lane:"ollama",outcome:"succeeded",cancel_requested:false};
       const sha=async raw=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw)))]
         .map(b=>b.toString(16).padStart(2,"0")).join("");
-      const start={schema:"phimada.dream-desk.history.v1",data:{job_id,request}};
+      const start={schema:"phimada.dream-desk.history.v1",data:{job_id,request,requested_unix_ms:1000+sent.length}};
       const start_json=JSON.stringify(start.data); start.sha256=await sha(start_json);
       const finish={schema:"phimada.dream-desk.history.v1",data:{start_sha256:start.sha256,admission,proposal}};
       const finish_json=JSON.stringify(finish.data);finish.sha256=await sha(finish_json);
       records[job_id]={schema:"phimada.dream-desk.portable.v1",authority:"none",missing_finish:"If missing, no proposal or successful completion is asserted.",start,finish,education_witness:{start_json,finish_json}};
-      history.unshift({job_id,session_id,model,outcome:"succeeded"});
+      history.unshift({job_id,session_id,model,role,requested_unix_ms:1000+sent.length,outcome:"succeeded"});
       return {job_receipt:admission,result:proposal};
     }};
   });
@@ -137,6 +138,18 @@ try{
   assert.equal(sentExam.session_id,JSON.parse(transfer.exam).body.id);
   assert.deepEqual(sentExam.settings.prior,[]);
   assert.equal(sentExam.settings.instructions,"");
+  const beforeExperience=await storage();
+  await page.getByText("Consolidate Dream Desk experience",{exact:true}).click();
+  await page.getByLabel(/brainc \/ qwen3:4b · succeeded · request/).check();
+  await page.getByLabel("Human interpretation").fill("The test fixture returned an exact integer.");
+  await click("Preview experience archive");
+  await page.getByText(/Nothing saved or promoted/).waitFor();
+  const [experience]=await Promise.all([page.waitForEvent("download"),click("Download private experience archive")]);
+  const exRaw=await readFile(await experience.path(),"utf8");
+  const retained=await verifyDreamExperience(exRaw,JSON.parse(exRaw).sha256);
+  assert.equal(retained.body.sources[0].original.finish.data.proposal.response,"111");
+  assert.equal(await storage(),beforeExperience);
+  assert.equal(await page.evaluate(()=>sent.length),1);
   await open();await inspect();
   const [submission]=await Promise.all([page.waitForEvent("download"),click("Download private submission")]);
   const submissionRaw=await readFile(await submission.path(),"utf8");
