@@ -25,3 +25,5 @@ The course selector activates at most two prompt modules. It does not change mod
 Run `npm test`, `npm run build` and `node scripts/academy-smoke.mjs` with Chromium to exercise the deterministic lessons and simulated desktop flow. Actual model behavior and Windows performance require a local run.
 
 For explicit transcript capture and offline backup, see [M01 · The Permanent Student](metamorphosis-m01.md).
+
+To exchange a built-in curriculum without exchanging student records, see [M02 · Portable ΦSkillPacks](metamorphosis-m02.md).

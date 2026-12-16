@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {resolve,sep} from "node:path";
 import {chromium} from "playwright";
+import {exportSkillPack} from "../src/academy-skillpack.mjs";
 const root=resolve("dist"),url="http://127.0.0.1:8369/";
 const browser=await chromium.launch({args:["--no-sandbox"],executablePath:process.env.OFFICE_CHROMIUM});
 try{
@@ -83,6 +84,26 @@ try{
   await page.getByText("Permanent Student · private transcript",{exact:true}).click();
   await click("Read transcript");
   await page.getByText(/5 retained records/).waitFor();
+  assert.equal(await page.evaluate(()=>sent.length),0);
+  await page.getByText("ΦSkillPacks · portable curricula",{exact:true}).click();
+  const raw=await exportSkillPack({stage:1,modules:[0]});
+  const storage=()=>page.evaluate(()=>JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])));
+  const before=await storage();
+  const input=page.getByLabel("Choose a SkillPack");
+  const file=body=>({name:"fixture.phiskillpack",mimeType:"application/json",buffer:Buffer.from(body)});
+  await input.setInputFiles(file(raw.replace('"authority":"none"','"authority":"run"')));
+  await click("Inspect SkillPack");
+  await page.getByText(/SkillPack bytes differ/).waitFor();
+  assert.equal(await storage(),before);
+  await input.setInputFiles(file(raw));
+  await click("Inspect SkillPack");
+  await page.getByText(/Known curriculum verified/).waitFor();
+  await click("Use as unsaved study plan");
+  await page.getByText(/Loaded as an unsaved draft/).waitFor();
+  assert.equal(await page.getByLabel("Learning stage").inputValue(),"1");
+  assert.equal(await storage(),before);
+  const [dl]=await Promise.all([page.waitForEvent("download"),click("Download current curriculum")]);
+  assert.equal(dl.suggestedFilename(),"academy.1.systems.phiskillpack");
   assert.equal(await page.evaluate(()=>sent.length),0);
   await click("Restore previous plan");await page.getByText(/Study plan saved/).waitFor();
   assert.equal(await page.locator('.academy-courses [aria-pressed=true]').count(),1);
