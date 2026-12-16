@@ -2,6 +2,7 @@ import React, {useRef, useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {nativeOffice} from "./native-planning.jsx";
 import {inspectFixture, previewRoute, routes, transition} from "./xi-room.mjs";
+import {XiAddressingRehearsal} from "./xi-addressing.jsx";
 import {XiSyntheticInbox} from "./xi-inbox.jsx";
 import "./xi-room.css";
 
@@ -30,6 +31,7 @@ export function XiRoomDesk({working=false}) {
     {!nativeOffice&&<p>Native desktop required to load the embedded fixture.</p>}
     {!import.meta.env.VITE_PUBLIC_PAGES&&nativeOffice&&(working?<XiSyntheticInbox/>:
       <p>Enable Working Office to open the private synthetic inbox.</p>)}
+    {!import.meta.env.VITE_PUBLIC_PAGES&&nativeOffice&&working&&<XiAddressingRehearsal/>}
     <details>
       <summary>First Window · isolated native companion</summary>
       <p>First Window runs separately from this Office. The Office never receives private ledger rows, paths, credentials or snapshot handles. It cannot launch or control the reader.</p>
