@@ -15,3 +15,5 @@
 .academy-results{background:#152c33;padding:14px;margin-top:12px}
 .academy-results code{display:block}
 @media(max-width:650px){.academy-layout{grid-template-columns:100%}}
+
+.academy .transfer-question { white-space: pre-wrap; overflow-wrap: anywhere; }

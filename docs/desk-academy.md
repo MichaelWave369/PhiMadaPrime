@@ -27,3 +27,5 @@ Run `npm test`, `npm run build` and `node scripts/academy-smoke.mjs` with Chromi
 For explicit transcript capture and offline backup, see [M01 · The Permanent Student](metamorphosis-m01.md).
 
 To exchange a built-in curriculum without exchanging student records, see [M02 · Portable ΦSkillPacks](metamorphosis-m02.md).
+
+For the separate, examiner-held transfer protocol, see [M03 independent transfer examinations](metamorphosis-m03.md).

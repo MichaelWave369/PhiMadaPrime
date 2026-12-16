@@ -26,6 +26,7 @@ export function installNativeLinks() {
 
 export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
   const academy=import.meta.env.VITE_PUBLIC_PAGES?null:assignment?.academy;
+  const transfer=academy?.transfer;
   const [defaults]=useState(()=>academy?.session?{...readDefaults(),temperature:0,conversation:true,mode:"automatic",outputTokens:2048,context:8192}:readDefaults());
   const [originDesk,setOriginDesk]=useState(assignment?.desk?assignment:null);
   const [context,setContext]=useState(defaults?.context??8192);
@@ -57,7 +58,7 @@ export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
     try {const rows=await invoke("dream_sessions");if(!Array.isArray(rows))throw Error("Local history unavailable.");setHistory(rows);setHistoryError("");}
     catch(e){setHistoryError(String(e));}
   }
-  useEffect(()=>{void reloadHistory();void refresh((!import.meta.env.VITE_PUBLIC_PAGES&&assignment?.desk?deskDefault(localStorage,assignment.desk):null)??(defaults?.model?defaults:null));},[]);
+  useEffect(()=>{void reloadHistory();void refresh((transfer?{model:transfer.name,digest:transfer.digest}:null)??(!import.meta.env.VITE_PUBLIC_PAGES&&assignment?.desk?deskDefault(localStorage,assignment.desk):null)??(defaults?.model?defaults:null));},[]);
   async function continueWith(jobId){
     setBusy(true);
     try{
@@ -139,10 +140,20 @@ export function NativePlanning({assignment,onDraft,inbox,onRoleChange}) {
   async function run(event) {
     event.preventDefault();
     if(busy||!selected||!idea.trim()||history.length>=64)return;
+    if(transfer&&(selected.name!==transfer.name||selected.digest!==transfer.digest||role!==assignment.role||
+      idea!==academy.examPrompt||sessionId!==academy.session||!conversation||prior.length||instructions!==""||
+      context!==8192||temperature!==0||outputTokens!==2048||mode!=="automatic")){
+      setNotice("Transfer exam settings changed. Restage the exact exam from Academy.");return;
+    }
     setBusy(true);setReceipt(null);setReviewObjective("");setNotice("Waiting for local Ollama. Generation has a 300-second deadline.");
     let listening=true;
     setPartial("");
     try{
+      if(transfer){
+        const rows=await invoke("dream_sessions");
+        if(!Array.isArray(rows)||rows.length>=64||rows.some(row=>row.session_id===sessionId))
+          throw Error("Transfer exam already attempted or Dream Desk history is unavailable or full.");
+      }
       const onText=new Channel();
       onText.onmessage=delta=>{if(listening&&typeof delta==="string")setPartial(x=>x+delta);};
       const settings={digest:selected.digest,conversation,context,temperature_tenths:temperature,instructions,
