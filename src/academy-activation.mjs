@@ -55,3 +55,20 @@ export async function reviewActivation({files,desk,worker,config,set,transcriptR
     genomeEffects:"not_tested",authority:"none",activation:"not_attempted"};
   return canonical({schema:ACTIVATION_SCHEMA,body,sha256:await hash(canonical([ACTIVATION_SCHEMA,body]))});
 }
+
+// Offline reconstruction uses recorded observations, never a live identity claim.
+export async function replayActivation({files,transcriptRaw,reviewRaw,reviewPin,workerName}){
+  need(typeof reviewRaw==="string"&&reviewRaw.length<=262144&&pin(reviewPin),"Bounded review and external pin required.");
+  const r=JSON.parse(reviewRaw);
+  need(r?.sha256===reviewPin&&r.schema===ACTIVATION_SCHEMA&&r.body?.candidates?.length===2,
+    "Review record pin or shape does not match.");
+  const c=r.body.candidates;
+  need(c.every(x=>typeof x?.model?.name==="string"&&Array.isArray(x.observedDigests)&&
+    x.observedDigests.length<=1024),"Invalid recorded inventory.");
+  const inventory=[...new Map(c.map(x=>[x.model.name,x.observedDigests])).entries()]
+    .flatMap(([name,ds])=>ds.map(digest=>({name,digest})));
+  const replay=await reviewActivation({files,desk:r.body.desk,worker:{name:workerName,role:r.body.role},
+    config:r.body.objective.config,set:r.body.objective.set,transcriptRaw,inventory});
+  need(replay===reviewRaw,"Recomputed activation review differs.");
+  return JSON.parse(replay);
+}

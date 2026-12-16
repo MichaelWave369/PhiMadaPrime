@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {FORMATION_LIMIT} from "./academy-formation.mjs";
 import {transcriptKey} from "./academy-transcript.mjs";
+import {AcademyEvolution} from "./academy-evolution.jsx";
 import {reviewActivation} from "./academy-activation.mjs";
 
 const statusText={
@@ -25,14 +26,14 @@ export function AcademyActivation({desk,worker,plan}){
     finally{pending.current=false;if(active.current)lock(false);}
   };
   const edit=(i,patch)=>{setInputs(list=>list.map((x,j)=>j===i?{...x,...patch}:x));show(null);say("");};
-  async function observe(files,binding){
+  async function observe(files,binding,withSources=false){
     const k=transcriptKey(desk),transcriptRaw=localStorage.getItem(k);
     const inventory=await invoke("native_local_models");
     const raw=await reviewActivation({files,desk,worker:{name:worker.name,role:worker.role},
       config:plan,set,transcriptRaw,inventory});
     if(scope.current!==binding||localStorage.getItem(k)!==transcriptRaw)
       throw Error("Desk, objective or transcript changed. Review again.");
-    return raw;
+    return withSources?{files,transcriptRaw,reviewRaw:raw,reviewPin:JSON.parse(raw).sha256,workerName:worker.name}:raw;
   }
   async function review(){
     show(null);
@@ -54,6 +55,12 @@ export function AcademyActivation({desk,worker,plan}){
     setTimeout(()=>URL.revokeObjectURL(url),1000);say("Private review download requested.");
   }
   const current=view?.signature===signature?view:null;
+  async function evolutionSources(){
+    const sources=await observe(current.files,current.signature,true);
+    if(!active.current||sources.reviewRaw!==current.raw)throw Error("Model inventory or evidence changed. Review activation again.");
+    return {...sources,current:()=>active.current&&scope.current===current.signature&&
+      localStorage.getItem(transcriptKey(desk))===sources.transcriptRaw};
+  }
   return <details>
     <summary>Adaptive activation · evidence review only</summary>
     <p>Compare two pinned formations for one Academy exercise. This checks exact retained baseline answers for their model tags and digests, not whether the genome modules improve the model. It never loads, replaces or runs a model.</p>
@@ -79,6 +86,7 @@ export function AcademyActivation({desk,worker,plan}){
         <button onClick={run(download)}>Download private activation review</button>
       </section>}
     </fieldset>
+    {current&&<AcademyEvolution key={current.record.sha256} activation={current.record} checkSources={evolutionSources}/>}
     <p role="status">{notice}</p>
   </details>;
 }

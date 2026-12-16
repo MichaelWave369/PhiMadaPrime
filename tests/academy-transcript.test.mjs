@@ -8,6 +8,7 @@ import {join} from "node:path";
 import {promisify} from "node:util";
 import {identity} from "../src/first-breath.mjs";
 import {exportFormation} from "../src/academy-formation.mjs";
+import {buildEvolution,verifyEvolution} from "../src/academy-evolution.mjs";
 import {reviewActivation} from "../src/academy-activation.mjs";
 import {reviewContinuity} from "../src/academy-continuity.mjs";
 import {defaults,exercise,savePlan,key} from "../src/academy.mjs";
@@ -248,5 +249,75 @@ test("M08 report replays byte for byte in a fresh process with recorded inventor
       a,options.files[0].pin,b,options.files[1].pin,t,r,pin,profile.name]);
     assert.equal((await replay(report.sha256)).stdout,raw);
     await assert.rejects(replay("e".repeat(64)),/pin/);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+async function evolutionFixture(){
+  const {options,run}=await activationFixture([verified(1)]);
+  const activation=await run(),reviewRaw=canonical(activation),reviewPin=activation.sha256;
+  return {
+    sources:{files:options.files,transcriptRaw:options.transcriptRaw,reviewRaw,reviewPin,workerName:profile.name},
+    spec:{control:options.files[0].pin,axis:"model",disposition:"retain_for_review",
+      hypothesis:"Changing the model may affect the selected exercise.",
+      acceptance:"Compare exact accuracy while holding the other settings fixed.",
+      stop:"Stop after a digest change and retain the prior formation.",
+      reason:"Ready for another reviewer, not authorized to run."}
+  };
+}
+test("M09 changes exactly one descriptive axis and preserves the original control and evidence pins",async()=>{
+  const {sources,spec}=await evolutionFixture();
+  const compare=async axis=>JSON.parse(await buildEvolution(sources,{...spec,axis})).body;
+  const model=await compare("model"),modules=await compare("modules");
+  assert.equal(model.proposal.activationPin,sources.reviewPin);
+  assert.equal(model.proposal.restoreReference,spec.control);
+  assert.equal(model.proposal.control.model.digest,models[0].digest);
+  assert.equal(model.proposal.candidate.model.digest,models[1].digest);
+  assert.deepEqual(model.proposal.control.orderedModules,model.proposal.candidate.orderedModules);
+  assert.deepEqual(modules.proposal.control.model,modules.proposal.candidate.model);
+  assert.notDeepEqual(modules.proposal.control.orderedModules,modules.proposal.candidate.orderedModules);
+  assert.equal(model.authority,"none");
+  assert.equal(model.execution,"not_attempted");
+  assert.equal(model.changesApplied,false);
+});
+test("M09 refuses a forged review, unresolved source pins, unsafe scope and no-op axis",async()=>{
+  const {sources,spec}=await evolutionFixture();
+  await assert.rejects(buildEvolution(sources,{...spec,disposition:"approve_execution"}),/disposition/);
+  await assert.rejects(buildEvolution(sources,{...spec,commands:[]}),/axis/);
+  await assert.rejects(buildEvolution(sources,{...spec,acceptance:"☃".repeat(257)}),/768/);
+  await assert.rejects(buildEvolution({...sources,reviewPin:"d".repeat(64)},spec),/pin/);
+  await assert.rejects(buildEvolution({...sources,workerName:"New profile"},spec),/desk/);
+  const forged=JSON.parse(sources.reviewRaw);
+  forged.body.recommendation=null;
+  forged.sha256=createHash("sha256").update(canonical([forged.schema,forged.body])).digest("hex");
+  await assert.rejects(buildEvolution({...sources,reviewRaw:canonical(forged),reviewPin:forged.sha256},spec),/differs/);
+  const {store,t,options}=await activationFixture([verified(1)]);
+  const same=await formationFor(store,"b",{model:models[1]});
+  const files=[options.files[0],same];
+  const reviewRaw=await reviewActivation({...options,files});
+  const matched={...sources,files,transcriptRaw:t.raw,reviewRaw,reviewPin:JSON.parse(reviewRaw).sha256};
+  await assert.rejects(buildEvolution(matched,{...spec,control:files[0].pin,axis:"modules"}),/No change/);
+  const drift=await reviewActivation({...options,files,inventory:[models[0]]});
+  await assert.rejects(buildEvolution({...matched,reviewRaw:drift,reviewPin:JSON.parse(drift).sha256},
+    {...spec,control:files[0].pin}),/Confirm both/);
+});
+test("M09 dispositions preserve the same proposal, and offline replay rejects re-sealed authority changes",async()=>{
+  const {sources,spec}=await evolutionFixture();
+  const saved=await buildEvolution(sources,spec),r=JSON.parse(saved);
+  const rejected=JSON.parse(await buildEvolution(sources,{...spec,disposition:"reject",reason:"Do not proceed."}));
+  assert.equal(rejected.body.proposalSha256,r.body.proposalSha256);
+  assert.notEqual(rejected.sha256,r.sha256);
+  assert.deepEqual(await verifyEvolution(saved,r.sha256,sources),r);
+  const forged=JSON.parse(saved);
+  forged.body.authority="dispatch";
+  forged.sha256=createHash("sha256").update(canonical([forged.schema,forged.body])).digest("hex");
+  await assert.rejects(verifyEvolution(canonical(forged),forged.sha256,sources),/differs/);
+  const dir=await mkdtemp(join(tmpdir(),"academy-evolution-"));
+  try{
+    const [a,b,t,v,o]=["a.phigenome","b.phigenome","transcript.json","activation.json","evolution.json"].map(n=>join(dir,n));
+    await Promise.all([writeFile(a,sources.files[0].raw),writeFile(b,sources.files[1].raw),writeFile(t,sources.transcriptRaw),
+      writeFile(v,sources.reviewRaw),writeFile(o,saved)]);
+    const args=["scripts/verify-academy-evolution.mjs",a,sources.files[0].pin,b,sources.files[1].pin,t,v,
+      sources.reviewPin,profile.name,o,r.sha256];
+    assert.equal((await promisify(execFile)(process.execPath,args)).stdout,saved);
   }finally{await rm(dir,{recursive:true,force:true});}
 });

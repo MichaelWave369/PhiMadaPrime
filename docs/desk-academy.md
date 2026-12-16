@@ -39,3 +39,5 @@ See [M06 temporary formations](metamorphosis-m06.md) to review two pinned config
 For reviewed Dream Desk experience exports, see [M07](metamorphosis-m07.md).
 
 See [M08 adaptive activation review](metamorphosis-m08.md) for private, read-only recommendations scoped to retained Academy exercises.
+
+See [M09 architectural evolution](metamorphosis-m09.md) for one-axis comparison proposals and unsigned review dispositions.
