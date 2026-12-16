@@ -4,6 +4,7 @@ import {PERSONNEL} from "./office-themes.mjs";
 import {readRoster,rosterKey} from "./staffing.mjs";
 import {OPERATORS} from "./thinktank-model.mjs";
 import raw from "./fixtures/xi-addressing-v1.json?raw";
+import {XiIndividualVoice} from "./xi-voice.jsx";
 import {buildXiFormation,appendXiPlan,modes,PLAN_KEY,readXiPlans,snapshotXiRoster} from "./xi-formation.mjs";
 
 const availability={
@@ -113,5 +114,6 @@ export function XiFormationBoard({report}){
       </details>
     </li>)}</ol>}
     <p role="status">{notice}</p>
+    <XiIndividualVoice/>
   </details>;
 }
