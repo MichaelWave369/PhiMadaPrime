@@ -1,0 +1,12 @@
+# ΦSeat Gateway XI05 — Collective Voice
+
+This synthetic workshop links separate operator-authored notes, a typed synthesis or deliberation summary, and an unsigned human review to one sealed XI03 formation with at least two slots. It does not promote XI04 drafts into team evidence: XI04 remains an independent single-slot history. A slot labels the subject of a synthetic note, not its author. Unavailable offices remain unavailable; even complete note coverage is not participation, a vote, or agreement.
+
+1. In native Working Office → XI Room → Addressed Seat, run the pinned synthetic review. In Formation Board seal a selected team, executive group or full-office formation with at least two slots.
+2. Open Collective Voice and read history. Select the formation. Save separate synthetic operator notes. Mark one as dissent; leave a slot without a note. Verify the missing-slot list and exact dissent witness.
+3. Type a synthesis or deliberation summary. Preview the exact text and cited notes; save. Preview the exact candidate and its evidence again, then record retain-for-local-review or return-for-revision. Neither disposition authorizes anything.
+4. Reload and replay. Add or revise a note; confirm the historical review remains but is no longer current. Create a new draft against the new reference set. Turn off Working Office and confirm the controls are unavailable.
+
+Every draft must cite the current note for each populated slot in the frozen formation order; omitted, stale, reordered, duplicate and cross-formation references fail closed. Dissent citations and missing slots are derived from those inputs. Older note revisions, dissent, candidates and dispositions remain in history. A review is tied to an exact latest candidate and cannot be reused after its inputs or candidate change. Text remains literal: capturing dissent next to a draft does not establish that the operator summarized it accurately.
+
+One private WebView-profile store, 64 events or 256 KiB, 4,096 UTF-8 bytes per note/draft. Saves check the expected store snapshots under a browser lock and append with one storage write. Replay reconstructs the source, formation, references and chain. Hashes are not authentication, browser storage is not a secure vault or native ledger, and deleting browser data can remove history. No inference, dispatch, export, transport, new IPC, or new permissions. Public Pages excludes the controls and private store code. Chromium's fixture IPC is not Windows WebView2 qualification or live XI acceptance.
