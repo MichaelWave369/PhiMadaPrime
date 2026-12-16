@@ -204,6 +204,26 @@ try{
   assert.equal(await page.evaluate(()=>window.inventoryReads),noInventory);
   assert.equal(await page.evaluate(()=>sent.length),1);
   assert.equal(await storage(),beforeReview);
+  await page.getByText("Temporary multi-model formation",{exact:true}).click();
+  await selectFormation("Proposer",formationRaw);await selectFormation("Challenger",continuation);
+  await page.getByLabel("Proposer formation digest").fill(formationDigest);
+  await page.getByLabel("Challenger formation digest").fill(replacementPin);
+  await click("Preview two-model formation");
+  await page.getByText(/Two pinned seats verified/).waitFor();
+  await click("Open temporary review");
+  await page.getByText(/Review status: open/).waitFor();
+  await click("Close temporary review");
+  await page.getByText("Review status: closed",{exact:true}).waitFor();
+  const [ensemble]=await Promise.all([page.waitForEvent("download"),click("Download private formation review")]);
+  const record=JSON.parse(await readFile(await ensemble.path(),"utf8"));
+  assert.equal(record.body.execution,"not_attempted");
+  assert.deepEqual(record.body.plan.body.seats.map(s=>s.formationSha256),[formationDigest,replacementPin]);
+  assert.equal(await page.evaluate(()=>window.inventoryReads),noInventory);
+  assert.equal(await page.evaluate(()=>sent.length),1);
+  assert.equal(await storage(),beforeReview);
+  await page.reload();await enable();await open();
+  await page.getByText("Temporary multi-model formation",{exact:true}).click();
+  assert.equal(await page.getByText(/Review status:/).count(),0);
   assert.deepEqual(problems,[]);
   console.log("Academy passed · routing, layouts, reload, separate sends, evidence and rollback");
 }finally{await browser.close()}

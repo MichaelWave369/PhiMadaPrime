@@ -33,3 +33,5 @@ For the separate, examiner-held transfer protocol, see [M03 independent transfer
 See [M04 formation manifests](metamorphosis-m04.md) to export a description of a desk, model, and curriculum without applying it.
 
 See [M05 model-replacement continuity](metamorphosis-m05.md) to verify preserved transcript history without transferring credit.
+
+See [M06 temporary formations](metamorphosis-m06.md) to review two pinned configurations together without running either one.
