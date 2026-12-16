@@ -21,7 +21,7 @@ try{
       if(cmd==="native_set_working_office")return a.enabled;
       if(cmd==="native_desk_inbox"&&!a.request)return {head:"a".repeat(64),count:0,tasks:[]};
       if(cmd==="dream_sessions")return structuredClone(history);
-      if(cmd==="dream_recover")return records[a.jobId];
+      if(cmd==="dream_recover")return a.educationWitness?records[a.jobId]:{...records[a.jobId],education_witness:undefined};
       if(cmd==="native_local_models")return [{name:"qwen3:4b",bytes:12345,digest}];
       if(cmd!=="native_plan")throw Error(cmd);
       const {sessionId:session_id,jobId:job_id,model,settings,role,mode,idea,outputTokens:output_tokens}=a;
@@ -31,8 +31,13 @@ try{
         requested_tokens:output_tokens,observed_model_digest:digest,dispatch_authority:false,merge_authority:false,
         response:settings.instructions?"11 46":"0 0",runtime:{mode,provider:"ollama_loopback",requested_context_tokens:settings.context}};
       const admission={schema:"phimada.admission.receipt.v1",job_id,lane:"ollama",outcome:"succeeded",cancel_requested:false};
-      records[job_id]={schema:"phimada.dream-desk.portable.v1",authority:"none",start:{sha256:digest,data:{job_id,request}},
-        finish:{sha256:String(sent.length).repeat(64),data:{start_sha256:digest,admission,proposal}}};
+      const sha=async raw=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw)))]
+        .map(b=>b.toString(16).padStart(2,"0")).join("");
+      const start={data:{job_id,request}};
+      const start_json=JSON.stringify(start.data); start.sha256=await sha(start_json);
+      const finish={data:{start_sha256:start.sha256,admission,proposal}};
+      const finish_json=JSON.stringify(finish.data);finish.sha256=await sha(finish_json);
+      records[job_id]={schema:"phimada.dream-desk.portable.v1",authority:"none",start,finish,education_witness:{start_json,finish_json}};
       history.unshift({job_id,session_id,model,outcome:"succeeded"});
       return {job_receipt:admission,result:proposal};
     }};
@@ -68,6 +73,17 @@ try{
   await click("Compare saved runs");
   await page.getByText("guided · 1 / 1 exact",{exact:true}).waitFor();
   await page.getByText("baseline · 0 / 1 exact",{exact:true}).waitFor();
+  await page.getByText("Permanent Student · private transcript",{exact:true}).click();
+  await click("Preview evidence capture");
+  await page.getByText(/5 new records/).waitFor();
+  assert.equal(await page.evaluate(()=>localStorage.getItem("phimada.academy.transcript.v1.1")),null);
+  await click("Retain reviewed evidence");await page.getByText("Educational records retained.",{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>sent.length),2);
+  await page.reload();await enable();await open();
+  await page.getByText("Permanent Student · private transcript",{exact:true}).click();
+  await click("Read transcript");
+  await page.getByText(/5 retained records/).waitFor();
+  assert.equal(await page.evaluate(()=>sent.length),0);
   await click("Restore previous plan");await page.getByText(/Study plan saved/).waitFor();
   assert.equal(await page.locator('.academy-courses [aria-pressed=true]').count(),1);
   assert.deepEqual(problems,[]);

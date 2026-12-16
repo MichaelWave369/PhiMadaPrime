@@ -202,13 +202,26 @@ pub fn list(root:&Path,active_id:Option<&str>)->Res<Vec<Summary>> {
     rows.sort_by(|a,b|b.requested_unix_ms.cmp(&a.requested_unix_ms).then_with(||a.job_id.cmp(&b.job_id)));
     Ok(rows)
 }
-pub fn recover(root:&Path,id:&str)->Res<Value> {
+pub fn recover(root:&Path,id:&str)->Res<Value> { recover_inner(root,id,false) }
+
+/// Retain the exact bytes used to fingerprint Dream Desk data, without changing
+/// existing portable exports or accessing the provider.
+pub fn recover_education(root:&Path,id:&str)->Res<Value> { recover_inner(root,id,true) }
+
+fn recover_inner(root:&Path,id:&str,education:bool)->Res<Value> {
     if !valid_id(id) {return Err("Invalid Dream Desk job ID.".into());}
     let dir=directory(root,false)?.ok_or("Dream Desk history unavailable.")?;
     let start=read_start(&dir,id)?;
     let finish=read_finish(&dir,id,&start)?;
-    Ok(serde_json::json!({"schema":"phimada.dream-desk.portable.v1","authority":"none",
-        "start":start,"finish":finish, "missing_finish":"If missing, no proposal or successful completion is asserted."}))
+    let mut packet=serde_json::json!({"schema":"phimada.dream-desk.portable.v1","authority":"none",
+        "start":start,"finish":finish, "missing_finish":"If missing, no proposal or successful completion is asserted."});
+    if education {
+        let start_json=serde_json::to_string(&start.data).map_err(|_|"Educational witness serialization failed.")?;
+        let finish_json=finish.as_ref().map(|f|serde_json::to_string(&f.data)).transpose()
+            .map_err(|_|"Educational witness serialization failed.")?;
+        packet["education_witness"]=serde_json::json!({"start_json":start_json,"finish_json":finish_json});
+    }
+    Ok(packet)
 }
 pub fn export(root:&Path,id:&str,to:&Path)->Res<String> {
     let bundle=recover(root,id)?;
@@ -266,6 +279,15 @@ mod tests {
         assert!(reserve(&root,ID,request()).is_err());
         drop(a);
         let data=recover(&root,ID).unwrap();
+        let mut with_witness=recover_education(&root,ID).unwrap();
+        let witness=with_witness.as_object_mut().unwrap().remove("education_witness").unwrap();
+        assert_eq!(with_witness,data);
+        for name in ["start","finish"] {
+            let field=format!("{name}_json");
+            let raw=witness[field.as_str()].as_str().unwrap();
+            assert_eq!(serde_json::from_str::<Value>(raw).unwrap(),data[name]["data"]);
+            assert_eq!(hex(&sha256(raw.as_bytes())),data[name]["sha256"].as_str().unwrap());
+        }
         assert_eq!(data["finish"]["data"]["proposal"]["response"],raw);
         assert_eq!(data["authority"],"none");
         let path=root.join("export.json");
