@@ -1,5 +1,8 @@
 // Local production UI against synthetic Dream Desk receipts. No real generation.
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {createTransferExam,gradeTransfer} from "../src/academy-transfer.mjs";
+import {identity} from "../src/first-breath.mjs";
 import {resolve,sep} from "node:path";
 import {chromium} from "playwright";
 import {exportSkillPack} from "../src/academy-skillpack.mjs";
@@ -30,15 +33,15 @@ try{
       sent.push(request);
       const proposal={classification:"OLLAMA_RESPONSE_UNVERIFIED_PROPOSAL",model,role,completion:"STOP_REPORTED",
         requested_tokens:output_tokens,observed_model_digest:digest,dispatch_authority:false,merge_authority:false,
-        response:settings.instructions?"11 46":"0 0",runtime:{mode,provider:"ollama_loopback",requested_context_tokens:settings.context}};
+        response:idea.startsWith("Independent transfer exam ")?"111":settings.instructions?"11 46":"0 0",runtime:{mode,provider:"ollama_loopback",requested_context_tokens:settings.context}};
       const admission={schema:"phimada.admission.receipt.v1",job_id,lane:"ollama",outcome:"succeeded",cancel_requested:false};
       const sha=async raw=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw)))]
         .map(b=>b.toString(16).padStart(2,"0")).join("");
-      const start={data:{job_id,request}};
+      const start={schema:"phimada.dream-desk.history.v1",data:{job_id,request}};
       const start_json=JSON.stringify(start.data); start.sha256=await sha(start_json);
-      const finish={data:{start_sha256:start.sha256,admission,proposal}};
+      const finish={schema:"phimada.dream-desk.history.v1",data:{start_sha256:start.sha256,admission,proposal}};
       const finish_json=JSON.stringify(finish.data);finish.sha256=await sha(finish_json);
-      records[job_id]={schema:"phimada.dream-desk.portable.v1",authority:"none",start,finish,education_witness:{start_json,finish_json}};
+      records[job_id]={schema:"phimada.dream-desk.portable.v1",authority:"none",missing_finish:"If missing, no proposal or successful completion is asserted.",start,finish,education_witness:{start_json,finish_json}};
       history.unshift({job_id,session_id,model,outcome:"succeeded"});
       return {job_receipt:admission,result:proposal};
     }};
@@ -107,6 +110,41 @@ try{
   assert.equal(await page.evaluate(()=>sent.length),0);
   await click("Restore previous plan");await page.getByText(/Study plan saved/).waitFor();
   assert.equal(await page.locator('.academy-courses [aria-pressed=true]').count(),1);
+  const worker={name:"Agent 01",role:"brainc"},profile=await identity(1,worker);
+  const transfer=await createTransferExam({desk:1,profile,role:worker.role,
+    config:{stage:0,modules:[0]},model:{name:"qwen3:4b",digest:"b".repeat(64)},
+    question:"A read takes 83 ms and overlaps the last 16 ms of a 44 ms scan. What is the total elapsed time?"},"111");
+  const examPin=JSON.parse(transfer.exam).sha256;
+  const inspect=async()=>{
+    await page.getByText("Independent transfer exam · private",{exact:true}).click();
+    await page.getByLabel("Choose a transfer exam").setInputFiles({
+      name:"exam.phitransfer",mimeType:"application/json",buffer:Buffer.from(transfer.exam)});
+    await page.getByLabel("Expected exam digest").fill(examPin);
+    await click("Inspect transfer exam");
+    await page.getByText(/Nothing has been sent/).waitFor();
+  };
+  const preTransfer=await storage();
+  await inspect();
+  assert.equal(await storage(),preTransfer);
+  await click("Stage transfer exam in Dream Desk");
+  await button("Send local message").waitFor();
+  assert.equal(await page.evaluate(()=>sent.length),0);
+  await click("Send local message");
+  await page.getByText(/Normal stop reported/).waitFor();
+  const [sentExam]=await page.evaluate(()=>sent);
+  assert.equal(sentExam.session_id,JSON.parse(transfer.exam).body.id);
+  assert.deepEqual(sentExam.settings.prior,[]);
+  assert.equal(sentExam.settings.instructions,"");
+  await open();await inspect();
+  const [submission]=await Promise.all([page.waitForEvent("download"),click("Download private submission")]);
+  const submissionRaw=await readFile(await submission.path(),"utf8");
+  const verdict=JSON.parse(await gradeTransfer(transfer.exam,examPin,submissionRaw,
+    JSON.parse(submissionRaw).sha256,transfer.key));
+  assert.equal(verdict.body.result,"exact_on_this_exam");
+  await click("Stage transfer exam in Dream Desk");
+  await click("Send local message");
+  await page.getByText(/Transfer exam already attempted/).waitFor();
+  assert.equal(await page.evaluate(()=>sent.length),1);
   assert.deepEqual(problems,[]);
   console.log("Academy passed · routing, layouts, reload, separate sends, evidence and rollback");
 }finally{await browser.close()}
