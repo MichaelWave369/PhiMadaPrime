@@ -1,0 +1,75 @@
+// Local production UI against synthetic Dream Desk receipts. No real generation.
+import assert from "node:assert/strict";
+import {resolve,sep} from "node:path";
+import {chromium} from "playwright";
+const root=resolve("dist"),url="http://127.0.0.1:8369/";
+const browser=await chromium.launch({args:["--no-sandbox"],executablePath:process.env.OFFICE_CHROMIUM});
+try{
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.setDefaultTimeout(6500);
+  const problems=[];
+  page.on("pageerror",e=>problems.push(e.message));
+  await page.route("**/*",route=>{
+    const u=route.request().url(),file=resolve(root,u.slice(url.length).split("?")[0]||"index.html");
+    if(!u.startsWith(url)||!file.startsWith(root+sep)){problems.push(u);return route.abort();}
+    return route.fulfill({path:file});
+  });
+  await page.addInitScript(()=>{
+    window.isTauri=true;window.sent=[];
+    const history=[],records={},digest="b".repeat(64);
+    window.__TAURI_INTERNALS__={transformCallback:()=>42,invoke:async(cmd,a)=>{
+      if(cmd==="native_set_working_office")return a.enabled;
+      if(cmd==="native_desk_inbox"&&!a.request)return {head:"a".repeat(64),count:0,tasks:[]};
+      if(cmd==="dream_sessions")return structuredClone(history);
+      if(cmd==="dream_recover")return records[a.jobId];
+      if(cmd==="native_local_models")return [{name:"qwen3:4b",bytes:12345,digest}];
+      if(cmd!=="native_plan")throw Error(cmd);
+      const {sessionId:session_id,jobId:job_id,model,settings,role,mode,idea,outputTokens:output_tokens}=a;
+      const request={session_id,model,settings,role,mode,idea,output_tokens};
+      sent.push(request);
+      const proposal={classification:"OLLAMA_RESPONSE_UNVERIFIED_PROPOSAL",model,role,completion:"STOP_REPORTED",
+        requested_tokens:output_tokens,observed_model_digest:digest,dispatch_authority:false,merge_authority:false,
+        response:settings.instructions?"11 46":"0 0",runtime:{mode,provider:"ollama_loopback",requested_context_tokens:settings.context}};
+      const admission={schema:"phimada.admission.receipt.v1",job_id,lane:"ollama",outcome:"succeeded",cancel_requested:false};
+      records[job_id]={schema:"phimada.dream-desk.portable.v1",authority:"none",start:{sha256:digest,data:{job_id,request}},
+        finish:{sha256:String(sent.length).repeat(64),data:{start_sha256:digest,admission,proposal}}};
+      history.unshift({job_id,session_id,model,outcome:"succeeded"});
+      return {job_receipt:admission,result:proposal};
+    }};
+  });
+  const button=name=>page.getByRole("button",{name,exact:typeof name==="string"}).first();
+  const click=name=>button(name).click();
+  const open=async()=>{
+    await page.locator(".inbox-launch").click();
+    await click("Academy");
+  };
+  const enable=()=>page.getByRole("switch",{name:"Working Office"}).click();
+  await page.goto(url);await enable();await open();
+  await page.getByLabel("Practice brief").fill("GPU scheduling and memory buffers");
+  await click("Use suggestion");
+  assert.equal(await page.locator('.academy-courses [aria-pressed=true]').count(),2);
+  await click("Save study plan");await page.getByText(/Study plan saved/).waitFor();
+  for(const width of [320,390,800,1440]){
+    await page.setViewportSize({width,height:800});
+    assert.ok(await page.locator(".academy").evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+  }
+  await page.reload();await enable();await open();
+  for(const [i,arm] of ["baseline","guided"].entries()){
+    await click("Stage "+arm);
+    await button("Send local message").waitFor();
+    assert.equal(await page.evaluate(()=>sent.length),i);
+    await click("Send local message");await page.getByText(/Normal stop reported/).waitFor();
+    await open();
+  }
+  const [a,b]=await page.evaluate(()=>sent);
+  assert.equal(a.idea,b.idea);assert.notEqual(a.session_id,b.session_id);
+  assert.equal(a.settings.instructions,"");assert.match(b.settings.instructions,/Scheduling/);
+  assert.match(b.settings.instructions,/Memory/);
+  await click("Compare saved runs");
+  await page.getByText("guided · 1 / 1 exact",{exact:true}).waitFor();
+  await page.getByText("baseline · 0 / 1 exact",{exact:true}).waitFor();
+  await click("Restore previous plan");await page.getByText(/Study plan saved/).waitFor();
+  assert.equal(await page.locator('.academy-courses [aria-pressed=true]').count(),1);
+  assert.deepEqual(problems,[]);
+  console.log("Academy passed · routing, layouts, reload, separate sends, evidence and rollback");
+}finally{await browser.close()}

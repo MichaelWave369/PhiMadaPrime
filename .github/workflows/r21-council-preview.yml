@@ -10,6 +10,7 @@ on:
       - 'scripts/private-office-smoke.mjs'
       - 'scripts/first-breath-smoke.mjs'
       - 'scripts/payroll-smoke.mjs'
+      - 'scripts/academy-smoke.mjs'
       - 'scripts/ori-desk-smoke.mjs'
       - 'scripts/round-table-smoke.mjs'
       - 'scripts/workforce-desk-smoke.mjs'
@@ -33,6 +34,7 @@ on:
       - 'scripts/private-office-smoke.mjs'
       - 'scripts/first-breath-smoke.mjs'
       - 'scripts/payroll-smoke.mjs'
+      - 'scripts/academy-smoke.mjs'
       - 'scripts/ori-desk-smoke.mjs'
       - 'scripts/round-table-smoke.mjs'
       - 'scripts/workforce-desk-smoke.mjs'
@@ -95,6 +97,7 @@ jobs:
           node scripts/private-office-smoke.mjs
           node scripts/first-breath-smoke.mjs
           node scripts/payroll-smoke.mjs
+          node scripts/academy-smoke.mjs
       - name: Launch loopback-only production Vite preview
         shell: bash
         run: |
