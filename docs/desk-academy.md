@@ -37,3 +37,5 @@ See [M05 model-replacement continuity](metamorphosis-m05.md) to verify preserved
 See [M06 temporary formations](metamorphosis-m06.md) to review two pinned configurations together without running either one.
 
 For reviewed Dream Desk experience exports, see [M07](metamorphosis-m07.md).
+
+See [M08 adaptive activation review](metamorphosis-m08.md) for private, read-only recommendations scoped to retained Academy exercises.
