@@ -1,0 +1,18 @@
+.anc-link{margin:8px 0;color:#ffe0a2;background:#392636;border:1px solid #b08357;border-radius:6px;padding:9px;cursor:pointer}
+.inbox-dialog .anc{background:linear-gradient(140deg,#402732,#201b2d 62%);overflow-wrap:anywhere}
+.anc-top,.anc-sign{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.anc-sign{border:3px double #dcac6b;background:linear-gradient(#553339,#301e2d);padding:14px;margin:14px 0;border-radius:10px;color:#ffdc94}
+.anc-sign strong{border:5px ridge #edba66;background:#ffd686;color:#69381e;width:52px;height:52px;font:700 36px/42px Georgia;text-align:center;border-radius:50%;box-shadow:0 4px #703d2a}
+.anc-sign>div:nth-child(2){flex:1}
+.anc-sign b,.anc-wallet b,.anc-confirm b{display:block;color:#a4f7d3;font:bold 17px/1.6 monospace}
+.anc-wallet{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:center;gap:14px;margin-bottom:14px}
+.anc-wallet .sv-bay{position:static;width:100%;height:auto}
+.anc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:6px;margin:10px 0}
+.anc-grid>div,.anc-confirm,.anc fieldset{background:#14292c;border:1px solid #507572;padding:12px;border-radius:7px;min-width:0}
+.anc fieldset,.anc-confirm{margin:12px 0}
+.anc-grid input,.anc select{max-width:100%;box-sizing:border-box;display:block}
+.anc-grid input{width:100%;padding:9px}
+.anc summary{cursor:pointer;color:#ffda95;padding:9px 0}
+.anc h3{padding-top:16px}
+.anc button{margin:3px}
+@media(max-width:600px){.anc-wallet{grid-template-columns:100%}.anc-wallet .sv-bay{max-width:160px;margin:auto}.anc-sign strong{display:none}}

@@ -1,4 +1,4 @@
-# First local day · 0.30.1 · Windows x64
+# First local day · 0.31.0 · Windows x64
 
 **Start with one desk in a disposable profile.** Leave project checkouts, dispatch and all twelve-desk runs for a separate decision. The web version can show the artwork. The installed app is required for this exercise.
 
