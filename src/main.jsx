@@ -723,7 +723,7 @@ function App() {
           {(!floorVisible||boardOpen)&&banner}
           {towerScene&&<TowerStudio room={activeTab} light={bayLight} onLight={setBayLight}/>}
           {activeTab === "PhiStream" ? <PhiStream light={bayLight} onLight={setBayLight}/> :
-            activeTab === "Xi-Room" ? <XiRoomDesk /> : activeTab === "RepoNerve" ? <RepoNervePanel catalog={rows} catalogState={catalogState} /> :
+            activeTab === "Xi-Room" ? <XiRoomDesk working={office.enabled} /> : activeTab === "RepoNerve" ? <RepoNervePanel catalog={rows} catalogState={catalogState} /> :
             activeTab === "Φ World" ? <WorldHub onReview={()=>{
               if(!nativeOffice||!office.enabled)return;
               setDeskBrief({room:"cognitive-foundry",visit:crypto.randomUUID()});

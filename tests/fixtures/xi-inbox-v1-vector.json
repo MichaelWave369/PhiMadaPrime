@@ -1,0 +1,1 @@
+{"entry":{"schema":"phimada.xi-inbox.event.v1","sequence":2,"prior":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","observed_unix_ms":123,"actor":"local_operator_unverified","change":{"kind":"reviewed","id":2}},"sha256":"e72e8c76659681de82dc7f98240492eb9f1804010dba640054777ba16d20cac1"}
