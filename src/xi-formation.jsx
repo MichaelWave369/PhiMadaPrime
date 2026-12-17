@@ -8,6 +8,7 @@ import {XiIndividualVoice} from "./xi-voice.jsx";
 import {XiCollectiveVoice} from "./xi-collective.jsx";
 import {XiRightFitAdvisory} from "./xi-advisory.jsx";
 import {XiReplyHandoff} from "./xi-handoff.jsx";
+import {XiIdentityRehearsal} from "./xi-identity.jsx";
 import {buildXiFormation,appendXiPlan,modes,PLAN_KEY,readXiPlans,snapshotXiRoster} from "./xi-formation.mjs";
 
 const availability={
@@ -121,5 +122,6 @@ export function XiFormationBoard({report}){
     <XiCollectiveVoice/>
     <XiRightFitAdvisory/>
     <XiReplyHandoff/>
+    <XiIdentityRehearsal/>
   </details>;
 }

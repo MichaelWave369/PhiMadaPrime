@@ -222,12 +222,27 @@ try{
   await page.getByText(/Selected model tags are missing or their digests changed/).waitFor();
   assert.equal(await page.getByRole("region",{name:"Read-only fit evidence"}).count(),0);
   assert.deepEqual(await page.evaluate(()=>Object.entries(localStorage).sort(([a],[b])=>a.localeCompare(b))),beforeAdvisory);
+  const beforeIdentity=calls.length;
+  await page.getByText("Cross-ecosystem identity · synthetic only",{exact:true}).click();
+  assert.equal(await page.getByRole("list",{name:"Synthetic identity outcomes"}).count(),0);
+  await click("Run synthetic identity replay");
+  await status("Synthetic identity replay complete. No live identity was established.");
+  assert.equal(await page.getByRole("list",{name:"Synthetic identity outcomes"}).getByRole("listitem").count(),13);
+  await status("Claim 1 · Verified synthetic provenance");
+  await status("Claim 2 · Duplicate claim refused");
+  await status("Claim 3 · Unregistered key refused");
+  await status("Claim 6 · Revoked key refused");
+  await status("Claim 7 · Old registry generation refused");
+  assert.equal(calls.length,beforeIdentity);
+  assert.deepEqual(await page.evaluate(()=>Object.entries(localStorage).sort(([a],[b])=>a.localeCompare(b))),beforeAdvisory);
+
 
 
 
   await enable();
   await page.getByText("Permanent Inbox · synthetic only",{exact:true}).waitFor({state:"detached"});
   await page.getByText("Addressed Seat · synthetic rehearsal",{exact:true}).waitFor({state:"detached"});
+  await page.getByText("Cross-ecosystem identity · synthetic only",{exact:true}).waitFor({state:"detached"});
   assert.deepEqual(problems,[]);
-  console.log("XI01–XI07 built UI passed: inbox, address, formation, drafts, review, advisory, offline retention, stale replay and Office off.");
+  console.log("XI01–XI08 built UI passed: private rehearsal, signed fixture verification, revocation, no new IPC or writes, and Office off.");
 }finally{await browser.close();}
