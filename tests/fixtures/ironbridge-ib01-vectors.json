@@ -1,0 +1,617 @@
+{
+  "schema": "IronBridge.TestVectors.v1",
+  "policy_sha256": "540e4a702a158e957b281bd38678c243e047505ddc3d4dca18c040a980495b6d",
+  "cases": [
+    {
+      "name": "cpu_fixture_success",
+      "trace": {
+        "schema": "IronBridge.Trace.v1",
+        "events": [
+          {
+            "kind": "preview",
+            "at": 100000,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "plan": {
+              "schema": "IronBridge.MissionPlan.v1",
+              "id": "00000000-0000-4000-8000-000000000001",
+              "revision": 1,
+              "expected_head": null,
+              "expires": 220000,
+              "reference": {
+                "id": "00000000-0000-4000-8000-000000000101",
+                "kind": "xi_fixture"
+              },
+              "desk": {
+                "number": 11,
+                "profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              "execution": {
+                "repo": "901",
+                "source_repo": "701",
+                "visibility": "private_fixture"
+              },
+              "recipe": {
+                "id": "fixed_artifact",
+                "version": 1
+              },
+              "pins": {
+                "commit": "1111111111111111111111111111111111111111",
+                "tree": "2222222222222222222222222222222222222222",
+                "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                "model": null
+              },
+              "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+              "input": "8888888888888888888888888888888888888888888888888888888888888888",
+              "policy": "540e4a702a158e957b281bd38678c243e047505ddc3d4dca18c040a980495b6d",
+              "sink": "synthetic_private_artifacts",
+              "budget": {
+                "capability": "cpu",
+                "cpu": 4,
+                "ram_mib": 8192,
+                "disk_mib": 4096,
+                "deadline_ms": 900000,
+                "accelerator_mib": 0
+              },
+              "dependencies": []
+            },
+            "context": {
+              "schema": "IronBridge.PolicyContext.v1",
+              "expected_epoch": 3,
+              "grant": "unchanged",
+              "witness": {
+                "pins": {
+                  "commit": "1111111111111111111111111111111111111111",
+                  "tree": "2222222222222222222222222222222222222222",
+                  "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                  "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                  "model": null
+                },
+                "source_repo": "701",
+                "desk_profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+                "input": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              "telemetry": {
+                "schema": "IronBridge.NodeObservation.v1",
+                "source": "synthetic_fixture",
+                "node": "00000000-0000-4000-8000-000000000300",
+                "at": 100000,
+                "epoch": 3,
+                "os": "windows",
+                "arch": "x64",
+                "cpu": {
+                  "logical": 24,
+                  "load": 250
+                },
+                "ram": {
+                  "total": 32768,
+                  "free": 24576
+                },
+                "disk": {
+                  "total": 102400,
+                  "free": 81920
+                },
+                "gpu": null,
+                "npu": null,
+                "runner": "idle",
+                "native": "idle",
+                "user": "available"
+              }
+            },
+            "graph": [
+              {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "depends": []
+              }
+            ]
+          },
+          {
+            "kind": "review",
+            "at": 100001,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "expected": "a9646fc5bb1c21199e3d765b8e96e4efcc0d267f8bb64336633fa73abbfa1cdf",
+            "decision": "approve",
+            "context": {
+              "schema": "IronBridge.PolicyContext.v1",
+              "expected_epoch": 3,
+              "grant": "unchanged",
+              "witness": {
+                "pins": {
+                  "commit": "1111111111111111111111111111111111111111",
+                  "tree": "2222222222222222222222222222222222222222",
+                  "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                  "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                  "model": null
+                },
+                "source_repo": "701",
+                "desk_profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+                "input": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              "telemetry": {
+                "schema": "IronBridge.NodeObservation.v1",
+                "source": "synthetic_fixture",
+                "node": "00000000-0000-4000-8000-000000000300",
+                "at": 100000,
+                "epoch": 3,
+                "os": "windows",
+                "arch": "x64",
+                "cpu": {
+                  "logical": 24,
+                  "load": 250
+                },
+                "ram": {
+                  "total": 32768,
+                  "free": 24576
+                },
+                "disk": {
+                  "total": 102400,
+                  "free": 81920
+                },
+                "gpu": null,
+                "npu": null,
+                "runner": "idle",
+                "native": "idle",
+                "user": "available"
+              }
+            }
+          },
+          {
+            "kind": "reserve",
+            "at": 100002,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "expected": "a9646fc5bb1c21199e3d765b8e96e4efcc0d267f8bb64336633fa73abbfa1cdf",
+            "approval": "44492306b6fa88ae525af49200bfb301003e922153f2dc8cbbf3182102d76a51",
+            "context": {
+              "schema": "IronBridge.PolicyContext.v1",
+              "expected_epoch": 3,
+              "grant": "unchanged",
+              "witness": {
+                "pins": {
+                  "commit": "1111111111111111111111111111111111111111",
+                  "tree": "2222222222222222222222222222222222222222",
+                  "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                  "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                  "model": null
+                },
+                "source_repo": "701",
+                "desk_profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+                "input": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              "telemetry": {
+                "schema": "IronBridge.NodeObservation.v1",
+                "source": "synthetic_fixture",
+                "node": "00000000-0000-4000-8000-000000000300",
+                "at": 100000,
+                "epoch": 3,
+                "os": "windows",
+                "arch": "x64",
+                "cpu": {
+                  "logical": 24,
+                  "load": 250
+                },
+                "ram": {
+                  "total": 32768,
+                  "free": 24576
+                },
+                "disk": {
+                  "total": 102400,
+                  "free": 81920
+                },
+                "gpu": null,
+                "npu": null,
+                "runner": "idle",
+                "native": "idle",
+                "user": "available"
+              }
+            }
+          },
+          {
+            "kind": "simulate_start",
+            "at": 100003,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "expected": "a9646fc5bb1c21199e3d765b8e96e4efcc0d267f8bb64336633fa73abbfa1cdf",
+            "lease": "07088d2d028256739c9a3a24630ec45bb48a47f89165f05524ddf2250c59ce1b",
+            "context": {
+              "schema": "IronBridge.PolicyContext.v1",
+              "expected_epoch": 3,
+              "grant": "unchanged",
+              "witness": {
+                "pins": {
+                  "commit": "1111111111111111111111111111111111111111",
+                  "tree": "2222222222222222222222222222222222222222",
+                  "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                  "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                  "model": null
+                },
+                "source_repo": "701",
+                "desk_profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+                "input": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              "telemetry": {
+                "schema": "IronBridge.NodeObservation.v1",
+                "source": "synthetic_fixture",
+                "node": "00000000-0000-4000-8000-000000000300",
+                "at": 100000,
+                "epoch": 3,
+                "os": "windows",
+                "arch": "x64",
+                "cpu": {
+                  "logical": 24,
+                  "load": 250
+                },
+                "ram": {
+                  "total": 32768,
+                  "free": 24576
+                },
+                "disk": {
+                  "total": 102400,
+                  "free": 81920
+                },
+                "gpu": null,
+                "npu": null,
+                "runner": "idle",
+                "native": "idle",
+                "user": "available"
+              }
+            }
+          },
+          {
+            "kind": "finish",
+            "at": 100004,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "expected": "a9646fc5bb1c21199e3d765b8e96e4efcc0d267f8bb64336633fa73abbfa1cdf",
+            "lease": "07088d2d028256739c9a3a24630ec45bb48a47f89165f05524ddf2250c59ce1b",
+            "outcome": "success"
+          }
+        ]
+      },
+      "trace_sha256": "2a5fbcc4991fa500f3a22729743547d8c8f5d2b03fafe0ba27d18441d1a89f51",
+      "expected_head": "d44401788b8ddb9174994ad58656006ce8f32be18472f8f6da82ee29b42270b5",
+      "statuses": [
+        "READY_FOR_REVIEW",
+        "APPROVED_SIMULATED",
+        "RESERVED_SIMULATED",
+        "RUNNING_SIMULATED",
+        "SIMULATED_SUCCESS"
+      ]
+    },
+    {
+      "name": "restart_after_reservation",
+      "trace": {
+        "schema": "IronBridge.Trace.v1",
+        "events": [
+          {
+            "kind": "preview",
+            "at": 100000,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "plan": {
+              "schema": "IronBridge.MissionPlan.v1",
+              "id": "00000000-0000-4000-8000-000000000001",
+              "revision": 1,
+              "expected_head": null,
+              "expires": 220000,
+              "reference": {
+                "id": "00000000-0000-4000-8000-000000000101",
+                "kind": "xi_fixture"
+              },
+              "desk": {
+                "number": 11,
+                "profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              "execution": {
+                "repo": "901",
+                "source_repo": "701",
+                "visibility": "private_fixture"
+              },
+              "recipe": {
+                "id": "fixed_artifact",
+                "version": 1
+              },
+              "pins": {
+                "commit": "1111111111111111111111111111111111111111",
+                "tree": "2222222222222222222222222222222222222222",
+                "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                "model": null
+              },
+              "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+              "input": "8888888888888888888888888888888888888888888888888888888888888888",
+              "policy": "540e4a702a158e957b281bd38678c243e047505ddc3d4dca18c040a980495b6d",
+              "sink": "synthetic_private_artifacts",
+              "budget": {
+                "capability": "cpu",
+                "cpu": 4,
+                "ram_mib": 8192,
+                "disk_mib": 4096,
+                "deadline_ms": 900000,
+                "accelerator_mib": 0
+              },
+              "dependencies": []
+            },
+            "context": {
+              "schema": "IronBridge.PolicyContext.v1",
+              "expected_epoch": 3,
+              "grant": "unchanged",
+              "witness": {
+                "pins": {
+                  "commit": "1111111111111111111111111111111111111111",
+                  "tree": "2222222222222222222222222222222222222222",
+                  "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                  "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                  "model": null
+                },
+                "source_repo": "701",
+                "desk_profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+                "input": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              "telemetry": {
+                "schema": "IronBridge.NodeObservation.v1",
+                "source": "synthetic_fixture",
+                "node": "00000000-0000-4000-8000-000000000300",
+                "at": 100000,
+                "epoch": 3,
+                "os": "windows",
+                "arch": "x64",
+                "cpu": {
+                  "logical": 24,
+                  "load": 250
+                },
+                "ram": {
+                  "total": 32768,
+                  "free": 24576
+                },
+                "disk": {
+                  "total": 102400,
+                  "free": 81920
+                },
+                "gpu": null,
+                "npu": null,
+                "runner": "idle",
+                "native": "idle",
+                "user": "available"
+              }
+            },
+            "graph": [
+              {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "depends": []
+              }
+            ]
+          },
+          {
+            "kind": "review",
+            "at": 100001,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "expected": "a9646fc5bb1c21199e3d765b8e96e4efcc0d267f8bb64336633fa73abbfa1cdf",
+            "decision": "approve",
+            "context": {
+              "schema": "IronBridge.PolicyContext.v1",
+              "expected_epoch": 3,
+              "grant": "unchanged",
+              "witness": {
+                "pins": {
+                  "commit": "1111111111111111111111111111111111111111",
+                  "tree": "2222222222222222222222222222222222222222",
+                  "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                  "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                  "model": null
+                },
+                "source_repo": "701",
+                "desk_profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+                "input": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              "telemetry": {
+                "schema": "IronBridge.NodeObservation.v1",
+                "source": "synthetic_fixture",
+                "node": "00000000-0000-4000-8000-000000000300",
+                "at": 100000,
+                "epoch": 3,
+                "os": "windows",
+                "arch": "x64",
+                "cpu": {
+                  "logical": 24,
+                  "load": 250
+                },
+                "ram": {
+                  "total": 32768,
+                  "free": 24576
+                },
+                "disk": {
+                  "total": 102400,
+                  "free": 81920
+                },
+                "gpu": null,
+                "npu": null,
+                "runner": "idle",
+                "native": "idle",
+                "user": "available"
+              }
+            }
+          },
+          {
+            "kind": "reserve",
+            "at": 100002,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "expected": "a9646fc5bb1c21199e3d765b8e96e4efcc0d267f8bb64336633fa73abbfa1cdf",
+            "approval": "44492306b6fa88ae525af49200bfb301003e922153f2dc8cbbf3182102d76a51",
+            "context": {
+              "schema": "IronBridge.PolicyContext.v1",
+              "expected_epoch": 3,
+              "grant": "unchanged",
+              "witness": {
+                "pins": {
+                  "commit": "1111111111111111111111111111111111111111",
+                  "tree": "2222222222222222222222222222222222222222",
+                  "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                  "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                  "model": null
+                },
+                "source_repo": "701",
+                "desk_profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+                "input": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              "telemetry": {
+                "schema": "IronBridge.NodeObservation.v1",
+                "source": "synthetic_fixture",
+                "node": "00000000-0000-4000-8000-000000000300",
+                "at": 100000,
+                "epoch": 3,
+                "os": "windows",
+                "arch": "x64",
+                "cpu": {
+                  "logical": 24,
+                  "load": 250
+                },
+                "ram": {
+                  "total": 32768,
+                  "free": 24576
+                },
+                "disk": {
+                  "total": 102400,
+                  "free": 81920
+                },
+                "gpu": null,
+                "npu": null,
+                "runner": "idle",
+                "native": "idle",
+                "user": "available"
+              }
+            }
+          },
+          {
+            "kind": "restart",
+            "id": null,
+            "at": 100003
+          }
+        ]
+      },
+      "trace_sha256": "0217401cac95dd59b81a80be43b7ab17f06c2d46b241df96db4ca139f7407153",
+      "expected_head": "f4b021bb4d1659720e28ef88827f2c70389cf36befb4a8eff9876bcf7bbf45b2",
+      "statuses": [
+        "READY_FOR_REVIEW",
+        "APPROVED_SIMULATED",
+        "RESERVED_SIMULATED",
+        "RECOVERY_HOLD"
+      ]
+    },
+    {
+      "name": "public_target_held",
+      "trace": {
+        "schema": "IronBridge.Trace.v1",
+        "events": [
+          {
+            "kind": "preview",
+            "at": 100000,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "plan": {
+              "schema": "IronBridge.MissionPlan.v1",
+              "id": "00000000-0000-4000-8000-000000000001",
+              "revision": 1,
+              "expected_head": null,
+              "expires": 220000,
+              "reference": {
+                "id": "00000000-0000-4000-8000-000000000101",
+                "kind": "xi_fixture"
+              },
+              "desk": {
+                "number": 11,
+                "profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              "execution": {
+                "repo": "901",
+                "source_repo": "701",
+                "visibility": "public"
+              },
+              "recipe": {
+                "id": "fixed_artifact",
+                "version": 1
+              },
+              "pins": {
+                "commit": "1111111111111111111111111111111111111111",
+                "tree": "2222222222222222222222222222222222222222",
+                "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                "model": null
+              },
+              "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+              "input": "8888888888888888888888888888888888888888888888888888888888888888",
+              "policy": "540e4a702a158e957b281bd38678c243e047505ddc3d4dca18c040a980495b6d",
+              "sink": "synthetic_private_artifacts",
+              "budget": {
+                "capability": "cpu",
+                "cpu": 4,
+                "ram_mib": 8192,
+                "disk_mib": 4096,
+                "deadline_ms": 900000,
+                "accelerator_mib": 0
+              },
+              "dependencies": []
+            },
+            "context": {
+              "schema": "IronBridge.PolicyContext.v1",
+              "expected_epoch": 3,
+              "grant": "unchanged",
+              "witness": {
+                "pins": {
+                  "commit": "1111111111111111111111111111111111111111",
+                  "tree": "2222222222222222222222222222222222222222",
+                  "workflow": "5555555555555555555555555555555555555555555555555555555555555555",
+                  "recipe": "6666666666666666666666666666666666666666666666666666666666666666",
+                  "model": null
+                },
+                "source_repo": "701",
+                "desk_profile": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                "toolchain": "7777777777777777777777777777777777777777777777777777777777777777",
+                "input": "8888888888888888888888888888888888888888888888888888888888888888"
+              },
+              "telemetry": {
+                "schema": "IronBridge.NodeObservation.v1",
+                "source": "synthetic_fixture",
+                "node": "00000000-0000-4000-8000-000000000300",
+                "at": 100000,
+                "epoch": 3,
+                "os": "windows",
+                "arch": "x64",
+                "cpu": {
+                  "logical": 24,
+                  "load": 250
+                },
+                "ram": {
+                  "total": 32768,
+                  "free": 24576
+                },
+                "disk": {
+                  "total": 102400,
+                  "free": 81920
+                },
+                "gpu": null,
+                "npu": null,
+                "runner": "idle",
+                "native": "idle",
+                "user": "available"
+              }
+            },
+            "graph": [
+              {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "depends": []
+              }
+            ]
+          }
+        ]
+      },
+      "trace_sha256": "33a73ab54eca7b22b0d2357d15c32b5bd95f161f6b01d26e399607a96ac0855f",
+      "expected_head": "4e224a078fd7f5184b3551e16cdf4fdd651de2ce7c7dd4e3d972cf7191901dda",
+      "statuses": [
+        "HOLD"
+      ]
+    }
+  ]
+}
