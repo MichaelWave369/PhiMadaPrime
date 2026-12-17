@@ -19,7 +19,7 @@ const PhiBotCrewDeck = React.lazy(() => import("./phibot-crew-deck.jsx")
 
 export function MissionBoard({ queue, plan, catalog, catalogState, coverage, contracts, reviewed, pinned,
   signals={}, signalsBusy={}, signalsError={}, onInspectRepo, onExportVerification,
-  onReview, onPin, onVisit, onClose }) {
+  onReview, onPin, onVisit, onClose, privatePanel=null }) {
   const [query, setQuery] = useState("");
   const [wing, setWing] = useState("all");
   const [review, setReview] = useState("all");
@@ -53,6 +53,7 @@ export function MissionBoard({ queue, plan, catalog, catalogState, coverage, con
         ← Return to office
       </button>
     </header>
+    {privatePanel}
     <R9TurnQueue catalog={catalog} catalogState={catalogState} coverage={coverage}
       signals={signals} signalsBusy={signalsBusy} signalsError={signalsError}
       onInspectRepo={onInspectRepo} />
