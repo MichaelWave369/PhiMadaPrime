@@ -9,6 +9,10 @@ try{
   const page=await browser.newPage({viewport:{width:1320,height:900}});
   page.setDefaultTimeout(7500);
   const calls=[],failures=[];
+  let observationReads=0,working=false;
+  const observed={schema:"IronBridge.LocalObservation.v1",classification:"native_os_snapshot",authority:"none",admission:"not_evaluated",
+    os:"windows",arch:"x86_64",available_parallelism:24,physical_ram:{free_bytes:8*2**30,total_bytes:32*2**30},
+    collection_ms:0,cpu_load:null,dedicated_guest_disk:null,gpu:null,npu:null,runner:null};
   page.on("pageerror",e=>failures.push(e.message));
   await page.route("**/*",route=>{
     const u=route.request().url(),file=resolve(root,u.slice(url.length).split("?")[0]||"index.html");
@@ -18,7 +22,14 @@ try{
   });
   await page.exposeFunction("fixtureIpc",async(cmd,args)=>{
     calls.push(cmd);
-    if(cmd==="native_set_working_office")return args.enabled;
+    if(cmd==="native_set_working_office"){working=args.enabled;return working;}
+    if(cmd==="native_ironbridge_observe"){
+      if(!working||Object.keys(args??{}).length)throw Error("Scope refused");
+      observationReads++;
+      if(observationReads===2)return {...observed,physical_ram:null};
+      if(observationReads===3)return {...observed,collection_ms:5000};
+      return observed;
+    }
     if(cmd==="native_desk_inbox"&&!args.request)return {head:"a".repeat(64),count:0,tasks:[]};
     failures.push(cmd);throw Error("Unexpected IPC");
   });
@@ -40,6 +51,8 @@ try{
   if(process.env.IB02_PAGES==="1"){
     await page.getByRole("switch",{name:"Working Office",checked:true}).waitFor();
     assert.equal(await page.getByText("IronBridge · offline rehearsal").count(),0);
+    assert.equal(await page.getByRole("button",{name:"Read local IronBridge resources"}).count(),0);
+    assert.equal(observationReads,0);
     assert.deepEqual(failures,[]);
     console.log("IB02 absent in built Pages, even with mock native Office enabled.");
   }else{
@@ -87,7 +100,24 @@ try{
     await page.evaluate(()=>window.releaseIronBridge());
     await status("IronBridge preview cleared.");
     assert.equal(await evidence.count(),0);
+    assert.equal(observationReads,0);
+    const beforeLive=await storage();
+    await click("Read local IronBridge resources");
+    await status("Local CPU and RAM observation only. Admission remains on hold.");
+    await status("8.00 GiB / 32.00 GiB");
+    await status("Local observation expired. Read again if needed.");
+    assert.equal(await page.getByRole("definition",{name:"Current local resource sample"}).count(),0);
+    await click("Read local IronBridge resources");
+    await status("Local observation incomplete. Hold.");
+    await page.getByText("Unavailable",{exact:true}).waitFor();
+    await click("Read local IronBridge resources");
+    await status("Local observation unavailable or stale. Hold.");
+    assert.equal(await page.getByLabel("Current local resource sample").count(),0);
+    assert.equal(await storage(),beforeLive);
+    assert.equal(observationReads,3);
+    await office();
+    await page.getByRole("button",{name:"Read local IronBridge resources"}).waitFor({state:"detached"});
     assert.deepEqual(failures,[]);
-    console.log("IB02 built native wrapper: explicit preview/reset/replay, deterministic reload, Office gate, no IPC or storage on fixture actions.");
+    console.log("IB03 built wrapper: fixture actions stay inert; explicit observation, expiry, unknown/refusal, no storage, Office gate.");
   }
 }finally{await browser.close();}
