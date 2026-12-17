@@ -9,6 +9,7 @@ mod monday_ipc;
 mod ori_ipc;
 mod round_ipc;
 mod workforce_ipc;
+mod pdfphi_mailbox_ipc;
 mod worktree_ipc;
 mod cognitive_ipc;
 mod social_ipc;
@@ -473,6 +474,8 @@ fn main() {
             round_ipc::native_round_packet,round_ipc::native_round_import,
             workforce_ipc::native_workforce_list,workforce_ipc::native_workforce_propose,
             workforce_ipc::native_workforce_action,workforce_ipc::native_workforce_export,
+            pdfphi_mailbox_ipc::native_pdfphi_mailbox_queue,pdfphi_mailbox_ipc::native_pdfphi_mailbox_read,
+            pdfphi_mailbox_ipc::native_pdfphi_mailbox_recover,
             cognitive_ipc::native_research_pair,
             cognitive_ipc::native_cognitive_snapshot,cognitive_ipc::native_cognitive_decide,cognitive_ipc::native_sampling_lab])
         .setup(|app| {

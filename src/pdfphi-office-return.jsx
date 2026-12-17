@@ -1,4 +1,5 @@
 import React,{useRef,useState} from "react";
+import {invoke} from "@tauri-apps/api/core";
 import {MAX_PACKET,MISSION,packetDigest,verifyPDFPhiReturn} from "./pdfphi-office-return.mjs";
 import {preparePDFPhiRequest} from "./pdfphi-office-request.mjs";
 
@@ -8,6 +9,34 @@ export default function PDFPhiOfficeReturn(){
   const inFlight=useRef(false);
   const [inline,setInline]=useState("");
   const [request,setRequest]=useState(null);
+  const [mailNotice,setMailNotice]=useState("");
+  async function mailbox(event,send){
+    if(event.nativeEvent?.isTrusted!==true||inFlight.current||!request)return;
+    inFlight.current=true;setBusy(true);setError("");setMailNotice("");
+    try{
+      if(send){
+        await invoke("native_pdfphi_mailbox_queue",{text:request.text,requestSha:request.pin});
+        setMailNotice("Request placed in the private mailbox. No job has been approved or started.");
+      }else{
+        setReceipt(null);
+        const returned=await invoke("native_pdfphi_mailbox_read",{requestSha:request.pin});
+        const receipt=await verifyPDFPhiReturn(new TextEncoder().encode(returned),pin,request.pin);
+        setReceipt(receipt);
+        setMailNotice("Verified evidence returned through the private mailbox.");
+      }
+    }catch(e){setError(e instanceof Error?e.message:String(e));}
+    finally{setBusy(false);inFlight.current=false;}
+  }
+  async function recover(event){
+    if(event.nativeEvent?.isTrusted!==true||inFlight.current||request)return;
+    inFlight.current=true;setBusy(true);setError("");setMailNotice("");
+    try{
+      const text=await invoke("native_pdfphi_mailbox_recover");
+      setRequest({text,pin:await packetDigest(new TextEncoder().encode(text)),recovered:true});
+      setMailNotice("Recovered the mailbox request for review only. Nothing has run.");
+    }catch(e){setError(e instanceof Error?e.message:String(e));}
+    finally{setBusy(false);inFlight.current=false;}
+  }
   async function prepare(event){
     if(event.nativeEvent?.isTrusted!==true||inFlight.current||request)return;
     inFlight.current=true;setBusy(true);setError("");
@@ -30,13 +59,15 @@ export default function PDFPhiOfficeReturn(){
   return <section aria-label="PDFPhi pinned Office mission">
     <h4>PDFPhi mission · offline Word-to-PDF</h4>
     <p>One test file: <code>{MISSION.path}</code>. Base <code>{MISSION.base}</code>.</p>
-    <p>No qualified Office executor is connected. This desk can verify a returned lab packet, but cannot start the job or publish a PR.</p>
+    <p>A provisioned private mailbox can carry the request and receipt. The Linux runner still needs separate approval of the exact request. This desk cannot publish a PR.</p>
     <button type="button" onClick={prepare} disabled={busy||!!request}>Prepare PDFPhi Linux request</button>
+    {!request&&<button type="button" onClick={recover} disabled={busy}>Recover private mailbox request</button>}
     {request&&<div aria-label="Prepared PDFPhi request">
-      <p>Request only. It expires in 15 minutes. Review and approve this exact digest separately at the trusted Linux runner.</p>
+      <p>{request.recovered?"Recovered for review. This does not renew the request.":"Request only. It expires in 15 minutes. Review and approve this exact digest separately at the trusted Linux runner."}</p>
       <p>Request SHA-256: <code>{request.pin}</code></p>
       <a href={"data:application/json;charset=utf-8,"+encodeURIComponent(request.text)}
         download="PDFPhi-Office-Request.json">Save request JSON</a>
+      <button type="button" disabled={busy||request.recovered} onClick={e=>mailbox(e,true)}>Place request in private mailbox</button>
     </div>}
     <label>PDFPhi lab return JSON <input type="file" accept=".json,application/json" disabled={busy}
       onChange={e=>{setFile(e.target.files?.[0]??null);setInline("");setReceipt(null);setError("");}}/></label>
@@ -48,6 +79,8 @@ export default function PDFPhiOfficeReturn(){
     <label>Separately recorded PDFPhi packet SHA-256 <input value={pin} disabled={busy} maxLength={64}
       autoComplete="off" onChange={e=>{setPin(e.target.value);setReceipt(null);setError("");}}/></label>
     <button type="button" onClick={check} disabled={busy||(!file&&!inline)||!/^[a-f0-9]{64}$/.test(pin)}>Verify returned lab evidence</button>
+    {request&&<button type="button" onClick={e=>mailbox(e,false)} disabled={busy||!/^[a-f0-9]{64}$/.test(pin)}>Check private mailbox receipt</button>}
+    {mailNotice&&<p role="status">{mailNotice}</p>}
     {error&&<p role="alert">{error}</p>}
     {receipt&&<div role="status">
       <p>Imported lab evidence: {receipt.status==="REVIEW_READY"?"review ready":"failed"}. Bytes match the supplied digest; this does not authenticate the runner or grant any authority.</p>
