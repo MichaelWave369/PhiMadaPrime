@@ -451,19 +451,35 @@ fn projection(h: History, e: Evidence, report: Value) -> Res<Snapshot> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static TEMP_SEQUENCE: AtomicUsize = AtomicUsize::new(0);
+
     struct Temp(PathBuf);
     impl Temp {
         fn new() -> Self {
-            let p = std::env::temp_dir().join(format!(
-                "cognitive-research-{}-{}",
-                std::process::id(),
-                SystemTime::now()
-                    .duration_since(UNIX_EPOCH)
-                    .unwrap()
-                    .as_nanos()
-            ));
-            fs::create_dir(&p).unwrap();
-            Self(p)
+            let timestamp = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            Self::with_timestamp(timestamp)
+        }
+
+        fn with_timestamp(timestamp: u128) -> Self {
+            // Windows clock ticks can be shared by simultaneous tests.
+            for _ in 0..32 {
+                let nonce = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+                let p = std::env::temp_dir().join(format!(
+                    "cognitive-research-{}-{timestamp}-{nonce}",
+                    std::process::id()
+                ));
+                match fs::create_dir(&p) {
+                    Ok(()) => return Self(p),
+                    Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                    Err(err) => panic!("Could not create Foundry test directory: {err}"),
+                }
+            }
+            panic!("Could not reserve a unique Foundry test directory");
         }
     }
     impl Drop for Temp {
@@ -471,6 +487,18 @@ mod tests {
             let _ = fs::remove_dir_all(&self.0);
         }
     }
+
+    #[test]
+    fn parallel_test_directories_are_distinct_at_the_same_clock_tick() {
+        let workers: Vec<_> = (0..16)
+            .map(|_| std::thread::spawn(|| Temp::with_timestamp(0)))
+            .collect();
+        let dirs: Vec<_> = workers.into_iter().map(|w| w.join().unwrap()).collect();
+        let paths: std::collections::HashSet<_> = dirs.iter().map(|d| &d.0).collect();
+        assert_eq!(paths.len(), dirs.len());
+        assert!(dirs.iter().all(|d| d.0.is_dir()));
+    }
+
     #[test]
     fn actual_packaged_evidence_keeps_inherited_and_candidate_separate() {
         let t = Temp::new();
