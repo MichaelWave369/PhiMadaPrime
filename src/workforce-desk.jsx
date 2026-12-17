@@ -1,9 +1,11 @@
-import React,{useRef,useState} from "react";
+import React,{lazy,Suspense,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {nativeOffice} from "./native-planning.jsx";
 import {CreateDocument} from "./working-office.jsx";
 import "./workforce-desk.css";
 import {localPilotMission} from "./local-workforce-pilot.mjs";
+
+const PDFPhiReturn=import.meta.env.VITE_PUBLIC_PAGES?null:lazy(()=>import("./pdfphi-office-return.jsx"));
 
 const SHA=/^[a-f0-9]{40}$/;
 const DIGEST=/^[a-f0-9]{64}$/;
@@ -136,6 +138,7 @@ export function WorkforceDesk({repo,sourceSha,localSnapshot=false,selectionId,in
     </button>
     <p role="status" aria-live="polite">{busy?"Working in local Office storage…":notice}</p>
     {opened&&<>
+      {PDFPhiReturn&&!localSnapshot&&full==="MichaelWave369/PDFPhi"&&<Suspense fallback={null}><PDFPhiReturn/></Suspense>}
       <details><summary>Role and verification boundaries</summary>
         <dl>{recordedRoles.map(([label,value])=><React.Fragment key={label}><dt>{label}</dt><dd>{value}</dd></React.Fragment>)}</dl>
       </details>
