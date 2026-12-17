@@ -1,0 +1,16 @@
+# ΦSeat Gateway XI08 — Cross-ecosystem identity (synthetic)
+
+Rehearse independently pinned identity, exact recipient/source mapping, signature validation, revocation and replay refusal without creating a live trust relationship. The only trusted public verification key is the build-pinned, invented test anchor, never a key declared by a claim. Test signing keys were ephemeral; private keys are not included. The active registry is both byte-pinned and root-signed. It identifies fictional principals and an explicit generation and logical clock. It is not a PKI, unattended pairing protocol or enrollment mechanism.
+
+## Exact checks
+
+- Ed25519 verifies canonical UTF-8 JSON of the schema/body pair (object keys sorted; bounded ASCII fixture identifiers and integer fields). The verifier checks the independently configured anchor fingerprint, canonical registry bytes, and each registered SPKI fingerprint. Signature validity is necessary but not sufficient.
+- A claim must match its key-bound stable principal, intended fixture origin/room/seat, registry generation and scope, valid logical time window, and the exact address-matched XI02 row and source hash. Display names confer nothing. The signature binds the exact fixture reference, not authorship of any actual external message.
+- A valid signature from a revoked key is refused. A previous registry genuinely signed with the same root is retained as a negative test and refused against the exact current registry pin. In-trace duplicates are keyed by stable principal plus claim identifier and route; a refusal cannot reserve that identifier. Each replay starts from an empty transient set. This is not cross-session replay protection, time synchronization, operational key rotation or a revocation distribution system.
+- Thirteen trace entries exercise exact-match acceptance, duplication, unregistered key, signed-field drift, expiry, revocation, stale generation, wrong scope, wrong seat, wrong principal/source, and extra authority fields. All results carry no authority or delivery. Unsupported Ed25519 or incorrect pins cause refusal.
+
+## Reproduce
+
+Run **node scripts/verify-xi-identity.mjs** from the repo. Two clean executions must produce identical JSON. Tests also verify selected signatures separately with Node crypto. In native Working Office, open XI Room → Addressed Seat, run the pinned synthetic review, then open Formation Board → Cross-ecosystem identity → Run synthetic identity replay. Expect 2 verified fixture claims and 11 refusals, with no state writes or network calls from that control. Turn Working Office off and confirm the control is unavailable. The built Chromium smoke uses synthetic IPC; exact Windows WebView2 field acceptance is untested.
+
+No key enrollment, imported identity, observer access, cross-ecosystem message, polling, inference, dispatch, export, or change to XI07. The public Pages build has no rehearsal controls or key/trace payload. For any real mapping, establish Hunter- and Mikey-confirmed custody, exact protocol and recipient bindings, independent verification, current revocation and rotation, durable replay protection, and separately authorized live operations. None of those gates is closed by this fixture.
