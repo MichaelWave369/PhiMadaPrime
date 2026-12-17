@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from "react";
 import vectors from "../tests/fixtures/ironbridge-ib01-vectors.json?raw";
 import {dashboardCases,reviewDashboardFixture} from "./ironbridge-dashboard.mjs";
+import {IronBridgeLocalObservation} from "./ironbridge-observation.jsx";
 
 const wrap={overflowWrap:"anywhere",whiteSpace:"pre-wrap"};
 const holds={public_or_unapproved_execution_repo:"Public or unapproved execution repository",telemetry_missing:"No fixture observation",
@@ -85,6 +86,6 @@ export default function IronBridgePanel(){
   const [open,setOpen]=useState(false);
   return <details onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary>IronBridge · offline rehearsal</summary>
-    {open&&<Dashboard/>}
+    {open&&<><IronBridgeLocalObservation/><Dashboard/></>}
   </details>;
 }

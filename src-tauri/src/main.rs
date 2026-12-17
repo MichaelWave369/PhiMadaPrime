@@ -13,6 +13,7 @@ mod worktree_ipc;
 mod cognitive_ipc;
 mod social_ipc;
 mod resource_ipc;
+mod ironbridge_ipc;
 #[tauri::command]
 async fn native_preview_first_breath(app:tauri::AppHandle,state:tauri::State<'_,OfficeState>,
     test:phimadaprime::first_breath::Test)->Result<Value,String>{
@@ -52,6 +53,7 @@ async fn episteme_ft0() -> Result<phimadaprime::episteme::Receipt, String> {
 struct OfficeState {
     admission: OfficeAdmission,
     picker: Arc<AtomicBool>,
+    ironbridge_probe: Arc<AtomicBool>,
     working: Arc<phimadaprime::working_office::WorkingOffice>,
 }
 struct Reset(Arc<AtomicBool>);
@@ -456,6 +458,7 @@ fn main() {
         .manage(monday_ipc::MondayState::default())
         .invoke_handler(tauri::generate_handler![episteme_ft0,native_xi_synthetic_snapshot,native_xi_synthetic_inbox,native_models,native_local_models,native_staffing_inventory,native_residency,native_plan,dream_sessions,dream_recover,dream_export,dream_stage_review,native_foundry,native_job_status,
             social_ipc::native_social_capacity,social_ipc::native_social_turn,
+            ironbridge_ipc::native_ironbridge_observe,
             native_job_cancel,native_residents,native_project_snapshot,native_set_working_office,native_create_document,native_registry,native_pick_gguf,native_pick_phistream,native_phiserve_status,native_telemetry,open_external,
             monday_ipc::native_monday_status,monday_ipc::native_monday_chat,monday_ipc::native_monday_specialists,
             monday_ipc::native_monday_stage,monday_ipc::native_monday_clear_candidate,monday_ipc::native_monday_approve,
