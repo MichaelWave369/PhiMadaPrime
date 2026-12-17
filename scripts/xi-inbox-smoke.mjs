@@ -165,6 +165,19 @@ try{
   await click("Save collective event locally");
   await status("Local review retained: Retain for local review. No authority.");
   assert.equal(calls.length,beforeCollective);
+  await page.getByText("First Approved Reply · offline rehearsal",{exact:true}).click();
+  await click("Read offline reply evidence");
+  await status("Offline reply evidence verified.");
+  await page.getByLabel("Offline reply formation").selectOption({index:1});
+  await click("Preview exact offline packet");
+  await page.getByRole("region",{name:"Exact offline reply packet"}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Retain offline reply",exact:true}).isEnabled(),false);
+  await page.getByLabel("Retain this exact packet for offline review only").check();
+  await click("Retain offline reply");
+  await status("Offline review saved. No bridge action occurred.");
+  await status("Current candidate · offline review · authority none");
+  assert.equal(calls.length,beforeCollective);
+
   await page.reload();await enable();await open();
   await page.getByText("Addressed Seat · synthetic rehearsal",{exact:true}).click();
   await click("Run synthetic address review");
@@ -181,6 +194,14 @@ try{
   await click("Save collective event locally");
   await status("Contributions changed. This draft is historical and cannot be reviewed again.");
   assert.equal(await page.getByRole("button",{name:"Preview exact local review"}).count(),0);
+  const beforeHistory=calls.length;
+  await page.getByText("First Approved Reply · offline rehearsal",{exact:true}).click();
+  await click("Read offline reply evidence");
+  await status("No current XI05 candidate retained for local review.");
+  await status("Historical only · offline review · authority none");
+  assert.equal(await page.getByRole("button",{name:"Preview exact offline packet",exact:true}).count(),0);
+  assert.equal(calls.length,beforeHistory);
+
   const beforeAdvisory=await page.evaluate(()=>Object.entries(localStorage).sort(([a],[b])=>a.localeCompare(b)));
   const beforeAdvisoryIpc=calls.length;
   await page.getByText("Right Fit Advisory · read only",{exact:true}).click();
@@ -208,5 +229,5 @@ try{
   await page.getByText("Permanent Inbox · synthetic only",{exact:true}).waitFor({state:"detached"});
   await page.getByText("Addressed Seat · synthetic rehearsal",{exact:true}).waitFor({state:"detached"});
   assert.deepEqual(problems,[]);
-  console.log("XI01–XI06 built UI passed: inbox, addressing, formations, drafts, collective review, read-only advisory, stale refusal and Office off.");
+  console.log("XI01–XI07 built UI passed: inbox, address, formation, drafts, review, advisory, offline retention, stale replay and Office off.");
 }finally{await browser.close();}

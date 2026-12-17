@@ -7,6 +7,7 @@ import raw from "./fixtures/xi-addressing-v1.json?raw";
 import {XiIndividualVoice} from "./xi-voice.jsx";
 import {XiCollectiveVoice} from "./xi-collective.jsx";
 import {XiRightFitAdvisory} from "./xi-advisory.jsx";
+import {XiReplyHandoff} from "./xi-handoff.jsx";
 import {buildXiFormation,appendXiPlan,modes,PLAN_KEY,readXiPlans,snapshotXiRoster} from "./xi-formation.mjs";
 
 const availability={
@@ -119,5 +120,6 @@ export function XiFormationBoard({report}){
     <XiIndividualVoice/>
     <XiCollectiveVoice/>
     <XiRightFitAdvisory/>
+    <XiReplyHandoff/>
   </details>;
 }
