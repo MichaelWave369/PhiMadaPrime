@@ -176,6 +176,18 @@ try{
   await click("Retain offline reply");
   await status("Offline review saved. No bridge action occurred.");
   await status("Current candidate · offline review · authority none");
+  await page.getByText("Governed Collaboration · offline rehearsal",{exact:true}).click();
+  await click("Read governed rehearsal");
+  await status("Governed rehearsal ledger verified.");
+  await page.getByLabel("Governed rehearsal packet").selectOption({index:1});
+  const acknowledge=()=>page.getByLabel("Record one rehearsal action for this exact packet").check();
+  assert.equal(await page.getByRole("button",{name:"Open synthetic session",exact:true}).isEnabled(),false);
+  for(const action of ["Open synthetic session","Approve one synthetic reservation","Record synthetic reservation"]){
+    await acknowledge();await click(action);
+    await status("Rehearsal record saved. No external action occurred.");
+  }
+  await status("Reserved: unresolved. Nothing can run or resume.");
+
   assert.equal(calls.length,beforeCollective);
 
   await page.reload();await enable();await open();
@@ -199,6 +211,17 @@ try{
   await click("Read offline reply evidence");
   await status("No current XI05 candidate retained for local review.");
   await status("Historical only · offline review · authority none");
+  await page.getByText("Governed Collaboration · offline rehearsal",{exact:true}).click();
+  await click("Read governed rehearsal");
+  await status("Governed rehearsal ledger verified.");
+  await page.getByLabel("Governed rehearsal packet").selectOption({index:1});
+  await status("Reserved: unresolved. Nothing can run or resume.");
+  assert.equal(await page.getByRole("button",{name:"Record synthetic reservation",exact:true}).count(),0);
+  await page.getByLabel("Record one rehearsal action for this exact packet").check();
+  await click("Record uncertain outcome");
+  await status("Uncertain hold: no retry or replacement.");
+  assert.equal(await page.getByRole("button",{name:"Record synthetic reservation",exact:true}).count(),0);
+
   assert.equal(await page.getByRole("button",{name:"Preview exact offline packet",exact:true}).count(),0);
   assert.equal(calls.length,beforeHistory);
 
@@ -244,5 +267,5 @@ try{
   await page.getByText("Addressed Seat · synthetic rehearsal",{exact:true}).waitFor({state:"detached"});
   await page.getByText("Cross-ecosystem identity · synthetic only",{exact:true}).waitFor({state:"detached"});
   assert.deepEqual(problems,[]);
-  console.log("XI01–XI08 built UI passed: private rehearsal, signed fixture verification, revocation, no new IPC or writes, and Office off.");
+  console.log("XI01–XI09 built UI passed: private rehearsal, offline decisions, unresolved reservation reload, uncertainty hold, no new IPC and Office off.");
 }finally{await browser.close();}
