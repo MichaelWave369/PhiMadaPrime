@@ -46,6 +46,8 @@ import "./tower-studio.css";
 
 // Set at Vite build time. Empty local builds must never pretend to be deployed.
 const PUBLIC_BUILD_SHA = __PHIMADA_BUILD_SHA__;
+const IronBridgePanel = import.meta.env.VITE_PUBLIC_PAGES ? null :
+  React.lazy(() => import("./ironbridge-dashboard.jsx"));
 const TABS = ["Directory", "Signals", "Coverage", "Contracts", "Missions", "RepoNerve", "Φ World", "ThinkTank", "Xi-Room", "PhiStream"];
 function deriveState(repo, report, cohort) {
   if (!repo) return { label: "AVAILABLE", kind: "empty" };
@@ -741,6 +743,10 @@ function App() {
               onClose={() => { setActiveTab("Directory"); setBoardOpen(false); }}
               onOpenMissionBoard={() => { setActiveTab("Missions"); setBoardOpen(true); }} /> : boardOpen ?
             <MissionBoard queue={missions} plan={plan} catalog={rows} catalogState={catalogState}
+              privatePanel={!import.meta.env.VITE_PUBLIC_PAGES && nativeOffice && office.enabled &&
+                <React.Suspense fallback={<p role="status">Opening offline rehearsal…</p>}>
+                  <IronBridgePanel key={office.revision}/>
+                </React.Suspense>}
               coverage={coverage} contracts={contracts}
               reviewed={reviewedJobs} pinned={pinnedJobs}
               signals={signals} signalsBusy={signalsBusy} signalsError={signalsError}
