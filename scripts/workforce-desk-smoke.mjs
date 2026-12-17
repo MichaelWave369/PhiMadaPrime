@@ -65,7 +65,7 @@ try{
           if(args.repo!=="MichaelWave369/PhiMadaPrime")throw Error("Wrong desk.");
           return view?[view]:[];
         case "native_workforce_propose":
-          view={id:"isolated-rehearsal",manifest:{...args,operation:"create_docs_markdown",network:false},
+          view={id:"a".repeat(64),manifest:{...args,operation:"create_docs_markdown",network:false},
             manifestSha:"a".repeat(64),head:"0".repeat(64),events:[]};
           return advance("PROPOSED");
         case "native_workforce_action":
@@ -122,6 +122,59 @@ try{
   await section.getByRole("heading",{name:"Mission: REVOKED"}).waitFor();
   assert.equal(await section.getByRole("button",{name:"Save draft PR handoff package"}).count(),0);
   assert.deepEqual(errors,[]);
+  // Independent fresh workspace for the fixed pilot. No route to a real native worker.
+  const fixed=await page();
+  await fixed.addInitScript(()=>{
+    globalThis.isTauri=true;
+    globalThis.pilotCalls=[];
+    let view;
+    const id="b".repeat(64);
+    globalThis.__TAURI_INTERNALS__={invoke:async(cmd,args)=>{
+      if(!cmd.startsWith("native_workforce_"))return null;
+      pilotCalls.push({cmd,args});
+      if(cmd==="native_workforce_list")return view?[view]:[];
+      if(cmd==="native_workforce_propose"){
+        if(view)throw Error("Duplicate");
+        view={id,manifestSha:id,head:"1".repeat(64),state:"PROPOSED",events:[],
+          manifest:{repo:args.repo,source_sha:args.sourceSha,path:args.path,objective:args.objective,
+            title:args.title,body:args.body}};
+        return view;
+      }
+      if(args.id!==id||args.manifestSha!==id||args.head!==view.head)throw Error("Stale scope");
+      if(args.action==="scope"){view={...view,state:"SCOPED",head:"2".repeat(64)};return view;}
+      if(args.action==="authorize"&&view.state==="SCOPED"){
+        view={...view,state:"REVIEW_READY",head:"3".repeat(64),artifact:view.manifest.body};
+        return view;
+      }
+      throw Error("Unexpected action");
+    }};
+  });
+  await enter(fixed);
+  const pilot=fixed.getByRole("region",{name:"Governed Workforce desk"});
+  await pilot.getByRole("button",{name:"Open repository missions"}).click();
+  const prepare=pilot.getByRole("button",{name:"Prepare fixed local pilot"});
+  assert.equal(await prepare.isDisabled(),true);
+  await pilot.getByLabel("Reviewed pilot source SHA").fill("9".repeat(40));
+  await prepare.click();
+  await pilot.getByRole("heading",{name:"Mission: SCOPED"}).waitFor();
+  let calls=await fixed.evaluate(()=>globalThis.pilotCalls);
+  assert.deepEqual(calls.map(x=>x.args.action??x.cmd),
+    ["native_workforce_list","native_workforce_propose","scope"]);
+  assert.equal(calls[1].args.sourceSha,"9".repeat(40));
+  assert.equal(calls[1].args.path,"docs/local-pilot-review-card.md");
+  const allow=pilot.getByRole("button",{name:"Authorize exact local mission"});
+  assert.equal(await allow.isDisabled(),true);
+  await pilot.getByRole("checkbox").check();
+  await allow.evaluate(button=>button.click());
+  calls=await fixed.evaluate(()=>globalThis.pilotCalls);
+  assert.equal(calls.length,3);
+  await allow.click();
+  await pilot.getByRole("heading",{name:"Mission: REVIEW READY"}).waitFor();
+  await pilot.getByRole("button",{name:"Reload repository missions"}).click();
+  await pilot.getByRole("heading",{name:"Mission: REVIEW READY"}).waitFor();
+  calls=await fixed.evaluate(()=>globalThis.pilotCalls);
+  assert.deepEqual(calls.map(x=>x.args.action??x.cmd),
+    ["native_workforce_list","native_workforce_propose","scope","authorize","native_workforce_list"]);
   console.log("PASS: native-only verified desk, no automatic calls, exact trusted authorization, inert artifacts, handoff without publish, revocation, and replay without rerunning (mock IPC).");
 }finally{
   await browser?.close();

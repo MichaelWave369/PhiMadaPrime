@@ -3,6 +3,7 @@ import {invoke} from "@tauri-apps/api/core";
 import {nativeOffice} from "./native-planning.jsx";
 import {CreateDocument} from "./working-office.jsx";
 import "./workforce-desk.css";
+import {localPilotMission} from "./local-workforce-pilot.mjs";
 
 const SHA=/^[a-f0-9]{40}$/;
 const DIGEST=/^[a-f0-9]{64}$/;
@@ -76,6 +77,32 @@ export function WorkforceDesk({repo,sourceSha,localSnapshot=false,selectionId,in
       setNotice("Proposal recorded. Nothing has been authorized or run.");
     });
   }
+  const pilotDesk=!import.meta.env.VITE_PUBLIC_PAGES&&!localSnapshot&&full==="MichaelWave369/PhiMadaPrime";
+  async function preparePilot(e) {
+    if(!trusted(e)||!pilotDesk||view)return;
+    const mission=localPilotMission(full,draft.sourceSha);
+    if(!mission)return;
+    await perform(async()=>{
+      const stored=verifyView(await invoke("native_workforce_propose",mission),full);
+      if(stored.state!=="PROPOSED"||!DIGEST.test(stored.manifestSha)||
+        stored.manifestSha!==stored.id||!DIGEST.test(stored.head)||
+        (stored.manifest.sourceSha??stored.manifest.source_sha)!==mission.sourceSha||
+        stored.manifest.path!==mission.path||stored.manifest.objective!==mission.objective||
+        stored.manifest.title!==mission.title||stored.manifest.body!==mission.body)
+        throw Error("The recorded mission did not match the fixed pilot. Nothing was authorized.");
+      choose(stored);
+      const scoped=verifyView(await invoke("native_workforce_action",{
+        id:stored.id,head:stored.head,manifestSha:stored.manifestSha,action:"scope"
+      }),full);
+      if(scoped.id!==stored.id||scoped.manifestSha!==stored.manifestSha||
+        JSON.stringify(scoped.manifest)!==JSON.stringify(stored.manifest))
+        throw Error("Scope changed while preparing the pilot. Nothing was authorized.");
+      choose(scoped);
+      setNotice(scoped.state==="SCOPED"?
+        "Pilot scope prepared. Review the exact manifest below. Nothing has run.":
+        `Recorded mission state: ${display(scoped.state)}. Nothing was authorized by this action.`);
+    });
+  }
   async function act(e,action) {
     if(!trusted(e)||!view)return;
     if(action==="authorize"&&(!DIGEST.test(view.manifestSha)||view.manifestSha!==armed))return;
@@ -123,6 +150,13 @@ export function WorkforceDesk({repo,sourceSha,localSnapshot=false,selectionId,in
           {missions.map(m=><option key={m.id} value={m.id}>{m.manifest.title??m.id} · {display(m.state)}</option>)}
         </select>
       </label>}
+      {pilotDesk&&!view&&<section aria-label="One-click local pilot preparation">
+        <h4>Local pilot · fixed review card</h4>
+        <p>Prepare one private Markdown task without writing a brief. Review the exact scope and approve once. The existing native worker produces the document and checks it locally. No checkout writes, model calls, project tests, or publication.</p>
+        <label>Reviewed pilot source SHA <input value={draft.sourceSha} name="sourceSha" onChange={change} maxLength={40} autoComplete="off" disabled={busy}/></label>
+        <p>Enter an independently checked revision. This form does not verify the repository or whether the proposed path is unused.</p>
+        <button type="button" disabled={busy||!localPilotMission(full,draft.sourceSha)} onClick={preparePilot}>Prepare fixed local pilot</button>
+      </section>}
       <details open={!!initialBody&&!view}><summary>Propose one bounded development objective</summary>
         <p>Use an exact independently checked source revision. A locally entered pin is an integrity binding, not proof of the remote base. Re-review if the base changes.</p>
         {localSnapshot&&<p>Only missions for this snapshot's HEAD are shown. Reselect the checkout to change revisions.</p>}
