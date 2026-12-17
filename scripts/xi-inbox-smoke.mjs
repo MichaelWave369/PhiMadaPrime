@@ -10,7 +10,7 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   page.setDefaultTimeout(8500);
   const problems=[],calls=[];
-  let working=false;
+  let working=false, challengerDigest="d".repeat(64);
   const board={schema:"phimada.xi-inbox.view.v1",classification:"SYNTHETIC_ONLY",authority:"none",
     count:0,head:"0".repeat(64),messages:[]};
   page.on("pageerror",e=>problems.push(e.message));
@@ -23,7 +23,9 @@ try{
     calls.push([cmd,a]);
     if(cmd==="native_set_working_office"){working=a.enabled;return working;}
     if(cmd==="native_desk_inbox"&&!a.request)return {head:"a".repeat(64),count:0,tasks:[]};
-    if(cmd==="native_local_models")return [{name:"fixture:local",digest:"c".repeat(64),bytes:1024}];
+    if(cmd==="native_local_models")return [{name:"fixture:local",digest:"c".repeat(64),bytes:1024},
+      {name:"challenger:local",digest:challengerDigest,bytes:2048}];
+    if(cmd==="dream_sessions")return [];
     if(cmd!=="native_xi_synthetic_inbox"){problems.push(cmd);throw Error("Unexpected IPC");}
     const {kind,expected_head,id}=a.request;
     if(!working||(expected_head!==null&&expected_head!==board.head))throw Error("Refused");
@@ -45,6 +47,9 @@ try{
     return structuredClone(board);
   });
   await page.addInitScript(()=>{
+    const empty=Array.from({length:12},()=>({pin:null,locked:false}));
+    const roster={revision:1,current:empty.map((x,i)=>i?x:{pin:{name:"fixture:local",digest:"c".repeat(64)},locked:true}),previous:empty};
+    if(!localStorage.getItem("phimada.staffing.v1"))localStorage.setItem("phimada.staffing.v1",JSON.stringify(roster));
     window.isTauri=true;
     window.__TAURI_INTERNALS__={transformCallback:()=>42,invoke:(cmd,args)=>window.fixtureIpc(cmd,args)};
   });
@@ -176,11 +181,32 @@ try{
   await click("Save collective event locally");
   await status("Contributions changed. This draft is historical and cannot be reviewed again.");
   assert.equal(await page.getByRole("button",{name:"Preview exact local review"}).count(),0);
+  const beforeAdvisory=await page.evaluate(()=>Object.entries(localStorage).sort(([a],[b])=>a.localeCompare(b)));
+  const beforeAdvisoryIpc=calls.length;
+  await page.getByText("Right Fit Advisory · read only",{exact:true}).click();
+  assert.equal(calls.length,beforeAdvisoryIpc);
+  await click("Read advisory inputs");
+  await status("Sealed formations and local model tags read.");
+  await page.getByLabel("Advisory formation").selectOption({index:1});
+  await page.getByLabel("Advisory desk").selectOption("desk:01");
+  await page.getByLabel("Advisory comparison model").selectOption("challenger:local");
+  await click("Review saved fit evidence");
+  await status("Advisory read complete. Nothing was assigned or run.");
+  await status("No exact Aptitude pair. No recommendation.");
+  await status("No Academy transcript for this desk.");
+  assert.deepEqual(calls.slice(beforeAdvisoryIpc).map(([cmd])=>cmd),
+    ["native_local_models","native_local_models","dream_sessions","dream_sessions","native_local_models"]);
+  challengerDigest="e".repeat(64);
+  await click("Review saved fit evidence");
+  await page.getByText(/Selected model tags are missing or their digests changed/).waitFor();
+  assert.equal(await page.getByRole("region",{name:"Read-only fit evidence"}).count(),0);
+  assert.deepEqual(await page.evaluate(()=>Object.entries(localStorage).sort(([a],[b])=>a.localeCompare(b))),beforeAdvisory);
+
 
 
   await enable();
   await page.getByText("Permanent Inbox · synthetic only",{exact:true}).waitFor({state:"detached"});
   await page.getByText("Addressed Seat · synthetic rehearsal",{exact:true}).waitFor({state:"detached"});
   assert.deepEqual(problems,[]);
-  console.log("XI01–XI05 built UI passed: inbox, addressing, formations, inert local drafts, collective review, stale refusal, reload and Office off.");
+  console.log("XI01–XI06 built UI passed: inbox, addressing, formations, drafts, collective review, read-only advisory, stale refusal and Office off.");
 }finally{await browser.close();}
