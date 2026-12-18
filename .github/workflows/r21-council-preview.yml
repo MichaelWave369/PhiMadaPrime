@@ -11,6 +11,9 @@ on:
       - 'scripts/first-breath-smoke.mjs'
       - 'scripts/payroll-smoke.mjs'
       - 'scripts/academy-smoke.mjs'
+      - 'scripts/ascendancy-smoke.mjs'
+      - 'tests/fixtures/ascendancy-exam.mjs'
+      - 'tests/fixtures/hogphi-hf01-synthetic.json'
       - 'scripts/ori-desk-smoke.mjs'
       - 'scripts/round-table-smoke.mjs'
       - 'scripts/workforce-desk-smoke.mjs'
@@ -35,6 +38,9 @@ on:
       - 'scripts/first-breath-smoke.mjs'
       - 'scripts/payroll-smoke.mjs'
       - 'scripts/academy-smoke.mjs'
+      - 'scripts/ascendancy-smoke.mjs'
+      - 'tests/fixtures/ascendancy-exam.mjs'
+      - 'tests/fixtures/hogphi-hf01-synthetic.json'
       - 'scripts/ori-desk-smoke.mjs'
       - 'scripts/round-table-smoke.mjs'
       - 'scripts/workforce-desk-smoke.mjs'
@@ -98,6 +104,8 @@ jobs:
           node scripts/first-breath-smoke.mjs
           node scripts/payroll-smoke.mjs
           node scripts/academy-smoke.mjs
+      - name: Verify Ascendancy Guardian Gauntlet with mocked IPC
+        run: node scripts/ascendancy-smoke.mjs
       - name: Launch loopback-only production Vite preview
         shell: bash
         run: |

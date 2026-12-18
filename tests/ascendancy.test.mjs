@@ -56,3 +56,20 @@ test("fail closed on corrupt data, unknown equipment, duplicate inventory, missi
   assert.throws(()=>readCharacter(ctx.store,id),/damaged/);
   assert.equal(ctx.store.getItem(ascKey(id)),"{bad");
 });
+test("an Office stop while inventory is in flight leaves exact committed bytes and needs a new apply",async()=>{
+  const ctx=setup();
+  const before=await doIt(ctx,readCharacter(ctx.store,id),edit(0,a,"Research"));
+  const beforeAll=[...ctx.map];
+  const activate={kind:"activate",index:0};
+  let enabled=true,started,finish;
+  const waiting=new Promise(resolve=>{started=resolve;});
+  const inventory=new Promise(resolve=>{finish=resolve;});
+  const pending=doIt(ctx,before,activate,{guard:()=>enabled,loadInventory:()=>{started();return inventory;}});
+  await waiting;
+  enabled=false;
+  finish(rows);
+  await assert.rejects(pending,/Working Office or local data changed/);
+  assert.deepEqual([...ctx.map],beforeAll);
+  assert.equal(readCharacter(ctx.store,id).record.state.active,null);
+  assert.equal((await doIt(ctx,readCharacter(ctx.store,id),activate)).record.state.active,0);
+});

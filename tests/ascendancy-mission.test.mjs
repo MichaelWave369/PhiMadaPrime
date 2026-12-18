@@ -1,37 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createHash} from "node:crypto";
-import {exercise} from "../src/academy.mjs";
-import {appendTranscript,examEvent,snapshotEvents,transcriptKey} from "../src/academy-transcript.mjs";
+import {fixtureExam} from "./fixtures/ascendancy-exam.mjs";
+import {appendTranscript,snapshotEvents,transcriptKey} from "../src/academy-transcript.mjs";
 import {MAX_AGE_DAYS} from "../src/ascendancy-passives.mjs";
 import {inspectMissionFit} from "../src/ascendancy-mission.mjs";
 import {ascKey} from "../src/ascendancy.mjs";
 import {rosterKey} from "../src/staffing.mjs";
 
 const profile={name:"Agent 01",role:"brainc"},pin={name:"fixture:local",digest:"a".repeat(64)},asOf=1797000000000;
-const uuid=n=>"00000000-0000-0000-0000-"+String(n).padStart(12,"0");
-const seal=data=>{const raw=JSON.stringify(data);return [{data,sha256:createHash("sha256").update(raw).digest("hex")},raw];};
 const config={stage:0,modules:[1,5]};
 const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
 const second={name:"fixture:standby",digest:"b".repeat(64)};
 const inventory=[pin,second].map(x=>({...x,compatible:true,bytes:1024}));
 const review=(store,extra={})=>inspectMissionFit({store,templateId:"evidence-review",inventory,
   readProfile:n=>n===1?profile:{name:"Agent "+n,role:"brainc"},asOf,...extra});
-async function exam(n,set,{guided=false,time=asOf-1000,reply,digest=pin.digest}={}){
-  const lab=await exercise(1,profile,config,set), model=pin.name;
-  const session_id=lab.code+"-"+(guided?"a":"b")+"000-0000-0000-"+String(n).padStart(12,"0");
-  const source={job_id:uuid(n),session_id,model,outcome:"succeeded"};
-  const [start,start_json]=seal({job_id:source.job_id,requested_unix_ms:asOf-5000,request:{session_id,model,role:lab.role,idea:lab.idea,
-    mode:"automatic",output_tokens:2048,settings:{conversation:true,prior:[],digest,instructions:guided?lab.instructions:"",
-      context:8192,temperature_tenths:0}}});
-  const [finish,finish_json]=seal({start_sha256:start.sha256,
-    admission:{schema:"phimada.admission.receipt.v1",job_id:source.job_id,lane:"ollama",outcome:source.outcome,cancel_requested:false,recorded_unix_ms:time},
-    proposal:{model,role:lab.role,response:reply??lab.answer,observed_model_digest:digest,requested_tokens:2048,
-      dispatch_authority:false,merge_authority:false,completion:"STOP_REPORTED",classification:"OLLAMA_RESPONSE_UNVERIFIED_PROPOSAL",
-      runtime:{provider:"ollama_loopback",mode:"automatic",requested_context_tokens:8192}}});
-  return examEvent(1,profile,config,set,source,{start,finish,schema:"phimada.dream-desk.portable.v1",authority:"none",
-    education_witness:{start_json,finish_json}});
-}
+const exam=(n,set,options)=>fixtureExam(n,set,{profile,pin,config,asOf,...options});
 async function seed(){
   const store=memory();
   const events=await snapshotEvents(store,1,profile,config,{events:[]});
