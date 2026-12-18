@@ -1,6 +1,8 @@
 // Real Chromium on the compiled app; synthetic native transport. No Ollama run.
 import assert from "node:assert/strict";
 import {exportSkillPack} from "../src/academy-skillpack.mjs";
+import {inspectCraft} from "../src/ascendancy-crafting.mjs";
+import {readFile} from "node:fs/promises";
 import {chromium} from "playwright";
 import {resolve,sep} from "node:path";
 import {ledgerKey,propose} from "../src/payroll.mjs";
@@ -115,6 +117,27 @@ try{
   assert.equal(calls.length,skillCalls,"education previews must not invoke native IPC");
   assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
   await page.getByText("HogΦ · Education Exchange",{exact:true}).click();
+  await page.getByText("Crafting Foundry",{exact:true}).click();
+  await click("Preview crafted recipe");
+  const recipe=page.getByRole("region",{name:"Untested crafted recipe"});
+  await recipe.getByText("scientist · Untested · No execution authority",{exact:true}).waitFor();
+  const downloaded=page.waitForEvent("download");
+  await click("Download crafted recipe");
+  const file=await downloaded;
+  const rawRecipe=await readFile(await file.path(),"utf8");
+  const reviewed=await inspectCraft(rawRecipe);
+  assert.equal(reviewed.body.source.specialist,"scientist");
+  await page.getByLabel("Choose crafted recipe").setInputFiles({name:"tampered.json",mimeType:"application/json",
+    buffer:Buffer.from(rawRecipe.replace('"UNTESTED_RECIPE"','"VERIFIED"'))});
+  await click("Verify recipe file");
+  await status(/Recipe differs/);
+  assert.equal(await recipe.count(),0);
+  await page.getByLabel("Choose crafted recipe").setInputFiles({name:"reviewed.json",mimeType:"application/json",buffer:Buffer.from(rawRecipe)});
+  await click("Verify recipe file");
+  await recipe.getByText(reviewed.receipt,{exact:true}).waitFor();
+  assert.equal(calls.length,skillCalls,"crafting must not invoke native IPC");
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
+  await page.getByText("Crafting Foundry",{exact:true}).click();
   const beforeGems=await page.evaluate(()=>({...localStorage}));
   const gemCalls=calls.length;
   await page.getByText("Gem Workbench · preview only",{exact:true}).click();
@@ -170,5 +193,5 @@ try{
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),ledgerKey),null);
   assert.deepEqual(errors,[]);
   assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
-  console.log("ΦAscendancy: personnel entry, read-only education and ANC, profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
+  console.log("ΦAscendancy: personnel entry, inert recipe download and verification, read-only education and ANC, profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
 }finally{await browser.close();}
