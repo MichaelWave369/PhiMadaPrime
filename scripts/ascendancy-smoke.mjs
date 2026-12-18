@@ -1,6 +1,8 @@
 // Real Chromium on the compiled app; synthetic native transport. No Ollama run.
 import assert from "node:assert/strict";
 import {exportSkillPack} from "../src/academy-skillpack.mjs";
+import {appendTranscript,snapshotEvents} from "../src/academy-transcript.mjs";
+import {fixtureExam} from "../tests/fixtures/ascendancy-exam.mjs";
 import {inspectCraft} from "../src/ascendancy-crafting.mjs";
 import {readFile} from "node:fs/promises";
 import {chromium} from "playwright";
@@ -9,7 +11,8 @@ import {ledgerKey,propose} from "../src/payroll.mjs";
 const browser=await chromium.launch({args:["--no-sandbox"],...(process.env.OFFICE_CHROMIUM?{executablePath:process.env.OFFICE_CHROMIUM}:{})});
 const root=resolve("dist"),url="http://127.0.0.1:8369/";
 try{
-  const page=await browser.newPage({viewport:{width:1540,height:1100}});
+  const context=await browser.newContext({viewport:{width:1540,height:1100}});
+  const page=await context.newPage();
   page.setDefaultTimeout(7000);
   const errors=[],calls=[];
   page.on("pageerror",e=>errors.push(String(e)));
@@ -207,7 +210,46 @@ try{
   await fit.getByText(/Admission on hold · Guardian required/).waitFor();
   assert.deepEqual(calls.slice(fitCalls),["native_staffing_inventory"]);
   assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeFit);
+  // Positive evidence must still leave a standby loadout and all office state untouched.
+  const profile={name:"Agent 01",role:"brainc"},config={stage:0,modules:[1,5]};
+  const fixtureRows=new Map();
+  const fixture={getItem:k=>fixtureRows.get(k)??null,setItem:(k,v)=>fixtureRows.set(k,v)};
+  const asOf=Date.now(),pin={name:"model:a",digest:"a".repeat(64)};
+  let chain=await appendTranscript(fixture,1,null,await snapshotEvents(fixture,1,profile,config,{events:[]}));
+  for(const n of [1,2]){
+    chain=await appendTranscript(fixture,1,chain.raw,[await fixtureExam(n,n,{profile,pin,config,asOf})]);
+    chain=await appendTranscript(fixture,1,chain.raw,[{kind:"milestone",target:chain.data.events.at(-1).sha256,note:"Synthetic review"}]);
+  }
+  digest=pin.digest;
+  const writer=await page.context().newPage();
+  await writer.route(url,r=>r.fulfill({contentType:"text/html",body:"<!doctype html><title>Fixture writer</title>"}));
+  await writer.goto(url);
+  const writeTranscript=raw=>writer.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:transcriptKey,raw});
+  await writeTranscript(chain.raw);
+  await page.getByRole("alert").filter({hasText:"Local data changed. Review again."}).waitFor();
+  assert.equal(await fit.count(),0);
+  const evidenced=await page.evaluate(()=>({...localStorage}));
+  const evidenceCalls=calls.length;
+  await click("Review desk and loadout fit");
+  await fit.getByText(/Desk 1.*Set I \(standby plan\).*model:a/).waitFor();
+  await fit.getByText(/Admission on hold · Guardian required/).waitFor();
+  assert.equal((await state()).state.active,1);
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),evidenced);
+  assert.deepEqual(calls.slice(evidenceCalls),["native_staffing_inventory"]);
+  await writeTranscript("malformed evidence");
+  await page.getByRole("alert").filter({hasText:"Local data changed. Review again."}).waitFor();
+  assert.equal(await fit.count(),0);
+  await click("Review desk and loadout fit");
+  await fit.getByText("No reviewable worksheet match.",{exact:true}).waitFor();
+  await fit.getByText(/Admission on hold · Guardian required/).waitFor();
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),{...evidenced,[transcriptKey]:"malformed evidence"});
+  await writer.close();
+  await enable();
+  await page.getByText("ΦAscendancy · Mission Fit",{exact:true}).waitFor({state:"detached"});
+  await page.reload();
+  await page.getByRole("button",{name:/Mission Board \(\d+\)/}).click();
+  assert.equal(await page.getByText("ΦAscendancy · Mission Fit",{exact:true}).count(),0);
   assert.deepEqual(errors,[]);
   assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
-  console.log("ΦAscendancy: personnel entry, advisory mission fit, inert recipe download and verification, read-only education and ANC, profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
+  console.log("ΦAscendancy: personnel entry, positive standby fit stays on hold, cross-tab evidence invalidation, Office-off and reload fences, inert recipe download and verification, read-only education and ANC, profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
 }finally{await browser.close();}
