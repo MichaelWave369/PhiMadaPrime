@@ -75,6 +75,15 @@ try{
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),transcriptKey),"corrupt fixture");
   assert.equal(calls.length,skillCalls,"invalid experience must not invoke native IPC");
   await page.evaluate(key=>localStorage.removeItem(key),transcriptKey);
+  await page.getByText("Ascendancy Hall",{exact:true}).click();
+  await click("Review profession paths");
+  const hall=page.getByRole("region",{name:"Profession paths"});
+  await hall.getByText("Systems Architect · Advanced · Model pin unconfirmed",{exact:true}).waitFor();
+  await hall.getByText("Governed Systems Architect · Hybrid · Model pin unconfirmed",{exact:true}).waitFor();
+  await hall.getByText("Formal Verification Specialist · Advanced · Different starting class",{exact:true}).waitFor();
+  assert.equal(calls.length,skillCalls,"profession review must not invoke native IPC");
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
+  await page.getByText("Ascendancy Hall",{exact:true}).click();
   const beforeGems=await page.evaluate(()=>({...localStorage}));
   const gemCalls=calls.length;
   await page.getByText("Gem Workbench · preview only",{exact:true}).click();
@@ -124,5 +133,5 @@ try{
   assert.equal((await state()).state.active,1);
   assert.deepEqual(errors,[]);
   assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
-  console.log("ΦAscendancy: personnel entry, read-only experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
+  console.log("ΦAscendancy: personnel entry, read-only profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
 }finally{await browser.close();}
