@@ -6,6 +6,7 @@ import {PassiveTree} from "./ascendancy-passives.jsx";
 import {ExperienceLedger} from "./ascendancy-experience.jsx";
 import {AscendancyHall} from "./ascendancy-hall.jsx";
 import {AscendancyAnc} from "./ascendancy-anc.jsx";
+import {AscendancyEducation} from "./ascendancy-education.jsx";
 import {GemWorkbench} from "./ascendancy-gems.jsx";
 import {CLASS_IDS,readCharacter,modelInventory,propose,commitCharacter} from "./ascendancy.mjs";
 
@@ -69,6 +70,7 @@ export default function Ascendancy({id,desk,worker,openPayroll}){
     </details>
     <GemWorkbench/>
     <ExperienceLedger key={id} id={id} desk={desk}/>
+    {state&&<AscendancyEducation key={JSON.stringify([id,skillPin,inventoryConfirmed])} id={id} desk={desk} pin={skillPin} inventoryConfirmed={inventoryConfirmed}/>}
     <AscendancyAnc key={id} id={id} desk={desk} openPayroll={openPayroll}/>
     {state&&<PassiveTree key={JSON.stringify([skillPin,inventoryConfirmed,worker.name,worker.role])}
       desk={desk} worker={worker} pin={skillPin} inventoryConfirmed={inventoryConfirmed}/>}
