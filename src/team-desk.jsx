@@ -99,7 +99,7 @@ function WorkerCard({light,still,mail,scene,onScene,inbox,index,worker,repo,work
           <label>Local brief<textarea value={brief} rows={3} maxLength={8192}
             disabled={inbox.busy} onChange={e=>setBrief(e.target.value)} placeholder="What should we work on?"/></label>
           {!import.meta.env.VITE_PUBLIC_PAGES&&<WalletLink desk={n} open={()=>{onClose();inbox.open(n,null,true);}}/>}
-          {Ascendancy&&<React.Suspense fallback={<p>Opening character controls…</p>}><Ascendancy id={PERSONNEL[index].id} desk={n} worker={worker}/></React.Suspense>}
+          {Ascendancy&&<React.Suspense fallback={<p>Opening character controls…</p>}><Ascendancy id={PERSONNEL[index].id} desk={n} worker={worker} openPayroll={()=>{onClose();inbox.open(n,null,true);}}/></React.Suspense>}
           <DeskAssignment inbox={inbox} number={n} worker={worker} brief={brief} changed={changed} onClose={onClose}/>
           <button type="button" className="worker-go" disabled={!brief.trim()||changed||inbox.busy}
             onClick={e=>{if(e.nativeEvent.isTrusted)onBrief({role,idea:brief,desk:serial(n),worker:worker.name});}}>
