@@ -3,6 +3,7 @@ import {invoke} from "@tauri-apps/api/core";
 import {readTranscript} from "./academy-transcript.mjs";
 import {readRoster} from "./staffing.mjs";
 import {PassiveTree} from "./ascendancy-passives.jsx";
+import {ExperienceLedger} from "./ascendancy-experience.jsx";
 import {GemWorkbench} from "./ascendancy-gems.jsx";
 import {CLASS_IDS,readCharacter,modelInventory,propose,commitCharacter} from "./ascendancy.mjs";
 
@@ -65,6 +66,7 @@ export default function Ascendancy({id,desk,worker}){
     {exams===false?<p>Transcript unavailable or invalid.</p>:exams===null?<p>Reading local evidence…</p>:exams.length===0?<p>No retained exams.</p>:exams.map(({event,sha256})=><p key={sha256}>{event.arm} · {event.result} · {event.model.name} · <code>{event.model.digest}</code>. Historical exercise only. Receipt <code>{sha256}</code>.</p>)}
     </details>
     <GemWorkbench/>
+    <ExperienceLedger key={id} id={id} desk={desk}/>
     {state&&<PassiveTree key={JSON.stringify([skillPin,inventoryConfirmed,worker.name,worker.role])}
       desk={desk} worker={worker} pin={skillPin} inventoryConfirmed={inventoryConfirmed}/>}
     {state&&<>

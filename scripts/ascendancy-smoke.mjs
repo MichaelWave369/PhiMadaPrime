@@ -61,6 +61,20 @@ try{
   assert.equal(calls.length,skillCalls,"passive view must not invoke native IPC");
   assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
   await page.getByText("Passive Skill Tree",{exact:true}).click();
+  await page.getByText("Professional History · Experience Ledger",{exact:true}).click();
+  await click("Review retained experience");
+  const xp=page.getByRole("region",{name:"Retained experience"});
+  await xp.getByText("No reviewed Academy experience retained.",{exact:true}).waitFor();
+  assert.equal(calls.length,skillCalls,"experience view must not invoke native IPC");
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
+  const transcriptKey="phimada.academy.transcript.v1.1";
+  await page.evaluate(key=>localStorage.setItem(key,"corrupt fixture"),transcriptKey);
+  await click("Review retained experience");
+  await page.getByRole("alert").filter({hasText:"Experience unavailable"}).waitFor();
+  assert.equal(await xp.count(),0);
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),transcriptKey),"corrupt fixture");
+  assert.equal(calls.length,skillCalls,"invalid experience must not invoke native IPC");
+  await page.evaluate(key=>localStorage.removeItem(key),transcriptKey);
   const beforeGems=await page.evaluate(()=>({...localStorage}));
   const gemCalls=calls.length;
   await page.getByText("Gem Workbench · preview only",{exact:true}).click();
@@ -110,5 +124,5 @@ try{
   assert.equal((await state()).state.active,1);
   assert.deepEqual(errors,[]);
   assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
-  console.log("ΦAscendancy: personnel entry, read-only passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
+  console.log("ΦAscendancy: personnel entry, read-only experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
 }finally{await browser.close();}
