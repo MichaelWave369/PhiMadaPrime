@@ -48,6 +48,8 @@ import "./tower-studio.css";
 const PUBLIC_BUILD_SHA = __PHIMADA_BUILD_SHA__;
 const IronBridgePanel = import.meta.env.VITE_PUBLIC_PAGES ? null :
   React.lazy(() => import("./ironbridge-dashboard.jsx"));
+const AscendancyMission = import.meta.env.VITE_PUBLIC_PAGES ? null :
+  React.lazy(() => import("./ascendancy-mission.jsx"));
 const TABS = ["Directory", "Signals", "Coverage", "Contracts", "Missions", "RepoNerve", "Φ World", "ThinkTank", "Xi-Room", "PhiStream"];
 function deriveState(repo, report, cohort) {
   if (!repo) return { label: "AVAILABLE", kind: "empty" };
@@ -746,6 +748,7 @@ function App() {
               privatePanel={!import.meta.env.VITE_PUBLIC_PAGES && nativeOffice && office.enabled &&
                 <React.Suspense fallback={<p role="status">Opening offline rehearsal…</p>}>
                   <IronBridgePanel key={office.revision}/>
+                  <AscendancyMission key={"fit-"+office.revision} readProfile={readProfile}/>
                 </React.Suspense>}
               coverage={coverage} contracts={contracts}
               reviewed={reviewedJobs} pinned={pinnedJobs}
