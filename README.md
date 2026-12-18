@@ -1,5 +1,7 @@
 # ΦMada Prime
 
+[ΦAscendancy: first release, verification and Windows field checklist](docs/ascendancy-first-release.md)
+
 [Desk Academy](docs/desk-academy.md) lets each desk combine two teaching modules, try a practice set with and without guidance, and compare retained local replies.
 
 [Operation First Paycheck](docs/first-paycheck.md) adds local simulated ANC accounts for twelve desks. Review paired work and approve a single award from the office treasury.
