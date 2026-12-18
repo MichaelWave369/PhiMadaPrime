@@ -2,6 +2,7 @@ import React,{useLayoutEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {readTranscript} from "./academy-transcript.mjs";
 import {readRoster} from "./staffing.mjs";
+import {GemWorkbench} from "./ascendancy-gems.jsx";
 import {CLASS_IDS,readCharacter,modelInventory,propose,commitCharacter} from "./ascendancy.mjs";
 
 const getInventory=async()=>modelInventory(await invoke("native_staffing_inventory"));
@@ -60,6 +61,7 @@ export default function Ascendancy({id,desk,worker}){
     <details><summary>Academy examination history</summary>
     {exams===false?<p>Transcript unavailable or invalid.</p>:exams===null?<p>Reading local evidence…</p>:exams.length===0?<p>No retained exams.</p>:exams.map(({event,sha256})=><p key={sha256}>{event.arm} · {event.result} · {event.model.name} · <code>{event.model.digest}</code>. Historical exercise only. Receipt <code>{sha256}</code>.</p>)}
     </details>
+    <GemWorkbench/>
     {state&&<>
       <h4>Equipment · Main hand</h4>
       <button type="button" onClick={refresh} disabled={busy}>Check local model inventory</button>
