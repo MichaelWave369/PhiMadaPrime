@@ -124,3 +124,5 @@
   .worker-card[data-preview=true] .worker-print{height:auto;gap:8px;padding:10px}
   .worker-card[data-preview=true] .worker-print :is(.agent-figure,.sv-bay){height:145px;width:auto;max-width:100%}
 }
+
+.ascendancy-actions{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
