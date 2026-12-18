@@ -4,6 +4,7 @@ import {readTranscript} from "./academy-transcript.mjs";
 import {readRoster} from "./staffing.mjs";
 import {PassiveTree} from "./ascendancy-passives.jsx";
 import {ExperienceLedger} from "./ascendancy-experience.jsx";
+import {AscendancyHall} from "./ascendancy-hall.jsx";
 import {GemWorkbench} from "./ascendancy-gems.jsx";
 import {CLASS_IDS,readCharacter,modelInventory,propose,commitCharacter} from "./ascendancy.mjs";
 
@@ -69,6 +70,8 @@ export default function Ascendancy({id,desk,worker}){
     <ExperienceLedger key={id} id={id} desk={desk}/>
     {state&&<PassiveTree key={JSON.stringify([skillPin,inventoryConfirmed,worker.name,worker.role])}
       desk={desk} worker={worker} pin={skillPin} inventoryConfirmed={inventoryConfirmed}/>}
+    {state&&<AscendancyHall key={JSON.stringify([id,skillPin,inventoryConfirmed,worker.name,worker.role])}
+      id={id} desk={desk} worker={worker} pin={skillPin} inventoryConfirmed={inventoryConfirmed}/>}
     {state&&<>
       <h4>Equipment · Main hand</h4>
       <button type="button" onClick={refresh} disabled={busy}>Check local model inventory</button>
