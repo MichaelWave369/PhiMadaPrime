@@ -126,3 +126,5 @@
 }
 
 .ascendancy-actions{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.ascendancy-gem-choice{display:flex;align-items:center;gap:6px}
+.ascendancy-gem-choice input[type=checkbox]{width:auto;padding:0}

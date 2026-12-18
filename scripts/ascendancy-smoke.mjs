@@ -48,6 +48,29 @@ try{
   await enable();
   await page.locator(".citizens button").first().click();
   await click("Open ΦAscendancy");
+  const beforeGems=await page.evaluate(()=>({...localStorage}));
+  const gemCalls=calls.length;
+  await page.getByText("Gem Workbench · preview only",{exact:true}).click();
+  await page.getByLabel("Structured output check",{exact:true}).check();
+  await page.getByLabel("Simulation bounds check",{exact:true}).check();
+  await click("Preview gem chain");
+  await status(/same stage/);
+  assert.equal(await page.getByRole("region",{name:"Gem chain preview"}).count(),0);
+  await page.getByLabel("Simulation bounds check",{exact:true}).uncheck();
+  await page.getByLabel("Independent review",{exact:true}).check();
+  await page.getByLabel("Replay record",{exact:true}).check();
+  await click("Preview gem chain");
+  const gemPlan=page.getByRole("region",{name:"Gem chain preview"});
+  await gemPlan.waitFor();
+  assert.deepEqual(await gemPlan.locator("li strong").allTextContents(),
+    ["Numerical simulation plan","Structured output check","Independent review","Replay record"]);
+  await page.getByRole("combobox",{name:/Preview stage budget/}).selectOption("3");
+  assert.equal(await gemPlan.count(),0);
+  await click("Preview gem chain");
+  await status(/exceeds the preview stage budget/);
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeGems);
+  assert.equal(calls.length,gemCalls,"gem previews must not invoke native IPC");
+  await page.getByText("Gem Workbench · preview only",{exact:true}).click();
   await click("Check local model inventory");
   await status(/3 advertised/);
   assert.equal(await main.locator("option").count(),3);
@@ -74,5 +97,5 @@ try{
   assert.equal((await state()).state.active,1);
   assert.deepEqual(errors,[]);
   assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
-  console.log("ΦAscendancy: personnel entry, inert preview, two persisted sets, switch, digest-drift refusal, restart and IPC allowlist passed.");
+  console.log("ΦAscendancy: personnel entry, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
 }finally{await browser.close();}
