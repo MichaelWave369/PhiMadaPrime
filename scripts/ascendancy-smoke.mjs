@@ -13,10 +13,14 @@ try{
   page.setDefaultTimeout(7000);
   const errors=[],calls=[];
   page.on("pageerror",e=>errors.push(String(e)));
-  await page.route("**/*",route=>{
+  await page.route("**/*",async route=>{
     const u=route.request().url(),path=resolve(root,u.slice(url.length).split("?")[0]||"index.html");
     if(!u.startsWith(url)||!path.startsWith(root+sep))return route.abort();
-    return route.fulfill({path});
+    try{return await route.fulfill({path});}
+    catch(err){
+      if(err.code!=="ENOENT")throw err;
+      return route.fulfill({status:404,body:"Fixture not bundled"});
+    }
   });
   let digest="a".repeat(64);
   await page.exposeFunction("transport",(cmd,args)=>{
@@ -191,7 +195,19 @@ try{
   await payroll.waitFor();
   assert.equal(await payroll.getByRole("combobox",{name:"Agent account"}).inputValue(),"1");
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),ledgerKey),null);
+  await page.reload();
+  await enable();
+  await page.getByRole("button",{name:/Mission Board \(\d+\)/}).click();
+  await page.getByText("ΦAscendancy · Mission Fit",{exact:true}).click();
+  const beforeFit=await page.evaluate(()=>({...localStorage}));
+  const fitCalls=calls.length;
+  await click("Review desk and loadout fit");
+  const fit=page.getByRole("region",{name:"Advisory mission fit"});
+  await fit.getByText("No reviewable worksheet match.",{exact:true}).waitFor();
+  await fit.getByText(/Admission on hold · Guardian required/).waitFor();
+  assert.deepEqual(calls.slice(fitCalls),["native_staffing_inventory"]);
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeFit);
   assert.deepEqual(errors,[]);
   assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
-  console.log("ΦAscendancy: personnel entry, inert recipe download and verification, read-only education and ANC, profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
+  console.log("ΦAscendancy: personnel entry, advisory mission fit, inert recipe download and verification, read-only education and ANC, profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
 }finally{await browser.close();}
