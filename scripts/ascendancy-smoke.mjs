@@ -48,6 +48,19 @@ try{
   await enable();
   await page.locator(".citizens button").first().click();
   await click("Open ΦAscendancy");
+  const beforeSkills=await page.evaluate(()=>({...localStorage}));
+  const skillCalls=calls.length;
+  await page.getByText("Passive Skill Tree",{exact:true}).click();
+  await click("Review retained skill evidence");
+  const tree=page.getByRole("region",{name:"Passive skill evidence"});
+  await tree.waitFor();
+  assert.equal(await tree.locator(".ascendancy-passives > li").count(),7);
+  await tree.getByText("Worker capacity · Locked",{exact:true}).click();
+  await tree.locator("details[open]").getByText(/Still needed: Pipeline timing/).waitFor();
+  assert.equal(await tree.getByText(/Verified/).count(),0);
+  assert.equal(calls.length,skillCalls,"passive view must not invoke native IPC");
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
+  await page.getByText("Passive Skill Tree",{exact:true}).click();
   const beforeGems=await page.evaluate(()=>({...localStorage}));
   const gemCalls=calls.length;
   await page.getByText("Gem Workbench · preview only",{exact:true}).click();
@@ -97,5 +110,5 @@ try{
   assert.equal((await state()).state.active,1);
   assert.deepEqual(errors,[]);
   assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
-  console.log("ΦAscendancy: personnel entry, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
+  console.log("ΦAscendancy: personnel entry, read-only passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
 }finally{await browser.close();}

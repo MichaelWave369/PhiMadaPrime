@@ -2,6 +2,7 @@ import React,{useLayoutEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {readTranscript} from "./academy-transcript.mjs";
 import {readRoster} from "./staffing.mjs";
+import {PassiveTree} from "./ascendancy-passives.jsx";
 import {GemWorkbench} from "./ascendancy-gems.jsx";
 import {CLASS_IDS,readCharacter,modelInventory,propose,commitCharacter} from "./ascendancy.mjs";
 
@@ -47,6 +48,8 @@ export default function Ascendancy({id,desk,worker}){
   if(!opened)return <button type="button" onClick={launch}>Open ΦAscendancy</button>;
   const state=snapshot?.record.state, set=state?.sets[selected];
   const choices=inventory.filter(r=>r.compatible);
+  const skillPin=state?.active!=null?state.sets[state.active].mainHand:null;
+  const inventoryConfirmed=!!skillPin&&choices.some(({item})=>item.name===skillPin.name&&item.digest===skillPin.digest);
   const known=choices.some(r=>JSON.stringify(r.item)===choice);
   let roster="Unavailable";
   try{roster=readRoster(localStorage).current[desk-1]?.pin?.name??"Unassigned";}catch{/* Read only. */}
@@ -62,6 +65,8 @@ export default function Ascendancy({id,desk,worker}){
     {exams===false?<p>Transcript unavailable or invalid.</p>:exams===null?<p>Reading local evidence…</p>:exams.length===0?<p>No retained exams.</p>:exams.map(({event,sha256})=><p key={sha256}>{event.arm} · {event.result} · {event.model.name} · <code>{event.model.digest}</code>. Historical exercise only. Receipt <code>{sha256}</code>.</p>)}
     </details>
     <GemWorkbench/>
+    {state&&<PassiveTree key={JSON.stringify([skillPin,inventoryConfirmed,worker.name,worker.role])}
+      desk={desk} worker={worker} pin={skillPin} inventoryConfirmed={inventoryConfirmed}/>}
     {state&&<>
       <h4>Equipment · Main hand</h4>
       <button type="button" onClick={refresh} disabled={busy}>Check local model inventory</button>
