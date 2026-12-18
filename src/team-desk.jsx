@@ -17,6 +17,8 @@ import {initialTheme,PERSONNEL,THEMES,THEME_KEY} from "./office-themes.mjs";
 import {displayName} from "./fleet.mjs";
 import floorArt from "./assets/office/floor.jpg";
 
+const Ascendancy = import.meta.env.VITE_PUBLIC_PAGES ? null : React.lazy(() => import("./ascendancy.jsx"));
+
 const serial=n=>String(n).padStart(2,"0");
 const key=n=>PERSONNEL[n-1].profileKey;
 const safeName=value=>typeof value==="string"&&value.trim().length>0&&value.length<=24&&
@@ -97,6 +99,7 @@ function WorkerCard({light,still,mail,scene,onScene,inbox,index,worker,repo,work
           <label>Local brief<textarea value={brief} rows={3} maxLength={8192}
             disabled={inbox.busy} onChange={e=>setBrief(e.target.value)} placeholder="What should we work on?"/></label>
           {!import.meta.env.VITE_PUBLIC_PAGES&&<WalletLink desk={n} open={()=>{onClose();inbox.open(n,null,true);}}/>}
+          {Ascendancy&&<React.Suspense fallback={<p>Opening character controls…</p>}><Ascendancy id={PERSONNEL[index].id} desk={n} worker={worker}/></React.Suspense>}
           <DeskAssignment inbox={inbox} number={n} worker={worker} brief={brief} changed={changed} onClose={onClose}/>
           <button type="button" className="worker-go" disabled={!brief.trim()||changed||inbox.busy}
             onClick={e=>{if(e.nativeEvent.isTrusted)onBrief({role,idea:brief,desk:serial(n),worker:worker.name});}}>

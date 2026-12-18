@@ -1,0 +1,78 @@
+// Real Chromium on the compiled app; synthetic native transport. No Ollama run.
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+import {resolve,sep} from "node:path";
+const browser=await chromium.launch({args:["--no-sandbox"],...(process.env.OFFICE_CHROMIUM?{executablePath:process.env.OFFICE_CHROMIUM}:{})});
+const root=resolve("dist"),url="http://127.0.0.1:8369/";
+try{
+  const page=await browser.newPage({viewport:{width:1540,height:1100}});
+  page.setDefaultTimeout(7000);
+  const errors=[],calls=[];
+  page.on("pageerror",e=>errors.push(String(e)));
+  await page.route("**/*",route=>{
+    const u=route.request().url(),path=resolve(root,u.slice(url.length).split("?")[0]||"index.html");
+    if(!u.startsWith(url)||!path.startsWith(root+sep))return route.abort();
+    return route.fulfill({path});
+  });
+  let digest="a".repeat(64);
+  await page.exposeFunction("transport",(cmd,args)=>{
+    calls.push(cmd);
+    if(cmd==="native_set_working_office")return args.enabled;
+    if(cmd==="native_desk_inbox"&&!args.request)return {head:"d".repeat(64),count:0,tasks:[]};
+    if(cmd==="native_staffing_inventory")return [
+      {name:"model:a",digest,bytes:1024,compatible:true},
+      {name:"model:b",digest:"b".repeat(64),bytes:4096,compatible:true},
+      {name:"embed",digest:"c".repeat(64),bytes:512,compatible:false}
+    ];
+    throw Error("Unplanned IPC: "+cmd);
+  });
+  await page.addInitScript(()=>{
+    window.isTauri=true;
+    window.__TAURI_INTERNALS__={transformCallback:()=>42,invoke:(cmd,args)=>window.transport(cmd,args)};
+  });
+  const button=n=>page.getByRole("button",{name:n,exact:true}).first();
+  const click=n=>button(n).click();
+  const openDesk=async()=>{
+    await click("Personnel · 12");
+    await page.locator(".citizens button").first().click();
+  };
+  const enable=()=>page.getByRole("switch",{name:"Working Office"}).click();
+  const main=page.getByRole("combobox",{name:/Main-hand model/});
+  const status=async re=>page.getByRole("status").filter({hasText:re}).first().waitFor();
+  const apply=()=>click("Apply exact loadout change");
+  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("phimada.ascendancy.v1.office-c01")));
+  await page.goto(url);
+  await openDesk();
+  assert.equal(await button("Open ΦAscendancy").count(),0);
+  await page.keyboard.press("Escape");
+  await enable();
+  await page.locator(".citizens button").first().click();
+  await click("Open ΦAscendancy");
+  await click("Check local model inventory");
+  await status(/3 advertised/);
+  assert.equal(await main.locator("option").count(),3);
+  await main.selectOption({index:1});
+  await page.getByLabel("Loadout name").fill("Research");
+  await click("Preview save");
+  assert.equal(await state(),null);
+  await apply();await status(/Saved revision 1/);
+  await page.getByLabel("Edit weapon set").selectOption("1");
+  await main.selectOption({index:2});
+  await page.getByLabel("Loadout name").fill("Engineering");
+  await click("Preview save");await apply();await status(/Saved revision 2/);
+  await click("Preview switch");await apply();await status(/Saved revision 3/);
+  assert.equal((await state()).state.active,1);
+  await page.getByLabel("Edit weapon set").selectOption("0");
+  await click("Preview switch");digest="e".repeat(64);
+  await apply();await status(/Exact compatible model not available/);
+  assert.equal((await state()).revision,3);
+  await page.reload();
+  await enable();
+  await openDesk();
+  await click("Open ΦAscendancy");
+  await page.getByText("II · Engineering",{exact:true}).waitFor();
+  assert.equal((await state()).state.active,1);
+  assert.deepEqual(errors,[]);
+  assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
+  console.log("ΦAscendancy: personnel entry, inert preview, two persisted sets, switch, digest-drift refusal, restart and IPC allowlist passed.");
+}finally{await browser.close();}
