@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {resolve,sep} from "node:path";
+import {ledgerKey,propose} from "../src/payroll.mjs";
 const browser=await chromium.launch({args:["--no-sandbox"],...(process.env.OFFICE_CHROMIUM?{executablePath:process.env.OFFICE_CHROMIUM}:{})});
 const root=resolve("dist"),url="http://127.0.0.1:8369/";
 try{
@@ -84,6 +85,23 @@ try{
   assert.equal(calls.length,skillCalls,"profession review must not invoke native IPC");
   assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
   await page.getByText("Ascendancy Hall",{exact:true}).click();
+  await page.getByText("ANC · Development Budget",{exact:true}).click();
+  await click("Review recorded ANC");
+  const wallet=page.getByRole("region",{name:"Recorded ANC balances"});
+  await wallet.getByText("No local payroll ledger yet.",{exact:true}).waitFor();
+  const hash=n=>n.repeat(64);
+  const anc=propose(null,{desk:1,peer:2,task:"fixture-assignment",review:"fixture-review",job:"fixture-job",peerJob:"fixture-peer",
+    head:hash("a"),finish:hash("b"),peerFinish:hash("c"),model:hash("d"),peerModel:hash("e"),work:hash("f")},
+    {activity:"Training",quality:100,coherence:100,passed:true},1).next;
+  await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:ledgerKey,raw:anc});
+  await click("Review recorded ANC");
+  await wallet.getByText("3.00 ANC",{exact:true}).waitFor();
+  await wallet.getByText("1.50 ANC",{exact:true}).waitFor();
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),ledgerKey),anc);
+  await page.evaluate(k=>localStorage.removeItem(k),ledgerKey);
+  assert.equal(calls.length,skillCalls,"ANC review must not invoke native IPC");
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
+  await page.getByText("ANC · Development Budget",{exact:true}).click();
   const beforeGems=await page.evaluate(()=>({...localStorage}));
   const gemCalls=calls.length;
   await page.getByText("Gem Workbench · preview only",{exact:true}).click();
@@ -131,7 +149,13 @@ try{
   await click("Open ΦAscendancy");
   await page.getByText("II · Engineering",{exact:true}).waitFor();
   assert.equal((await state()).state.active,1);
+  await page.getByText("ANC · Development Budget",{exact:true}).click();
+  await click("Open First Paycheck");
+  const payroll=page.getByRole("region",{name:"First Paycheck"});
+  await payroll.waitFor();
+  assert.equal(await payroll.getByRole("combobox",{name:"Agent account"}).inputValue(),"1");
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),ledgerKey),null);
   assert.deepEqual(errors,[]);
   assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
-  console.log("ΦAscendancy: personnel entry, read-only profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
+  console.log("ΦAscendancy: personnel entry, read-only ANC, profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
 }finally{await browser.close();}

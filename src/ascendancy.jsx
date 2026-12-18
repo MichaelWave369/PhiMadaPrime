@@ -5,12 +5,13 @@ import {readRoster} from "./staffing.mjs";
 import {PassiveTree} from "./ascendancy-passives.jsx";
 import {ExperienceLedger} from "./ascendancy-experience.jsx";
 import {AscendancyHall} from "./ascendancy-hall.jsx";
+import {AscendancyAnc} from "./ascendancy-anc.jsx";
 import {GemWorkbench} from "./ascendancy-gems.jsx";
 import {CLASS_IDS,readCharacter,modelInventory,propose,commitCharacter} from "./ascendancy.mjs";
 
 const getInventory=async()=>modelInventory(await invoke("native_staffing_inventory"));
 const describe=set=>set.mainHand?set.mainHand.name+" · "+set.mainHand.digest:"Unequipped";
-export default function Ascendancy({id,desk,worker}){
+export default function Ascendancy({id,desk,worker,openPayroll}){
   const [opened,open]=useState(false),[snapshot,saveView]=useState(null),[inventory,models]=useState([]);
   const [inspected,observed]=useState(false),[exams,evidence]=useState(null);
   const [selected,select]=useState(0),[label,name]=useState(""),[choice,choose]=useState("");
@@ -68,6 +69,7 @@ export default function Ascendancy({id,desk,worker}){
     </details>
     <GemWorkbench/>
     <ExperienceLedger key={id} id={id} desk={desk}/>
+    <AscendancyAnc key={id} id={id} desk={desk} openPayroll={openPayroll}/>
     {state&&<PassiveTree key={JSON.stringify([skillPin,inventoryConfirmed,worker.name,worker.role])}
       desk={desk} worker={worker} pin={skillPin} inventoryConfirmed={inventoryConfirmed}/>}
     {state&&<AscendancyHall key={JSON.stringify([id,skillPin,inventoryConfirmed,worker.name,worker.role])}
