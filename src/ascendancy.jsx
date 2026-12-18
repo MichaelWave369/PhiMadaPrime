@@ -7,6 +7,7 @@ import {ExperienceLedger} from "./ascendancy-experience.jsx";
 import {AscendancyHall} from "./ascendancy-hall.jsx";
 import {AscendancyAnc} from "./ascendancy-anc.jsx";
 import {AscendancyEducation} from "./ascendancy-education.jsx";
+import {CraftingFoundry} from "./ascendancy-crafting.jsx";
 import {GemWorkbench} from "./ascendancy-gems.jsx";
 import {CLASS_IDS,readCharacter,modelInventory,propose,commitCharacter} from "./ascendancy.mjs";
 
@@ -69,6 +70,7 @@ export default function Ascendancy({id,desk,worker,openPayroll}){
     {exams===false?<p>Transcript unavailable or invalid.</p>:exams===null?<p>Reading local evidence…</p>:exams.length===0?<p>No retained exams.</p>:exams.map(({event,sha256})=><p key={sha256}>{event.arm} · {event.result} · {event.model.name} · <code>{event.model.digest}</code>. Historical exercise only. Receipt <code>{sha256}</code>.</p>)}
     </details>
     <GemWorkbench/>
+    <CraftingFoundry/>
     <ExperienceLedger key={id} id={id} desk={desk}/>
     {state&&<AscendancyEducation key={JSON.stringify([id,skillPin,inventoryConfirmed])} id={id} desk={desk} pin={skillPin} inventoryConfirmed={inventoryConfirmed}/>}
     <AscendancyAnc key={id} id={id} desk={desk} openPayroll={openPayroll}/>
