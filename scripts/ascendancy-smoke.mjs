@@ -1,5 +1,6 @@
 // Real Chromium on the compiled app; synthetic native transport. No Ollama run.
 import assert from "node:assert/strict";
+import {exportSkillPack} from "../src/academy-skillpack.mjs";
 import {chromium} from "playwright";
 import {resolve,sep} from "node:path";
 import {ledgerKey,propose} from "../src/payroll.mjs";
@@ -102,6 +103,18 @@ try{
   assert.equal(calls.length,skillCalls,"ANC review must not invoke native IPC");
   assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
   await page.getByText("ANC · Development Budget",{exact:true}).click();
+  await page.getByText("HogΦ · Education Exchange",{exact:true}).click();
+  await page.getByLabel("Choose enrollment record").setInputFiles("tests/fixtures/hogphi-hf01-synthetic.json");
+  await click("Review HogΦ enrollment file");
+  const edu=page.getByRole("region",{name:"HogΦ enrollment review"});
+  await edu.getByText(/competence unverified/).waitFor();
+  await page.getByLabel("Choose curriculum packet").setInputFiles({name:"fixture.phiskillpack",mimeType:"application/json",
+    buffer:Buffer.from(await exportSkillPack({stage:0,modules:[0]}))});
+  await click("Review Academy curriculum file");
+  await page.getByRole("region",{name:"Academy curriculum review"}).getByText(/instruction and public practice only/).waitFor();
+  assert.equal(calls.length,skillCalls,"education previews must not invoke native IPC");
+  assert.deepEqual(await page.evaluate(()=>({...localStorage})),beforeSkills);
+  await page.getByText("HogΦ · Education Exchange",{exact:true}).click();
   const beforeGems=await page.evaluate(()=>({...localStorage}));
   const gemCalls=calls.length;
   await page.getByText("Gem Workbench · preview only",{exact:true}).click();
@@ -157,5 +170,5 @@ try{
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),ledgerKey),null);
   assert.deepEqual(errors,[]);
   assert.ok(calls.every(c=>["native_set_working_office","native_staffing_inventory","native_desk_inbox"].includes(c)));
-  console.log("ΦAscendancy: personnel entry, read-only ANC, profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
+  console.log("ΦAscendancy: personnel entry, read-only education and ANC, profession paths, experience ledger and passive tree, typed gem preview and refusals without writes or IPC, two persisted sets, switch, digest-drift refusal, and restart passed.");
 }finally{await browser.close();}
