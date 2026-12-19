@@ -7,6 +7,17 @@ export const MISSION=Object.freeze({
   patch:"0ffac230d447e19eae0f4589aabc38f9a8d840db2b89855a7f185f30b5c8f6e4",
   path:"tests/document-import.browser.ts",executor:"unqualified",dispatch:false,publication:false
 });
+export const P02=Object.freeze({
+  ...MISSION,id:"p02",schema:"phimada.office.pdfphi-request.v2",
+  candidate:"b976bb87e016bb65b2e53b618d37a128bea68803",
+  plan:"0f8710fdd43602ec447e46f92d5a3b99d911ec8f75ac76ef46992d14f86dc8b0",
+  patch:"1e8fcfc3b776571d686d591f65a43c2ed984bf99cbd2bdb812c0864633395e87"
+});
+export function pdfphiMission(pilot="p01"){
+  if(pilot==="p01")return MISSION;
+  if(pilot==="p02")return P02;
+  throw Error("Unknown fixed PDFPhi pilot.");
+}
 export const MAX_PACKET=1_750_000;
 const MAX_LOG=262144;
 const steps=["core","types","build","browser"];
@@ -43,7 +54,9 @@ export async function packetDigest(data){
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",data)),
     b=>b.toString(16).padStart(2,"0")).join("");
 }
-export async function verifyPDFPhiReturn(input,pin,expectedRequest=null){
+export async function verifyPDFPhiReturn(input,pin,expectedRequest=null,pilot="p01"){
+  const mission=pdfphiMission(pilot);
+  need(pilot==="p01"||sha(expectedRequest),"Recover or prepare the exact P02 request before reviewing its return.");
   need(input instanceof Uint8Array&&input.length>0&&input.length<=MAX_PACKET&&sha(pin),
     "A bounded packet and separately recorded SHA-256 are required.");
   need(await packetDigest(input)===pin,"Packet SHA-256 mismatch.");
@@ -54,13 +67,13 @@ export async function verifyPDFPhiReturn(input,pin,expectedRequest=null){
   const reservationBytes=bytes(reservation,4096), res=parse(reservationBytes);
   const requestBound=exact(res,"candidate,chromium,node,planSha,requestSha")&&sha(res.requestSha);
   need((requestBound||exact(res,"candidate,chromium,node,planSha"))&&
-    (expectedRequest===null||(requestBound&&res.requestSha===expectedRequest))&&res.planSha===MISSION.plan&&
-    res.candidate===MISSION.candidate&&[res.node,res.chromium].every(s=>typeof s==="string"&&s.length>0&&s.length<=512&&/^[\x20-\x7e]+$/.test(s)),
+    (expectedRequest===null||(requestBound&&res.requestSha===expectedRequest))&&res.planSha===mission.plan&&
+    res.candidate===mission.candidate&&[res.node,res.chromium].every(s=>typeof s==="string"&&s.length>0&&s.length<=512&&/^[\x20-\x7e]+$/.test(s)),
     "Reservation does not match the fixed PDFPhi mission.");
   const seal=parse(bytes(receipt,65536)), b=seal?.body;
   need(exact(seal,"body,sha256")&&sha(seal.sha256)&&
     exact(b,"authority,patchSha,reservationSha,status,steps")&&b.authority==="none"&&
-    b.patchSha===MISSION.patch&&await packetDigest(bytes(patch,131072))===b.patchSha&&
+    b.patchSha===mission.patch&&await packetDigest(bytes(patch,131072))===b.patchSha&&
     await packetDigest(reservationBytes)===b.reservationSha&&
     await packetDigest(enc.encode(canonical(b)+"\n"))===seal.sha256,"Receipt or patch identity differs.");
   need(["FAILED","REVIEW_READY"].includes(b.status)&&Array.isArray(b.steps)&&b.steps.length>0&&b.steps.length<=steps.length&&

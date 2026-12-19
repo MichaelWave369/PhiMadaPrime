@@ -12,7 +12,23 @@ mod local {
     fn pin(s: &str) -> bool {
         s.len()==64 && s.bytes().all(|c| matches!(c,b'0'..=b'9'|b'a'..=b'f'))
     }
-    fn validate(text: &str, sha: &str, fresh: bool) -> Result<()> {
+    #[derive(Clone, Copy)]
+    struct Pilot { candidate: &'static str, plan: &'static str, schema: &'static str, directory: &'static str }
+    fn pilot(id: &str) -> Result<Pilot> {
+        let (candidate, plan, schema, directory) = match id {
+            "p01" => (
+                "c259efe7544da38dfaad5426a8b470750764d5e8",
+                "ccedc06744cf481f210205f0eff206e70e82ff2fdb8ffdc981590d5203b89013",
+                "phimada.office.pdfphi-request.v1", "pdfphi-mailbox-v1"),
+            "p02" => (
+                "b976bb87e016bb65b2e53b618d37a128bea68803",
+                "0f8710fdd43602ec447e46f92d5a3b99d911ec8f75ac76ef46992d14f86dc8b0",
+                "phimada.office.pdfphi-request.v2", "pdfphi-mailbox-v2"),
+            _ => return Err("Unknown fixed PDFPhi pilot.".into()),
+        };
+        Ok(Pilot { candidate, plan, schema, directory })
+    }
+    fn validate(text: &str, sha: &str, fresh: bool, pilot: Pilot) -> Result<()> {
         if text.len()>2048 || !pin(sha) || digest(text.as_bytes())!=sha {
             return Err("The request does not match its exact checksum.".into());
         }
@@ -27,9 +43,9 @@ mod local {
         let expires = issued.checked_add(900).ok_or("Invalid request clock.")?;
         let canonical = json!({
             "authority":"none","base":"093f14d89f3811ffad66fb1fbf54e821134917e4",
-            "candidate":"c259efe7544da38dfaad5426a8b470750764d5e8","expires":expires,"id":id,
-            "issued":issued,"planSha":"ccedc06744cf481f210205f0eff206e70e82ff2fdb8ffdc981590d5203b89013",
-            "repository":"MichaelWave369/PDFPhi","schema":"phimada.office.pdfphi-request.v1"
+            "candidate":pilot.candidate,"expires":expires,"id":id,
+            "issued":issued,"planSha":pilot.plan,
+            "repository":"MichaelWave369/PDFPhi","schema":pilot.schema
         });
         if text != format!("{canonical}\n").as_str() {return Err("Request is not the canonical fixed pilot.".into());}
         if fresh {
@@ -39,9 +55,9 @@ mod local {
         Ok(())
     }
 
-    fn dir(app: &tauri::AppHandle) -> Result<PathBuf> {
+    fn dir(app: &tauri::AppHandle, pilot: Pilot) -> Result<PathBuf> {
         use tauri::Manager;
-        let path=app.path().app_local_data_dir().map_err(|_|"Office data location unavailable.")?.join("pdfphi-mailbox-v1");
+        let path=app.path().app_local_data_dir().map_err(|_|"Office data location unavailable.")?.join(pilot.directory);
         super::super::validate_fixed_selection(&path,None,true)
             .map_err(|_|"Private mailbox not provisioned on a fixed local drive.")?;
         if !path.is_dir() {return Err("Private mailbox directory is unavailable.".into());}
@@ -63,9 +79,10 @@ mod local {
         String::from_utf8(buf).map_err(|_|"Mailbox file is not UTF-8.".into())
     }
 
-    pub fn queue(app: &tauri::AppHandle, text: &str, sha: &str) -> Result<()> {
-        validate(text,sha,true)?;
-        let dir=dir(app)?;
+    pub fn queue(app: &tauri::AppHandle, text: &str, sha: &str, id: &str) -> Result<()> {
+        let pilot=pilot(id)?;
+        validate(text,sha,true,pilot)?;
+        let dir=dir(app,pilot)?;
         let dst=dir.join(REQUEST);
         if let Ok(current)=bounded(&dst,2048) {
             if current==text {return Ok(());}
@@ -87,42 +104,44 @@ mod local {
         result
     }
 
-    pub fn recover(app: &tauri::AppHandle) -> Result<String> {
-        let text=bounded(&dir(app)?.join(REQUEST),2048)?;
-        validate(&text,&digest(text.as_bytes()),false)?;
+    pub fn recover(app: &tauri::AppHandle, id: &str) -> Result<String> {
+        let pilot=pilot(id)?;
+        let text=bounded(&dir(app,pilot)?.join(REQUEST),2048)?;
+        validate(&text,&digest(text.as_bytes()),false,pilot)?;
         Ok(text)
     }
 
-    pub fn read(app: &tauri::AppHandle, sha: &str) -> Result<String> {
+    pub fn read(app: &tauri::AppHandle, sha: &str, id: &str) -> Result<String> {
+        let pilot=pilot(id)?;
         if !pin(sha) {return Err("An exact request checksum is required.".into());}
-        let dir=dir(app)?;
-        validate(&bounded(&dir.join(REQUEST),2048)?,sha,false)?;
+        let dir=dir(app,pilot)?;
+        validate(&bounded(&dir.join(REQUEST),2048)?,sha,false,pilot)?;
         bounded(&dir.join(RETURN),1_750_000)
     }
 }
 
 #[tauri::command]
-pub async fn native_pdfphi_mailbox_queue(app:tauri::AppHandle,text:String,request_sha:String)->Result<(),String>{
+pub async fn native_pdfphi_mailbox_queue(app:tauri::AppHandle,text:String,request_sha:String,pilot:Option<String>)->Result<(),String>{
     #[cfg(windows)]
-    return tauri::async_runtime::spawn_blocking(move||local::queue(&app,&text,&request_sha))
+    return tauri::async_runtime::spawn_blocking(move||local::queue(&app,&text,&request_sha,pilot.as_deref().unwrap_or("p01")))
         .await.map_err(|_|"Mailbox write interrupted; inspect before retrying.")?;
     #[cfg(not(windows))]
-    { let _=(app,text,request_sha); Err("The private mailbox requires the Windows Office.".into()) }
+    { let _=(app,text,request_sha,pilot); Err("The private mailbox requires the Windows Office.".into()) }
 }
 #[tauri::command]
-pub async fn native_pdfphi_mailbox_read(app:tauri::AppHandle,request_sha:String)->Result<String,String>{
+pub async fn native_pdfphi_mailbox_read(app:tauri::AppHandle,request_sha:String,pilot:Option<String>)->Result<String,String>{
     #[cfg(windows)]
-    return tauri::async_runtime::spawn_blocking(move||local::read(&app,&request_sha))
+    return tauri::async_runtime::spawn_blocking(move||local::read(&app,&request_sha,pilot.as_deref().unwrap_or("p01")))
         .await.map_err(|_|"Mailbox read interrupted.")?;
     #[cfg(not(windows))]
-    { let _=(app,request_sha); Err("The private mailbox requires the Windows Office.".into()) }
+    { let _=(app,request_sha,pilot); Err("The private mailbox requires the Windows Office.".into()) }
 }
 
 #[tauri::command]
-pub async fn native_pdfphi_mailbox_recover(app:tauri::AppHandle)->Result<String,String>{
+pub async fn native_pdfphi_mailbox_recover(app:tauri::AppHandle,pilot:Option<String>)->Result<String,String>{
     #[cfg(windows)]
-    return tauri::async_runtime::spawn_blocking(move||local::recover(&app))
+    return tauri::async_runtime::spawn_blocking(move||local::recover(&app,pilot.as_deref().unwrap_or("p01")))
         .await.map_err(|_|"Mailbox request recovery interrupted.")?;
     #[cfg(not(windows))]
-    { let _=app; Err("The private mailbox requires the Windows Office.".into()) }
+    { let _=(app,pilot); Err("The private mailbox requires the Windows Office.".into()) }
 }
