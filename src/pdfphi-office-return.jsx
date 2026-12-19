@@ -21,6 +21,22 @@ function PDFPhiPilot({pilot,busy,setBusy}){
   const [inline,setInline]=useState("");
   const [request,setRequest]=useState(null);
   const [mailNotice,setMailNotice]=useState("");
+  const [localCanary,setLocalCanary]=useState(null);
+  async function qualify(event,readOnly=false){
+    if(event.nativeEvent?.isTrusted!==true||inFlight.current||pilot!=="p02")return;
+    inFlight.current=true;setBusy(true);setError("");setLocalCanary(null);
+    try{
+      const result=readOnly?await invoke("native_pdfphi_wsl_canary_receipt"):
+        await invoke("native_pdfphi_wsl_canary",{nonce:crypto.randomUUID().replaceAll("-","")});
+      if(result===null)return;
+      if(result.classification!=="SYNTHETIC_ONLY"||result.result!=="PhiP02-fixture-391"||
+        ![result.requestSha,result.receiptSha,result.pdfSha].every(s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s))){
+        throw Error("Unexpected qualification receipt. No result accepted.");
+      }
+      setLocalCanary(result);
+    }catch(e){setError(e instanceof Error?e.message:String(e));}
+    finally{setBusy(false);inFlight.current=false;}
+  }
   async function mailbox(event,send){
     if(event.nativeEvent?.isTrusted!==true||inFlight.current||!request)return;
     inFlight.current=true;setBusy(true);setError("");setMailNotice("");
@@ -69,6 +85,16 @@ function PDFPhiPilot({pilot,busy,setBusy}){
   }
   return <section aria-label="PDFPhi pinned Office mission">
     <h4>PDFPhi mission · offline Word-to-PDF</h4>
+    {pilot==="p02"&&<section aria-label="One-approval worker qualification">
+      <h5>WaveLab worker qualification</h5>
+      <p>One approved dummy job through Ubuntu on this PC. No PDFPhi checkout, real mission, or GitHub action.</p>
+      <button type="button" onClick={e=>qualify(e)} disabled={busy}>Approve once · run dummy job</button>
+      <button type="button" onClick={e=>qualify(e,true)} disabled={busy}>Recover dummy receipt</button>
+      {localCanary&&<div role="status">
+        <p>Dummy job verified. Node, Chromium and Poppler returned the expected test text.</p>
+        <p>Qualification receipt SHA-256: <code>{localCanary.receiptSha}</code></p>
+      </div>}
+    </section>}
     <p>Pilot <code>{pilot.toUpperCase()}</code>. One test file: <code>{mission.path}</code>. Base <code>{mission.base}</code>. Candidate <code>{mission.candidate}</code>.</p>
     <p>A provisioned private mailbox can carry the request and receipt. The Linux runner still needs separate approval of the exact request. This desk cannot publish a PR.</p>
     <button type="button" onClick={prepare} disabled={busy||!!request}>Prepare PDFPhi Linux request</button>

@@ -10,6 +10,7 @@ mod ori_ipc;
 mod round_ipc;
 mod workforce_ipc;
 mod pdfphi_mailbox_ipc;
+mod pdfphi_wsl_canary_ipc;
 mod worktree_ipc;
 mod cognitive_ipc;
 mod social_ipc;
@@ -55,6 +56,8 @@ struct OfficeState {
     admission: OfficeAdmission,
     picker: Arc<AtomicBool>,
     ironbridge_probe: Arc<AtomicBool>,
+    #[cfg(windows)]
+    pdfphi_wsl_probe: Arc<AtomicBool>,
     working: Arc<phimadaprime::working_office::WorkingOffice>,
 }
 struct Reset(Arc<AtomicBool>);
@@ -476,6 +479,7 @@ fn main() {
             workforce_ipc::native_workforce_action,workforce_ipc::native_workforce_export,
             pdfphi_mailbox_ipc::native_pdfphi_mailbox_queue,pdfphi_mailbox_ipc::native_pdfphi_mailbox_read,
             pdfphi_mailbox_ipc::native_pdfphi_mailbox_recover,
+            pdfphi_wsl_canary_ipc::native_pdfphi_wsl_canary,pdfphi_wsl_canary_ipc::native_pdfphi_wsl_canary_receipt,
             cognitive_ipc::native_research_pair,
             cognitive_ipc::native_cognitive_snapshot,cognitive_ipc::native_cognitive_decide,cognitive_ipc::native_sampling_lab])
         .setup(|app| {
