@@ -8,10 +8,10 @@ export const MISSION=Object.freeze({
   path:"tests/document-import.browser.ts",executor:"unqualified",dispatch:false,publication:false
 });
 export const P02=Object.freeze({
-  ...MISSION,id:"p02",schema:"phimada.office.pdfphi-request.v2",
-  candidate:"b976bb87e016bb65b2e53b618d37a128bea68803",
-  plan:"0f8710fdd43602ec447e46f92d5a3b99d911ec8f75ac76ef46992d14f86dc8b0",
-  patch:"1e8fcfc3b776571d686d591f65a43c2ed984bf99cbd2bdb812c0864633395e87"
+  ...MISSION,id:"p02",schema:"phimada.office.pdfphi-request.v3",
+  candidate:"57b433fb7369a4416b1c634f7a1e45afda6a85fd",
+  plan:"8b026a5509b83e18602a2bf9d4c26b7018d9e0a5840c783363069cfe808ef7be",
+  patch:"58a91b67fc1e2375fd7c1556a3b890c5afedab402e4357252a562c7f502f5682"
 });
 export function pdfphiMission(pilot="p01"){
   if(pilot==="p01")return MISSION;

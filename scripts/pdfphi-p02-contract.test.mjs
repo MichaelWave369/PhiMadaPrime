@@ -25,5 +25,5 @@ test('Native and JS pins agree and use different mailbox namespaces',async()=>{
   const rust=await readFile(new URL('../src-tauri/src/pdfphi_mailbox_ipc.rs',import.meta.url),'utf8');
   for(const mission of [MISSION,P02])for(const pin of [mission.base,mission.candidate,mission.plan])assert.ok(rust.includes(pin));
   assert.match(rust,/"phimada\.office\.pdfphi-request\.v1", "pdfphi-mailbox-v1"/);
-  assert.match(rust,/"phimada\.office\.pdfphi-request\.v2", "pdfphi-mailbox-v2"/);
+  assert.match(rust,/"phimada\.office\.pdfphi-request\.v3", "pdfphi-mailbox-v3"/);
 });
