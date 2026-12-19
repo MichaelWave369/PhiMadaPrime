@@ -1,7 +1,7 @@
 import React,{useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
 import {MAX_PACKET,pdfphiMission,packetDigest,verifyPDFPhiReturn} from "./pdfphi-office-return.mjs";
-import {preparePDFPhiRequest} from "./pdfphi-office-request.mjs";
+import {PDFPHI_WSL_SCHEMA,preparePDFPhiRequest,preparePDFPhiWSLRequest} from "./pdfphi-office-request.mjs";
 
 export default function PDFPhiOfficeReturn(){
   const [pilot,setPilot]=useState("p01"),[busy,setBusy]=useState(false);
@@ -22,6 +22,39 @@ function PDFPhiPilot({pilot,busy,setBusy}){
   const [request,setRequest]=useState(null);
   const [mailNotice,setMailNotice]=useState("");
   const [localCanary,setLocalCanary]=useState(null);
+  const [liveRequest,setLiveRequest]=useState(null),[liveReceipt,setLiveReceipt]=useState(null);
+  async function localP02(event,mode){
+    if(event.nativeEvent?.isTrusted!==true||inFlight.current||pilot!=="p02")return;
+    inFlight.current=true;setBusy(true);setError("");setMailNotice("");
+    try{
+      if(mode==="prepare"){
+        const text=preparePDFPhiWSLRequest();
+        setLiveRequest({text,pin:await packetDigest(new TextEncoder().encode(text))});
+        setLiveReceipt(null);
+        return;
+      }
+      if(mode==="probe"){
+        const ready=await invoke("native_pdfphi_wsl_live_probe");
+        if(ready!==true)throw Error("The isolated worker did not report readiness.");
+        setMailNotice("Pinned PDFPhi and private loopback checked. No PDFPhi tests ran.");
+        return;
+      }
+      if(mode==="once"&&!liveRequest)return;
+      const result=mode==="once"?await invoke("native_pdfphi_wsl_live_once",{text:liveRequest.text,requestSha:liveRequest.pin}):
+        await invoke("native_pdfphi_wsl_live_recover");
+      if(result===null){setMailNotice("Declined. No PDFPhi tests ran.");return;}
+      const enc=new TextEncoder();
+      if(typeof result?.request!=="string"||result.request.length>2048||
+        JSON.parse(result.request).schema!==PDFPHI_WSL_SCHEMA||
+        await packetDigest(enc.encode(result.request))!==result.requestSha||
+        (mode==="once"&&result.requestSha!==liveRequest.pin)||
+        typeof result.packet!=="string"||result.packet.length>MAX_PACKET)
+        throw Error("The local return does not match the exact WSL request.");
+      setLiveReceipt(await verifyPDFPhiReturn(enc.encode(result.packet),result.packetSha,result.requestSha,"p02"));
+      setLiveRequest(null);
+    }catch(e){setError(e instanceof Error?e.message:String(e));}
+    finally{setBusy(false);inFlight.current=false;}
+  }
   async function qualify(event,readOnly=false){
     if(event.nativeEvent?.isTrusted!==true||inFlight.current||pilot!=="p02")return;
     inFlight.current=true;setBusy(true);setError("");setLocalCanary(null);
@@ -93,6 +126,22 @@ function PDFPhiPilot({pilot,busy,setBusy}){
       {localCanary&&<div role="status">
         <p>Dummy job verified. Node, Chromium and Poppler returned the expected test text.</p>
         <p>Qualification receipt SHA-256: <code>{localCanary.receiptSha}</code></p>
+      </div>}
+    </section>}
+    {pilot==="p02"&&<section aria-label="One-approval local PDFPhi checks">
+      <h5>Pinned PDFPhi tests on this PC</h5>
+      <p>One generated-document test run in isolated Ubuntu, using the fixed PDFPhi revision. No publication or repository writes.</p>
+      <button type="button" onClick={e=>localP02(e,"probe")} disabled={busy}>Check isolated worker readiness</button>
+      <button type="button" onClick={e=>localP02(e,"prepare")} disabled={busy}>Prepare exact local P02 request</button>
+      {liveRequest&&<>
+        <p>Local request SHA-256: <code>{liveRequest.pin}</code></p>
+        <button type="button" onClick={e=>localP02(e,"once")} disabled={busy}>Approve once · run pinned PDFPhi checks</button>
+      </>}
+      <button type="button" onClick={e=>localP02(e,"recover")} disabled={busy}>Recover saved local P02 receipt</button>
+      {liveReceipt&&<div role="status">
+        <p>Verified local PDFPhi evidence: {liveReceipt.status==="REVIEW_READY"?"review ready":"failed"}.</p>
+        <p>Receipt SHA-256: <code>{liveReceipt.receiptSha}</code></p>
+        <ul>{liveReceipt.steps.map(s=><li key={s.name}>{s.name}: exit {s.exit}{s.stop?" · "+s.stop:""}</li>)}</ul>
       </div>}
     </section>}
     <p>Pilot <code>{pilot.toUpperCase()}</code>. One test file: <code>{mission.path}</code>. Base <code>{mission.base}</code>. Candidate <code>{mission.candidate}</code>.</p>

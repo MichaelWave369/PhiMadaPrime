@@ -54,6 +54,11 @@ mod local {
         }
         Ok(())
     }
+    pub fn validate_p02(text:&str, sha:&str, fresh:bool)->Result<()>{
+        let mut local=pilot("p02")?;
+        local.schema="phimada.office.pdfphi-wsl-request.v1";
+        validate(text,sha,fresh,local)
+    }
 
     fn dir(app: &tauri::AppHandle, pilot: Pilot) -> Result<PathBuf> {
         use tauri::Manager;
@@ -119,6 +124,9 @@ mod local {
         bounded(&dir.join(RETURN),1_750_000)
     }
 }
+
+#[cfg(windows)]
+pub(crate) use local::validate_p02;
 
 #[tauri::command]
 pub async fn native_pdfphi_mailbox_queue(app:tauri::AppHandle,text:String,request_sha:String,pilot:Option<String>)->Result<(),String>{

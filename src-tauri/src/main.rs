@@ -11,6 +11,7 @@ mod round_ipc;
 mod workforce_ipc;
 mod pdfphi_mailbox_ipc;
 mod pdfphi_wsl_canary_ipc;
+mod pdfphi_wsl_live_ipc;
 mod worktree_ipc;
 mod cognitive_ipc;
 mod social_ipc;
@@ -480,6 +481,8 @@ fn main() {
             pdfphi_mailbox_ipc::native_pdfphi_mailbox_queue,pdfphi_mailbox_ipc::native_pdfphi_mailbox_read,
             pdfphi_mailbox_ipc::native_pdfphi_mailbox_recover,
             pdfphi_wsl_canary_ipc::native_pdfphi_wsl_canary,pdfphi_wsl_canary_ipc::native_pdfphi_wsl_canary_receipt,
+            pdfphi_wsl_live_ipc::native_pdfphi_wsl_live_probe,pdfphi_wsl_live_ipc::native_pdfphi_wsl_live_once,
+            pdfphi_wsl_live_ipc::native_pdfphi_wsl_live_recover,
             cognitive_ipc::native_research_pair,
             cognitive_ipc::native_cognitive_snapshot,cognitive_ipc::native_cognitive_decide,cognitive_ipc::native_sampling_lab])
         .setup(|app| {

@@ -1,0 +1,15 @@
+# Pinned PDFPhi P02 in the local Office
+
+On Windows, choose **Working Office → Directory → PDFPhi → Governed Workforce → P02**. **Check isolated worker readiness** is a dry check. **Prepare exact local P02 request** is inert. **Approve once · run pinned PDFPhi checks** asks in a native dialog for that exact checksum. The checks are core, type check, build, and browser on the previously pinned PDFPhi test revision, using generated test documents. This is not an arbitrary repo executor or automatic PR publisher.
+
+The WSL request schema is distinct from the manual mailbox schema. The old mailbox cannot consume the new approval. Before requesting approval, the Office probes the exact checkout and Bubblewrap isolation, including fresh network namespace, private IPv4 loopback and no mounted Windows drive/home. After approval it rechecks the Office epoch and request expiry before consuming the Windows slot. The WSL side has its own durable single-use claim. Source and tool staging folders are mounted read-only; only a disposable per-run test copy is writable. The existing return verifier checks the pinned patch, exact request, command outcomes and raw log digests. A failed suite remains failed. **Recover saved local P02 receipt** does not launch WSL.
+
+This opt-in lane needs one non-root Ubuntu qualification workspace with the pinned Node, Chromium, Poppler, and Ubuntu Bubblewrap binary, plus exact PDFPhi source and dependencies staged without any install scripts. The probe never downloads or provisions anything. No host firewall changes, elevation, or new Windows install are needed. Mounts and binary checks do not protect against a malicious administrator or same-account modification on the host. System libraries are provided by the local Ubuntu image. Use only the pinned, inspected source and staged dependencies.
+
+The independent Linux deadline and disposable namespace bound one run. A stopped Office client is not proof that all descendants have exited. An interrupted claim is held and never automatically retried. If Windows did not commit its seal before interruption, the Linux records remain available for separately scoped inspection; the Windows recovery button will not synthesize success.
+
+## Field acceptance
+
+WaveLab preflight returned the exact readiness witness for the frozen source. The first probe refused a shallow checkout that hid the pinned candidate's parent; after fetching that parent in the dedicated staging checkout, the same probe passed. Neither probe ran the PDFPhi suite. The Windows Tauri build and actual native dialog/receipt path require separate qualification.
+
+Require actual readiness on WaveLab before a real run. Decline the native dialog once to verify it writes nothing. With separate approval, accept one real P02 run and record terminal verification, four test outcomes when reached, duplicate refusal, application restart, and recovery of the same sealed packet. Keep the historical mailbox and the #171 synthetic receipt unchanged. These are separate from permission to publish anything on GitHub.
