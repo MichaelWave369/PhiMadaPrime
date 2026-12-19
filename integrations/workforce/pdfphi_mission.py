@@ -230,7 +230,7 @@ def pack(root, *, plan=PLAN):
     return {"schema": "phimada.office.pdfphi-return.v1", "files": files}
 
 
-def run(repo, root, deps, node, chromium, approval, request=None, *, plan=PLAN):
+def run(repo, root, deps, node, chromium, approval, request=None, *, plan=PLAN, wsl_sandbox=False):
     candidate, base = plan["candidate"], plan["base"]
     plan_sha = digest(encode(plan))
     prefix = "pdfphi-p02-" if "patch_sha256" in plan else "pdfphi-p01-"
@@ -240,7 +240,15 @@ def run(repo, root, deps, node, chromium, approval, request=None, *, plan=PLAN):
             re.fullmatch(prefix + r"[a-z0-9-]{1,48}", root.name), "Invalid trusted scratch target.")
     require(deps.is_dir() and all(p.is_file() and os.access(p, os.X_OK) for p in (node, chromium)),
             "Existing compatible tools required.")
-    require(shutil.which("pdftotext", path=ENV["PATH"]), "Poppler unavailable.")
+    # This fixed variant is used only by the mounted, offline P02 worker.
+    # Never accept a renderer-supplied tool path or environment override.
+    fixed_tools = "/tools/poppler/usr/bin:" if wsl_sandbox else ""
+    if wsl_sandbox:
+        require("patch_sha256" in plan and repo == Path("/source") and deps == repo / "node_modules"
+                and node == Path("/tools/node/node")
+                and chromium == Path("/tools/chromium/chrome-headless-shell")
+                and root.parent == Path("/job"), "Unexpected mounted WSL worker layout.")
+    require(shutil.which("pdftotext", path=fixed_tools + ENV["PATH"]), "Poppler unavailable.")
     before, after = scope(repo, plan=plan)
     patch = git(repo, "diff", "--no-ext-diff", "--no-textconv", base, candidate, "--", TARGET)
     require(0 < len(patch) <= 128 * 1024, "Unexpected patch bytes.")
@@ -263,10 +271,17 @@ def run(repo, root, deps, node, chromium, approval, request=None, *, plan=PLAN):
     write_new(root / "reservation.json", reservation)
     write_new(root / "candidate.patch", patch)
     materialize(repo, work, before, after)
-    (work / "node_modules").symlink_to(deps, target_is_directory=True)
+    if wsl_sandbox:
+        # Vite may create a temporary config bundle in node_modules. Only the
+        # per-run copy is writable; the admitted input stays mounted read-only.
+        shutil.copytree(deps, work / "node_modules", symlinks=True)
+    else:
+        (work / "node_modules").symlink_to(deps, target_is_directory=True)
     env = {**ENV, "HOME": str(home), "CHROMIUM": str(chromium),
            "XDG_CACHE_HOME": str(home), "TMPDIR": str(home),
-           "PATH": str(node.parent) + ":" + ENV["PATH"]}
+           "PATH": str(node.parent) + ":" + fixed_tools + ENV["PATH"]}
+    if wsl_sandbox:
+        env["LD_LIBRARY_PATH"] = "/tools/poppler/usr/lib/x86_64-linux-gnu:/tools/chromium-libs/usr/lib/x86_64-linux-gnu"
     steps = []
     status = "REVIEW_READY"
     for name, args, deadline in COMMANDS:

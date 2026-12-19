@@ -28,6 +28,8 @@ try{
     globalThis.__TAURI_INTERNALS__={invoke:async (cmd,args)=>{
       globalThis.calls.push([cmd,args??{}]);
       if(cmd==="native_workforce_list")return [];
+      if(cmd==="native_pdfphi_wsl_live_probe")return true;
+      if(cmd==="native_pdfphi_wsl_live_once")return null;
       if(cmd==="native_pdfphi_wsl_canary"||cmd==="native_pdfphi_wsl_canary_receipt"){
         const row={classification:"SYNTHETIC_ONLY",result:"PhiP02-fixture-391",
           requestSha:"1".repeat(64),receiptSha:"2".repeat(64),pdfSha:"3".repeat(64)};
@@ -76,6 +78,23 @@ try{
   }
   assert.notEqual(seen[0][1].nonce,seen[1][1].nonce);
   assert.deepEqual(seen[2][1],{});
+  await region.getByRole("button",{name:"Check isolated worker readiness"}).click();
+  await region.getByText(/No PDFPhi tests ran/).waitFor();
+  await region.getByRole("button",{name:"Prepare exact local P02 request"}).click();
+  const approve=region.getByRole("button",{name:"Approve once · run pinned PDFPhi checks"});
+  await approve.waitFor();
+  const lived=()=>page.evaluate(()=>globalThis.calls.filter(([name])=>name.startsWith("native_pdfphi_wsl_live")));
+  assert.deepEqual((await lived()).map(([name])=>name),["native_pdfphi_wsl_live_probe"]);
+  await approve.dispatchEvent("click");
+  assert.equal((await lived()).length,1);
+  await approve.click();
+  await region.getByText(/Declined. No PDFPhi tests ran/).waitFor();
+  const launch=(await lived())[1];
+  assert.equal(launch[0],"native_pdfphi_wsl_live_once");
+  assert.deepEqual(Object.keys(launch[1]).sort(),["requestSha","text"]);
+  assert.equal(JSON.parse(launch[1].text).schema,"phimada.office.pdfphi-wsl-request.v1");
+  assert.equal(JSON.parse(launch[1].text).authority,"none");
+  assert.match(launch[1].requestSha,/^[a-f0-9]{64}$/);
   console.log("PASS desktop UI: explicit trigger, synthetic click ignored, native decline, false live receipt refused, recovery only.");
 }finally{
   await browser?.close();

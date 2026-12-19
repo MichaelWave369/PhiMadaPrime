@@ -1,5 +1,11 @@
 import {pdfphiMission} from "./pdfphi-office-return.mjs";
 
+export const PDFPHI_WSL_SCHEMA="phimada.office.pdfphi-wsl-request.v1";
+export function preparePDFPhiWSLRequest(now,id){
+  const request=JSON.parse(preparePDFPhiRequest(now,id,"p02"));
+  return JSON.stringify({...request,schema:PDFPHI_WSL_SCHEMA})+"\n";
+}
+
 export function preparePDFPhiRequest(now=Math.floor(Date.now()/1000), id=crypto.randomUUID(),pilot="p01"){
   const mission=pdfphiMission(pilot);
   // This is an inert request, never a grant or a runnable command.
