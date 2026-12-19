@@ -97,11 +97,12 @@ def inventory(repo, revision):
     return entries
 
 
-def scope(repo):
-    parent = git(repo, "rev-parse", CANDIDATE + "^").strip().decode()
-    tree = git(repo, "rev-parse", CANDIDATE + "^{tree}").strip().decode()
-    require(parent == BASE and tree == TREE, "Candidate source identity mismatch.")
-    before, after = inventory(repo, BASE), inventory(repo, CANDIDATE)
+def scope(repo, *, plan=PLAN):
+    candidate, base = plan["candidate"], plan["base"]
+    parents = git(repo, "rev-list", "--parents", "-n", "1", candidate).decode().split()
+    tree = git(repo, "rev-parse", candidate + "^{tree}").strip().decode()
+    require(parents == [candidate, base] and tree == plan["tree"], "Candidate source identity mismatch.")
+    before, after = inventory(repo, base), inventory(repo, candidate)
     changed = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
     require(changed == {TARGET} and before[TARGET][0] == after[TARGET][0],
             "Change outside the exact test-only scope.")
@@ -178,7 +179,7 @@ def tested_step(exe, args, cwd, env, deadline):
         }
 
 
-def inspect(root):
+def inspect(root, *, plan=PLAN):
     try:
         require(root.is_dir() and not root.is_symlink(), "Invalid reservation root.")
         receipt = json.loads(read_small(root / "receipt.json", 64 * 1024))
@@ -187,8 +188,14 @@ def inspect(root):
         require(total["status"] in ("FAILED", "REVIEW_READY") and total["authority"] == "none",
                 "Invalid terminal disposition.")
         raw = read_small(root / "reservation.json", 4096)
-        require(total["reservationSha"] == digest(raw) and json.loads(raw)["planSha"] == PLAN_SHA,
+        res = json.loads(raw)
+        require(total["reservationSha"] == digest(raw) and res["planSha"] == digest(encode(plan)),
                 "Unexpected reservation identity.")
+        if "patch_sha256" in plan:
+            require(res.get("candidate") == plan["candidate"] and
+                    re.fullmatch(r"[a-f0-9]{64}", res.get("requestSha", "")) and
+                    total["patchSha"] == plan["patch_sha256"],
+                    "Return does not bind the exact request and patch.")
         require(digest(read_small(root / "candidate.patch", 128 * 1024)) == total["patchSha"],
                 "Patch evidence differs.")
         accepted = total["steps"]
@@ -206,8 +213,8 @@ def inspect(root):
         return {"status": "HELD", "authority": "none", "reason": "Incomplete or inconsistent evidence. No retry."}
 
 
-def pack(root):
-    receipt = inspect(root)
+def pack(root, *, plan=PLAN):
+    receipt = inspect(root, plan=plan)
     require("body" in receipt, "Only a verified terminal receipt can be packed.")
     fields = {
         "reservation": ("reservation.json", 4096),
@@ -223,16 +230,22 @@ def pack(root):
     return {"schema": "phimada.office.pdfphi-return.v1", "files": files}
 
 
-def run(repo, root, deps, node, chromium, approval, request=None):
-    require(approval == PLAN_SHA, "Exact plan digest required.")
+def run(repo, root, deps, node, chromium, approval, request=None, *, plan=PLAN):
+    candidate, base = plan["candidate"], plan["base"]
+    plan_sha = digest(encode(plan))
+    prefix = "pdfphi-p02-" if "patch_sha256" in plan else "pdfphi-p01-"
+    require(approval == plan_sha, "Exact plan digest required.")
+    require(prefix == "pdfphi-p01-" or request is not None, "P02 requires a separate approved request.")
     require(os.name == "posix" and root.parent.resolve(strict=True) == root.parent and
-            re.fullmatch(r"pdfphi-p01-[a-z0-9-]{1,48}", root.name), "Invalid trusted scratch target.")
+            re.fullmatch(prefix + r"[a-z0-9-]{1,48}", root.name), "Invalid trusted scratch target.")
     require(deps.is_dir() and all(p.is_file() and os.access(p, os.X_OK) for p in (node, chromium)),
             "Existing compatible tools required.")
     require(shutil.which("pdftotext", path=ENV["PATH"]), "Poppler unavailable.")
-    before, after = scope(repo)
-    patch = git(repo, "diff", "--no-ext-diff", "--no-textconv", BASE, CANDIDATE, "--", TARGET)
+    before, after = scope(repo, plan=plan)
+    patch = git(repo, "diff", "--no-ext-diff", "--no-textconv", base, candidate, "--", TARGET)
     require(0 < len(patch) <= 128 * 1024, "Unexpected patch bytes.")
+    require("patch_sha256" not in plan or digest(patch) == plan["patch_sha256"],
+            "Fixed P02 patch digest mismatch.")
     require(blob(read_small(deps.parent / "package-lock.json", 256 * 1024)) ==
             before["package-lock.json"][1], "Dependency workspace lockfile differs.")
     if request:
@@ -242,7 +255,7 @@ def run(repo, root, deps, node, chromium, approval, request=None):
     work.mkdir()
     home = root / "home"
     home.mkdir()
-    record = {"planSha": PLAN_SHA, "candidate": CANDIDATE,
+    record = {"planSha": plan_sha, "candidate": candidate,
               "node": str(node), "chromium": str(chromium)}
     if request:
         record["requestSha"] = request["sha256"]
@@ -267,7 +280,7 @@ def run(repo, root, deps, node, chromium, approval, request=None):
     body = {"status": status, "authority": "none", "reservationSha": digest(reservation),
             "patchSha": digest(patch), "steps": steps}
     write_new(root / "receipt.json", encode({"body": body, "sha256": digest(encode(body))}))
-    return inspect(root)
+    return inspect(root, plan=plan)
 
 
 def main():

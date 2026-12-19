@@ -21,9 +21,9 @@ mod local {
                 "ccedc06744cf481f210205f0eff206e70e82ff2fdb8ffdc981590d5203b89013",
                 "phimada.office.pdfphi-request.v1", "pdfphi-mailbox-v1"),
             "p02" => (
-                "b976bb87e016bb65b2e53b618d37a128bea68803",
-                "0f8710fdd43602ec447e46f92d5a3b99d911ec8f75ac76ef46992d14f86dc8b0",
-                "phimada.office.pdfphi-request.v2", "pdfphi-mailbox-v2"),
+                "57b433fb7369a4416b1c634f7a1e45afda6a85fd",
+                "8b026a5509b83e18602a2bf9d4c26b7018d9e0a5840c783363069cfe808ef7be",
+                "phimada.office.pdfphi-request.v3", "pdfphi-mailbox-v3"),
             _ => return Err("Unknown fixed PDFPhi pilot.".into()),
         };
         Ok(Pilot { candidate, plan, schema, directory })
