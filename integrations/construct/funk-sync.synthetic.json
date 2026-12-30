@@ -1,0 +1,15 @@
+{
+  "format": "phi.construct.handoff/1",
+  "id": "funk-sync-fixture-001",
+  "producer": "focusbridge21",
+  "capability": "audio.funk-sync.describe",
+  "authority": "none",
+  "evidence": "synthetic",
+  "parameters": {
+    "leftHz": 100,
+    "rightHz": 104,
+    "offsetHz": 4,
+    "durationSeconds": 15
+  },
+  "status": "proposal-only"
+}
