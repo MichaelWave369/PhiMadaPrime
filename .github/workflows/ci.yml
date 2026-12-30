@@ -22,6 +22,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Test public catalog, office floors, and audit trust boundary
         run: npm test
+      - name: Test Construct R4 local room proposal (synthetic fixtures only)
+        run: python3 -B -m unittest discover -s tests -p 'test_construct_home_binding.py' -v
       - name: Test publication fail-closed boundaries
         run: python3 -m unittest discover -s tests -p 'test_public_snapshot.py' -v
       - name: Test rolling cohort safety
